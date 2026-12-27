@@ -6,6 +6,7 @@ Equilibrium centre spacing    : 13.33 m
 Equilibrium bumper gap        : 8.33 m
 Equilibrium speed             : 32.89 km/h
 Initial disturbance           : car 0 starts 0.8 m/s slower
+Cars                          : identical, deterministic (no driver noise)
 Minimum gap, human run        : 0.82 m
 Minimum gap, switch run       : 1.92 m
 Minimum gap, bilateral from 0 : 8.09 m
@@ -17,12 +18,24 @@ Human run, steady jam window t = 350-600 s
   jam wave speed              : -13.69 km/h  (negative = upstream)
   hard-braking events (a < -2.0) : 166
 
-Switch run (bilateral ON at t = 240 s), settled window t = 303-600 s
+Switch run (modified bilateral, k_eq = 0.2, ON at t = 240 s), settled window t = 303-600 s
   min / max / mean speed      : 32.78 / 33.01 / 32.89 km/h
   speed std. dev.             : 0.01 km/h
   time to damp std below 1 km/h: 33.25 s after switch
   hard-braking events after switch: 1
 
-Bilateral from t = 0, whole run
+Bilateral from t = 0 (modified, k_eq = 0.2), whole run
   min / max / mean speed      : 30.01 / 32.98 / 32.89 km/h
   largest speed std. dev.     : 0.52 km/h
+
+Pure Horn bilateral comparison (k_eq = 0, no equilibrium-speed pull)
+  switch at t = 240 s, settled window t = 410-600 s
+    min / max / mean speed    : 24.40 / 25.94 / 25.17 km/h
+    speed std. dev.           : 0.19 km/h
+    time to damp std below 1 km/h: 139.50 s after switch
+    hard-braking events after switch: 0
+    minimum gap               : 0.39 m
+  bilateral from t = 0, whole run
+    min / max / mean speed    : 30.01 / 32.89 / 32.80 km/h
+    largest speed std. dev.   : 0.52 km/h
+    minimum gap               : 8.07 m
