@@ -27,7 +27,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 33 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests) and Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests).
+* **Tested.** 74 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), and Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests).
 
 ## Roadmap
 
@@ -36,7 +36,8 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 | Demo | [`demo/`](demo/) | 30-car ring road: a jam forms with human drivers and melts under bilateral control | ✅ Built & verified |
 | Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & audited on 5 real Nov–Dec 2026 I-405 weekdays · ⏳ CHP incident screening pending |
 | Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (145 runs, 0 collisions) |
-| Phase 3 | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
+| Phase 3 | [`phase3_resilient/`](phase3_resilient/) | Cut-in-resilient Cloud Look-Ahead: keep jam damping when there are no cut-ins, and recover throughput and cut hard braking when impatient drivers cut into AV gaps | ✅ Built & verified (160 runs, 0 collisions) |
+| Later | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
 
 ## Architecture
 
@@ -73,7 +74,7 @@ flowchart LR
 
     subgraph NEXT["Planned"]
         P2["Phase 2 · SUMO I-405 Sepulveda Pass<br/>partial-penetration AVs + app advisories"]
-        P3["Phase 3 · adversarial /<br/>non-cooperative drivers"]
+        P3["Later · adversarial /<br/>non-cooperative drivers"]
         P2 --> P3
     end
 
@@ -235,8 +236,6 @@ Five clean, non-holiday weekdays were downloaded from the public Caltrans PeMS C
 
 Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1_pems/README.md).
 
-## Planned work
-
 ## Phase 2: Multi-Controller & Cut-In Benchmark
 
 Goal: move beyond the idealized 30-car ring-road demo (where 100% of cars switched to bilateral control at once) to test **partial-penetration autonomous vehicles (2%–20%)** in a **heterogeneous 100-car highway corridor** (2.0 km, IDM human drivers with per-driver parameter variation and acceleration noise, backward jam wave speed **−14.40 km/h** on seed 42).
@@ -298,9 +297,80 @@ AV controllers engage at **t = 120 s** *after* real stop-and-go waves are alread
 
 Full CSV tables (`penetration_sweep.csv`, `latency_sweep.csv`, `cutin_stress.csv`) and `controller_comparison.png` are saved under [`results/phase2_sim/`](results/phase2_sim/).
 
+## Phase 3: Cut-In-Resilient Cloud Control
+
+Phase 2 found that Cloud Look-Ahead damps phantom jams by opening a large front buffer gap, but that same gap invites impatient drivers to cut in. Phase 3 asks whether an AV can keep the buffer when nobody cuts in and still cope once cut-ins start.
+
+**The tradeoff.** The buffer is what damps the waves, so capping it all the time breaks the fix. The ablation `gap_ceiling_cloud` adds a static 24 m ceiling on top of Cloud Look-Ahead: with cut-ins **off** at 5% AV, throughput falls from `1,857` to `1,360 veh/hr` and hard brakes rise from `0.0` to `513.0`.
+
+**Adaptive Cut-In-Aware Cloud Controller (`resilient_cloud`).** Every AV starts in plain Cloud Look-Ahead mode. Each AV watches its own front gap; a one-step drop larger than `4.0 m` means a vehicle appeared in front. That check is local and causal: it uses no simulator threshold and no future information. The AV that sees it raises a fleet-wide cloud alert, and from then on every AV drives a cut-in-resilient IDM regime (`T = 1.4 s`, `s0 = 2.5 m`, `a = 0.8 m/s²`, `b = 1.6 m/s²`, desired speed = local reference speed). With cut-ins off the alert never fires, so the controller matches Cloud Look-Ahead exactly.
+
+| File | What it does |
+| --- | --- |
+| [`phase3_resilient/corridor.py`](phase3_resilient/corridor.py) | Phase 2 corridor loop with pluggable AV controllers and persistent vehicle IDs; bit-for-bit identical to `run_simulation` for Phase 2 controllers. |
+| [`phase3_resilient/controllers.py`](phase3_resilient/controllers.py) | `ResilientCloudController` and the `GapCeilingCloudController` ablation. |
+| [`phase3_resilient/run_benchmarks.py`](phase3_resilient/run_benchmarks.py) | Main matrix plus cut-in threshold and cloud latency sweeps over seeds 42–46; writes CSV and JSON to [`phase3_resilient/results/`](phase3_resilient/results/). |
+| [`phase3_resilient/plots.py`](phase3_resilient/plots.py) | Writes the two figures below to [`phase3_resilient/figures/`](phase3_resilient/figures/). |
+| [`tests/test_phase3.py`](tests/test_phase3.py) | 41 pytest tests: Phase 2 parity, zero collisions, detection and switching, cut-in-off parity, reproducibility, and output files. |
+
+### Verified results (5 seeds, mean ± std, τ_cloud = 2 s)
+
+| Cut-ins | AV share | Controller | Mean speed (km/h) | Speed std. dev. (km/h) | Throughput (veh/hr) | Hard brakes | Cut-ins / run |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OFF | 0% | Human baseline | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419.2 ± 115.0 | 371.6 ± 81.4 | 0.0 |
+| OFF | 5% | FollowerStopper | 28.5 ± 3.1 | 23.6 ± 1.8 | 1,424.2 ± 154.2 | 4.4 ± 4.4 | 0.0 |
+| OFF | 5% | Cloud Look-Ahead | 37.1 ± 2.2 | 4.5 ± 2.1 | 1,857.0 ± 110.4 | 0.0 ± 0.0 | 0.0 |
+| OFF | 5% | Gap-Ceiling Cloud (24 m) | 27.2 ± 2.7 | 27.6 ± 2.8 | 1,359.7 ± 133.0 | 513.0 ± 175.3 | 0.0 |
+| OFF | 5% | **Resilient Cloud** | **37.1 ± 2.2** | **4.5 ± 2.1** | **1,857.0 ± 110.4** | **0.0 ± 0.0** | 0.0 |
+| OFF | 10% | FollowerStopper | 28.4 ± 3.6 | 21.4 ± 2.5 | 1,420.2 ± 179.1 | 42.4 ± 39.2 | 0.0 |
+| OFF | 10% | Cloud Look-Ahead | 38.0 ± 1.8 | 2.8 ± 1.9 | 1,899.9 ± 91.8 | 0.0 ± 0.0 | 0.0 |
+| OFF | 10% | Gap-Ceiling Cloud (24 m) | 27.0 ± 3.5 | 25.8 ± 2.8 | 1,352.3 ± 173.5 | 460.0 ± 33.8 | 0.0 |
+| OFF | 10% | **Resilient Cloud** | **38.0 ± 1.8** | **2.8 ± 1.9** | **1,899.9 ± 91.8** | **0.0 ± 0.0** | 0.0 |
+| ON | 0% | Human baseline | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419.2 ± 115.0 | 371.6 ± 81.4 | 0.0 |
+| ON | 5% | FollowerStopper | 28.1 ± 4.1 | 22.8 ± 3.2 | 1,402.8 ± 206.3 | 232.4 ± 118.8 | 32.8 ± 3.2 |
+| ON | 5% | Cloud Look-Ahead | 24.9 ± 8.0 | 12.5 ± 4.4 | 1,247.3 ± 400.4 | 169.4 ± 86.0 | 55.0 ± 9.3 |
+| ON | 5% | Gap-Ceiling Cloud (24 m) | 27.0 ± 3.5 | 25.5 ± 1.9 | 1,350.8 ± 174.1 | 238.2 ± 77.9 | 30.4 ± 6.9 |
+| ON | 5% | **Resilient Cloud** | **27.8 ± 4.3** | **14.9 ± 5.8** | **1,390.7 ± 216.6** | **90.8 ± 58.8** | 49.0 ± 4.2 |
+| ON | 10% | FollowerStopper | 28.0 ± 7.7 | 19.0 ± 7.8 | 1,399.6 ± 387.1 | 198.0 ± 105.8 | 46.4 ± 8.1 |
+| ON | 10% | Cloud Look-Ahead | 22.7 ± 9.6 | 10.4 ± 4.4 | 1,133.1 ± 478.7 | 111.0 ± 54.0 | 93.8 ± 23.4 |
+| ON | 10% | Gap-Ceiling Cloud (24 m) | 25.1 ± 3.6 | 22.4 ± 2.3 | 1,253.4 ± 179.4 | 286.0 ± 45.2 | 49.0 ± 10.3 |
+| ON | 10% | **Resilient Cloud** | **30.6 ± 5.3** | **9.8 ± 6.5** | **1,531.4 ± 264.7** | **75.6 ± 14.1** | 66.0 ± 10.6 |
+
+**Sensitivity at 5% AV, cut-ins ON (throughput in veh/hr, hard brakes per run):**
+
+| Sweep | Value | Cloud Look-Ahead throughput | Resilient Cloud throughput | Cloud Look-Ahead hard brakes | Resilient Cloud hard brakes |
+| --- | --- | --- | --- | --- | --- |
+| Cut-in gap threshold | 20 m | 1,266.4 ± 337.2 | 1,415.6 ± 170.8 | 132.2 ± 100.6 | 83.8 ± 14.4 |
+| Cut-in gap threshold | 28 m | 1,247.3 ± 400.4 | 1,390.7 ± 216.6 | 169.4 ± 86.0 | 90.8 ± 58.8 |
+| Cut-in gap threshold | 36 m | 1,301.9 ± 470.9 | 1,489.5 ± 307.1 | 155.0 ± 97.1 | 61.4 ± 16.9 |
+| Cloud latency τ | 0 s | 1,252.2 ± 321.4 | 1,463.1 ± 232.7 | 202.6 ± 112.8 | 63.2 ± 10.5 |
+| Cloud latency τ | 2 s | 1,247.3 ± 400.4 | 1,390.7 ± 216.6 | 169.4 ± 86.0 | 90.8 ± 58.8 |
+| Cloud latency τ | 5 s | 1,240.5 ± 391.4 | 1,443.8 ± 262.6 | 143.0 ± 96.8 | 61.4 ± 14.2 |
+| Cloud latency τ | 10 s | 1,225.6 ± 391.8 | 1,427.5 ± 234.1 | 89.2 ± 53.4 | 75.4 ± 26.1 |
+
+![Phase 3 comparison of throughput, speed std. dev., hard brakes, and cut-ins with cut-ins off and on](phase3_resilient/figures/phase3_resilience_comparison.png)
+
+*Main matrix at 5% and 10% AV. With cut-ins off, Resilient Cloud is identical to Cloud Look-Ahead; with cut-ins on, it recovers throughput and cuts hard braking. The static gap ceiling loses the jam-damping benefit even with cut-ins off.*
+
+![Phase 3 cut-in threshold sensitivity, cloud latency sensitivity, and throughput vs hard-brake scatter](phase3_resilient/figures/phase3_sensitivity_and_tradeoff.png)
+
+*Left and middle: Resilient Cloud keeps higher throughput than Cloud Look-Ahead at every cut-in threshold (20–36 m) and every latency (0–10 s). Right: throughput vs hard brakes with cut-ins on.*
+
+**Key findings:**
+
+1. **No cost when nobody cuts in.** With cut-ins off, Resilient Cloud never raises an alert and matches Cloud Look-Ahead bit-for-bit: `1,857.0 veh/hr` at 5% AV and `1,899.9 veh/hr` at 10% AV, with `0.0` hard brakes.
+2. **Recovery once cut-ins start.** At 10% AV with cut-ins on, throughput rises from `1,133.1` to `1,531.4 veh/hr` (+35%) and hard brakes fall from `111.0` to `75.6`. At 5% AV, throughput rises from `1,247.3` to `1,390.7 veh/hr` (+11%) and hard brakes fall from `169.4` to `90.8`. All 160 runs had 0 collisions.
+3. **Switching beats capping.** The static 24 m ceiling does reduce cut-ins, but it gives up the buffer that damps waves: with cut-ins off its speed std. dev. is `27.6 km/h` at 5% AV, close to the human baseline (`29.0`), and its hard-brake counts (`513.0` at 5% AV, `460.0` at 10% AV) are the highest of any cut-ins-off case.
+4. **Honest caveat.** At 5% AV with cut-ins on, Resilient Cloud's speed std. dev. is `14.9 km/h`, higher than Cloud Look-Ahead's `12.5 km/h`, even though throughput and hard braking improve. Cut-ins per run also stay high (`49.0` vs `55.0`). At 10% AV the std. dev. is slightly lower (`9.8` vs `10.4 km/h`).
+
+```bash
+python phase3_resilient/run_benchmarks.py   # ~13 s on 8 cores; writes results CSV + JSON
+python phase3_resilient/plots.py            # writes the two figures
+```
+
 ## Planned work
 
-### Phase 3: Adversarial / non-cooperative drivers (planned)
+### Later: Adversarial / non-cooperative drivers (planned)
 
 - Add one or a few cars that send false slowdown alerts (for the look-ahead and app setups) or behave erratically (for bilateral control).
 - Ask whether one bad car can create a jam on purpose, how many honest equipped cars cancel it out, and which method is most robust.
@@ -313,7 +383,8 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 * **Sepulveda Pass loop-detector outage (Nov–Dec 2026).** Because 95.2% (NB) to 100% (SB) of I-405 Sepulveda Pass cells reported `0% observed` across all five Nov–Dec 2026 weekdays, genuine shockwave detection on the Sepulveda Pass requires either historical pre-outage PeMS archives, restored District 7 loop health, or probe-vehicle speed data.
 * **Unit tests use synthetic fixtures.** The 16 unit tests and `--synthetic-test` use **SYNTHETIC test data**, not real I-405 measurements.
 * **Idealized 1D corridor in Phase 2.** Phase 2 models lane cut-ins as stochastic gap-invasion events on a 1D periodic corridor (conserving vehicle count) rather than full 5-lane microscopic lane-change physics, on-ramps, or grades, and uses mean positive `max(0, v·a)` as an acceleration-energy proxy rather than a vehicle fuel-map model.
-* **Phase 3 is planned** and has no results yet.
+* **Phase 3 uses the same idealized 1D corridor as Phase 2.** Cut-ins are stochastic gap-invasion events, the fleet alert is assumed to reach every AV instantly, and once alerted the fleet stays in the cut-in-resilient regime for the rest of the run.
+* **Adversarial-driver stress tests are planned** and have no results yet.
 
 ## Quickstart
 
@@ -333,12 +404,19 @@ python demo/ring_road_demo.py
 
 It prints the metrics table and writes `demo/outputs/time_space_comparison.png`, `demo/outputs/speed_metrics.png`, and `demo/outputs/metrics.txt`.
 
-**Phase 1 & Phase 2 checks** (no downloads needed):
+**Phase 1–3 checks** (no downloads needed):
 
 ```bash
 python phase1_pems/run_phase1.py --synthetic-test
 python phase2_sim/run_phase2.py --fast --out /tmp/phase2_smoke
 python -m pytest -v
+```
+
+**Phase 3 benchmark** (~13 s on 8 cores; reproduces the CSV, JSON, and PNGs under `phase3_resilient/`):
+
+```bash
+python phase3_resilient/run_benchmarks.py
+python phase3_resilient/plots.py
 ```
 
 **Full Phase 2 benchmark** (~22 s on 4 CPU cores; reproduces all CSVs and PNGs in `results/phase2_sim/`):
@@ -392,6 +470,15 @@ phantom-jams-405/
 ├── results/
 │   ├── phase1_i405/                 # versioned real PeMS CSVs & heatmaps
 │   └── phase2_sim/                  # versioned Phase 2 CSV summaries & PNG plots
+├── phase3_resilient/
+│   ├── corridor.py                  # Phase 2 corridor with pluggable AV controllers
+│   ├── controllers.py               # Resilient Cloud + Gap-Ceiling Cloud ablation
+│   ├── run_benchmarks.py            # main matrix, threshold and latency sweeps
+│   ├── plots.py                     # comparison and sensitivity figures
+│   ├── results/                     # phase3_benchmarks.csv, phase3_summary.json
+│   └── figures/                     # phase3_resilience_comparison.png, phase3_sensitivity_and_tradeoff.png
+├── tests/
+│   └── test_phase3.py               # 41 Phase 3 tests
 └── phase3_adversarial/
     └── README.md                    # planned: adversarial driver stress tests
 ```
