@@ -30,7 +30,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 83 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests), and the rigor checks (9 tests for 95% confidence intervals, paired seeds, the closed-loop throughput identity, and the pure Horn ring-road comparison).
+* **Tested.** 93 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests and 10 multi-corridor audit tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests), and the rigor checks (9 tests for 95% confidence intervals, paired seeds, the closed-loop throughput identity, and the pure Horn ring-road comparison).
 
 ## Roadmap
 
@@ -217,6 +217,7 @@ Goal: find stop-and-go waves on I-405 through the Sepulveda Pass in Caltrans PeM
 | [`phase1_pems/wave_detector.py`](phase1_pems/wave_detector.py) | Finds congested cells, groups them into slowdown components, fits each one's propagation speed, applies the northbound/southbound upstream convention, flags incident overlap, and draws the time-space heatmap. |
 | [`phase1_pems/run_phase1.py`](phase1_pems/run_phase1.py) | Command-line runner for real files, plus `--synthetic-test`. |
 | [`phase1_pems/analyze_real_i405.py`](phase1_pems/analyze_real_i405.py) | Reproducible 5-weekday Nov–Dec 2026 I-405 audit and live-loop verification script. |
+| [`phase1_pems/analyze_multicorridor.py`](phase1_pems/analyze_multicorridor.py) | Same 5-weekday audit extended to District 7 I-10, I-210 and US-101, compared with I-405. |
 | [`phase1_pems/test_phase1.py`](phase1_pems/test_phase1.py) | 16 unit tests on synthetic fixtures. |
 
 **Data sources.** During the PeMS site upgrade, District 7 5-minute aggregates, `vds_config.xml`, and classic daily District 7 files (`d07_text_station_5min_YYYY_MM_DD.txt.gz`) for November and December 2026 are publicly linked from `pems.dot.ca.gov` without a login. CHP incident logs are not posted there, so incident filtering waits on those logs.
@@ -260,6 +261,53 @@ Five clean, non-holiday weekdays were downloaded from the public Caltrans PeMS C
 ![Caltrans PeMS District 12 live-loop I-405 Orange County speed heatmap on 2026-12-02](results/phase1_i405/i405_d12_live_2026_12_02_nb_sb.png)
 
 *District 12 I-405 Orange County live-only stations (≥50% observed) on Wednesday, 2026-12-02. Real peak-hour congestion appears at PM 10.67–12.27 and PM 6.57–7.46, with the SB morning peak (07:50–08:15) classified as stationary (−6.37 km/h, R² = 0.81).*
+
+### Multi-corridor audit: I-10, I-210 and US-101 (Nov–Dec 2026)
+
+The same five weekdays and the same live-sensor rule were applied to District 7 I-10, I-210 and US-101, next to the two I-405 corridors, with [`phase1_pems/analyze_multicorridor.py`](phase1_pems/analyze_multicorridor.py). Corridor definitions and comparison helpers are in [`phase1_pems/corridor_audit.py`](phase1_pems/corridor_audit.py). Each freeway is audited in both directions over its full District 7 mainline extent (I-10 and I-210 run east–west; US-101 runs north–south and continues into Ventura County).
+
+**Live-sensor rule** (the rule already used for District 12 I-405): a 5-minute cell is kept only if its % observed is at least 50, and a station is kept only if at least 80% of its cells remain. The wave detector runs only when at least one station is kept. If no station is kept, the corridor/direction/day is marked offline: health metrics are saved and no wave counts are reported, because the remaining speeds are PeMS estimates.
+
+**East–west directions.** Absolute postmile increases toward the east on I-10 and I-210 (checked against station longitude in `vds_config.xml`). Eastbound traffic therefore drives toward increasing postmile, like northbound, and westbound traffic drives toward decreasing postmile, like southbound. The detector is called with `N` for EB and `S` for WB, so backward-moving waves are negative in all four directions.
+
+Per-day metrics: [`results/phase1_multicorridor/summary.csv`](results/phase1_multicorridor/summary.csv). Totals over the five days: [`results/phase1_multicorridor/comparison.csv`](results/phase1_multicorridor/comparison.csv). Components touching at least 3 stations: [`results/phase1_multicorridor/waves.csv`](results/phase1_multicorridor/waves.csv). US-101 split by county: [`results/phase1_multicorridor/us101_by_county.csv`](results/phase1_multicorridor/us101_by_county.csv).
+
+| Corridor and direction (5 weekdays) | Mainline stations | Live stations used | Mean % observed, all stations | Imputed 0%-observed cells, all stations | Candidate upstream waves (−25 to −10 km/h) | Stationary | Downstream |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| I-405 Sepulveda Pass (D7) NB | 21 | 0 | 1.19 | 95.24 | offline, detector not run | – | – |
+| I-405 Sepulveda Pass (D7) SB | 23 | 0 | 0.00 | 100.00 | offline, detector not run | – | – |
+| I-405 Orange County (D12) NB | 68 | 16–28 | 19.66–38.14 | 55.88–73.53 | 0 | 0 | 0 |
+| I-405 Orange County (D12) SB | 70 | 13–20 | 14.75–24.44 | 65.71–77.21 | 0 | 1 | 0 |
+| I-10 (D7) EB | 121 | 25–31 | 20.45–25.21 | 73.55–77.69 | 0 | 2 | 0 |
+| I-10 (D7) WB | 118 | 31–40 | 24.68–32.08 | 66.10–73.73 | 1 | 9 | 1 |
+| I-210 (D7) EB | 82 | 34–36 | 38.11–43.29 | 53.66–57.32 | 0 | 0 | 0 |
+| I-210 (D7) WB | 90 | 31–37 | 32.56–38.76 | 57.78–64.44 | 0 | 4 | 0 |
+| US-101 (D7) NB | 89 | 6–7 | 6.09–7.47 | 92.13–93.26 | 0 | 1 | 0 |
+| US-101 (D7) SB | 98 | 7–9 | 6.68–9.16 | 90.82–92.86 | 0 | 0 | 0 |
+
+Ranges are the lowest and highest daily values across the five weekdays. "Mean % observed, all stations" and "imputed" describe every mainline station, including offline ones; the kept live stations themselves averaged 79.42–100.00% observed.
+
+**Findings:**
+
+1. **I-10 and I-210 have live sensors, but only on part of each freeway.** On I-10 the live stations lie between Abs PM 20.04 and 46.10; no I-10 station west of Abs PM 20 was live on any of the five days. On I-210 the live stations lie between Abs PM 7.73 and 52.23. The largest gap between neighbouring live stations was 4.33–8.15 mi on I-10 and 2.85–9.02 mi on I-210.
+2. **One candidate upstream wave, on I-10 westbound.** On `2026-11-18`, 05:10–05:40, a slowdown touching 7 stations between Abs PM 20.53 and 23.39 moved backward at −10.51 km/h (R² = 0.96). It is a candidate only: CHP incident logs are unavailable, so it has not been checked against crash records. No other corridor or direction had a candidate upstream wave.
+3. **Most classified slowdowns were stationary.** I-10 WB had 9 stationary components and 1 downstream component (+10.97 km/h, `2026-12-01` 17:00–17:35); I-10 EB had 2 stationary; I-210 WB had 4 stationary; I-210 EB had none.
+4. **US-101 is mostly imputed.** Across District 7, 92.13–93.26% (NB) and 90.82–92.86% (SB) of US-101 cells were 0% observed, and only 6–7 NB and 7–9 SB stations were kept as live. In Los Angeles County, US-101 NB had 1 live station out of 72 (98.61% imputed cells), which is too few to track a wave across stations. US-101 SB in Los Angeles County had 3–4 live stations out of 80 (95.00–96.25% imputed), with gaps up to 9.78 mi. The detector found no candidate upstream waves on US-101 and 1 stationary component (NB, `2026-11-17` 13:55–15:30, Abs PM 43.78–47.61, −4.93 km/h, in Ventura County). Live US-101 stations were up to 33.60 mi (NB) and 21.89 mi (SB) apart, so a wave moving between them cannot be tracked.
+5. **I-405 Sepulveda Pass stays offline** under the same rule (0 live stations in both directions on all five days), matching the earlier I-405 audit. District 12 I-405 reproduces the earlier result: 0 candidate upstream waves and 1 stationary component (SB, `2026-12-02`, −6.37 km/h).
+
+> **In plain English:** I checked three more LA freeways with the same sensor test used on the 405. The 10 and the 210 have working sensors on their eastern parts, but not on their western ends. The 101 is mostly filled-in estimates, and in LA County the northbound 101 had only one working sensor. Across all of these freeways and five weekdays, the detector found one slowdown that moved backward at stop-and-go speed: on the westbound 10 on Nov 18, at about −10.5 km/h. It still needs crash records to rule out an incident. The other clear slowdowns stayed in one place.
+
+![Mean % observed by corridor, direction and day](results/phase1_multicorridor/pct_observed_heatmap.png)
+
+*Mean % observed across all mainline stations. Low values mean most speeds are PeMS estimates.*
+
+![Share of stations kept as live by corridor, direction and day](results/phase1_multicorridor/live_station_share_heatmap.png)
+
+*Share of mainline stations kept by the live-sensor rule.*
+
+![Live-only speed heatmaps for I-405 D12, I-10, I-210 and US-101 on 2026-12-02](results/phase1_multicorridor/live_speed_heatmaps_2026_12_02.png)
+
+*Live-only speeds on Wednesday, 2026-12-02. Grey cells are missing or below 50% observed. Dashed lines mark classified stationary slowdowns. US-101 panels show wide gaps between the few live stations.*
 
 Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1_pems/README.md).
 
@@ -524,6 +572,8 @@ phantom-jams-405/
 │   ├── wave_detector.py             # slowdown components + propagation speed
 │   ├── run_phase1.py                # CLI runner + --synthetic-test
 │   ├── analyze_real_i405.py         # 5-weekday Nov–Dec 2026 I-405 audit
+│   ├── corridor_audit.py            # multi-corridor definitions, live rule, E/W mapping
+│   ├── analyze_multicorridor.py     # I-10, I-210, US-101 audit next to I-405
 │   └── test_phase1.py               # 16 unit tests
 ├── phase2_sim/
 │   ├── highway_env.py               # 100-car heterogeneous IDM corridor + cut-ins + safety shield
@@ -532,6 +582,7 @@ phantom-jams-405/
 │   └── test_phase2.py               # 17 unit & integration tests
 ├── results/
 │   ├── phase1_i405/                 # versioned real PeMS CSVs & heatmaps
+│   ├── phase1_multicorridor/        # I-10, I-210, US-101 and I-405 comparison CSVs & heatmaps
 │   └── phase2_sim/                  # versioned Phase 2 CSV summaries & PNG plots
 ├── phase3_resilient/
 │   ├── corridor.py                  # Phase 2 corridor with pluggable AV controllers
@@ -542,6 +593,7 @@ phantom-jams-405/
 │   └── figures/                     # phase3_resilience_comparison.png, phase3_sensitivity_and_tradeoff.png
 ├── tests/
 │   ├── test_phase3.py               # 41 Phase 3 tests
+│   ├── test_multicorridor.py        # 10 multi-corridor audit tests (synthetic fixtures)
 │   └── test_rigor.py                # 9 rigor checks (CIs, paired seeds, throughput identity, pure Horn demo)
 ├── phase3_adversarial/
 │   └── README.md                    # planned: adversarial driver stress tests

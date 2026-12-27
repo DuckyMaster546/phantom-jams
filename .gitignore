@@ -38,3 +38,6 @@ phase1_pems/outputs/
 
 # Versioned Phase 3 result summaries
 !phase3_resilient/results/*.csv
+
+# Versioned real-data Phase 1 multi-corridor summaries
+!results/phase1_multicorridor/*.csv
