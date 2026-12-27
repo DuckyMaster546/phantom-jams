@@ -463,6 +463,45 @@ def build_speed_grid(
     )
 
 
+def summarize_observation_health(grid: SpeedGrid, min_obs: float = 50.0) -> dict[str, float | int]:
+    """Summarize live vs. PeMS-imputed (0% observed) coverage for a SpeedGrid."""
+    pct = grid.pct_observed
+    spd = grid.speed_kmh
+    total_cells = int(spd.size)
+    non_null = spd.notna()
+    obs_gt0 = (pct > 0) & non_null
+    imputed = ((pct.fillna(0.0) <= 0.0) & non_null)
+    st_any_obs = int((pct.fillna(0.0).max(axis=0) > 0.0).sum())
+    st_live = int((pct.fillna(0.0).mean(axis=0) >= min_obs).sum())
+    mean_obs = float(pct.fillna(0.0).to_numpy(dtype=float).mean()) if total_cells else 0.0
+    return {
+        "n_stations": int(len(grid.stations)),
+        "stations_any_obs": st_any_obs,
+        "stations_live": st_live,
+        "total_cells": total_cells,
+        "cells_any_obs": int(obs_gt0.sum().sum()),
+        "cells_imputed": int(imputed.sum().sum()),
+        "imputed_pct": (100.0 * int(imputed.sum().sum()) / total_cells) if total_cells else 0.0,
+        "mean_pct_observed": mean_obs,
+    }
+
+
+def filter_live_stations(grid: SpeedGrid, min_valid_fraction: float = 0.8) -> SpeedGrid:
+    """Return a SpeedGrid keeping only stations with at least min_valid_fraction non-NaN speeds."""
+    keep_cols = [c for c in grid.speed_kmh.columns if float(grid.speed_kmh[c].notna().mean()) >= min_valid_fraction]
+    stations = grid.stations[grid.stations["ID"].isin(keep_cols)].copy()
+    stations = stations.set_index("ID").loc[keep_cols].reset_index()
+    return SpeedGrid(
+        speed_mph=grid.speed_mph[keep_cols].copy(),
+        speed_kmh=grid.speed_kmh[keep_cols].copy(),
+        flow=grid.flow[keep_cols].copy(),
+        occupancy=grid.occupancy[keep_cols].copy(),
+        pct_observed=grid.pct_observed[keep_cols].copy(),
+        stations=stations,
+        direction=grid.direction,
+    )
+
+
 # ---------------------------------------------------------------------------
 # 3. CHP incidents
 # ---------------------------------------------------------------------------

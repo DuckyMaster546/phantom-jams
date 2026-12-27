@@ -311,7 +311,9 @@ def plot_time_space(
     ax.set_xlabel("Time")
     ax.set_ylabel("Absolute postmile (miles)")
     ax.set_title(f"{title}\n{direction.upper()}B: {flow_note}")
-    ax.legend(loc="upper right", fontsize=8)
+    handles, _ = ax.get_legend_handles_labels()
+    if handles:
+        ax.legend(loc="upper right", fontsize=8)
     fig.autofmt_xdate()
 
     if synthetic:

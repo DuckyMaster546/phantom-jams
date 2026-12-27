@@ -92,6 +92,21 @@ def run_pipeline(
         f"Stations: {len(grid.stations)}  (Abs_PM {grid.postmiles.min():.3f} to {grid.postmiles.max():.3f})",
         f"Time range: {grid.speed_kmh.index.min()} to {grid.speed_kmh.index.max()}  ({len(grid.speed_kmh)} rows)",
         f"Missing speed cells: {int(grid.speed_kmh.isna().sum().sum())}",
+    ]
+    if not synthetic:
+        health = pl.summarize_observation_health(grid)
+        lines += [
+            f"Live stations (>0% observed): {health['stations_any_obs']}/{health['n_stations']} "
+            f"(>=50% observed: {health['stations_live']}/{health['n_stations']})",
+            f"Mean % observed: {health['mean_pct_observed']:.1f}%  "
+            f"(PeMS-imputed 0%-observed cells: {health['cells_imputed']}/{health['total_cells']} = {health['imputed_pct']:.1f}%)",
+        ]
+        if health["imputed_pct"] > 50.0:
+            lines.append(
+                "WARNING: >50% of cells have 0% observed (PeMS cluster-imputed templates); "
+                "imputed profiles suppress real stop-and-go wave propagation."
+            )
+    lines += [
         f"Congestion threshold: {cfg.congestion_threshold_kmh} km/h",
         f"Upstream band: {cfg.upstream_min_kmh} to {cfg.upstream_max_kmh} km/h (negative = backward)",
         f"Incident buffers: +/-{space_buffer_mi} mi, +/-{time_buffer_min} min",
