@@ -27,7 +27,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 16 unit tests pass on synthetic fixtures, including `% observed` / imputation health auditing.
+* **Tested.** 33 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests) and Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests).
 
 ## Roadmap
 
@@ -35,7 +35,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 | --- | --- | --- | --- |
 | Demo | [`demo/`](demo/) | 30-car ring road: a jam forms with human drivers and melts under bilateral control | ✅ Built & verified |
 | Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & audited on 5 real Nov–Dec 2026 I-405 weekdays · ⏳ CHP incident screening pending |
-| Phase 2 | [`phase2_sumo/`](phase2_sumo/) | SUMO microsimulation of the I-405 Sepulveda Pass with partial-penetration AVs and phone-app speed advisories | 🗓️ Planned |
+| Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (145 runs, 0 collisions) |
 | Phase 3 | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
 
 ## Architecture
@@ -237,14 +237,68 @@ Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1
 
 ## Planned work
 
-### Phase 2: SUMO microsimulation (planned)
+## Phase 2: Multi-Controller & Cut-In Benchmark
 
-- Build the Sepulveda Pass stretch of I-405 in SUMO and calibrate it with Phase 1 data.
-- Compare normal human drivers (e.g. IDM), Horn-style bilateral control, CIRCLES-style look-ahead control, and humans following phone-app speed advice with partial compliance.
-- Sweep the share of equipped cars (for example 0%, 2%, 5%, 10%, 20%, 30%).
-- Measure wave amplitude, travel time, throughput, hard-braking events, and estimated fuel use.
+Goal: move beyond the idealized 30-car ring-road demo (where 100% of cars switched to bilateral control at once) to test **partial-penetration autonomous vehicles (2%–20%)** in a **heterogeneous 100-car highway corridor** (2.0 km, IDM human drivers with per-driver parameter variation and acceleration noise, backward jam wave speed **−14.40 km/h** on seed 42).
 
-See [`phase2_sumo/README.md`](phase2_sumo/README.md). No results yet.
+AV controllers engage at **t = 120 s** *after* real stop-and-go waves are already rolling; steady-state metrics are measured over **t = 200–420 s** across **5 random seeds** (`42–46`). Every controller passes through a hard physical safety shield (**0 collisions** across all 145 runs).
+
+| File | What it does |
+| --- | --- |
+| [`phase2_sim/highway_env.py`](phase2_sim/highway_env.py) | 100-car heterogeneous IDM corridor, stochastic lane cut-ins into enlarged AV buffer gaps (> 28 m), delayed downstream telemetry ring buffer, and collision-prevention safety shield. |
+| [`phase2_sim/controllers.py`](phase2_sim/controllers.py) | Local-only **FollowerStopper** (Stern et al. 2018), local-only **Bilateral Control** (Horn & Wang 2018) with speed-dependent front safety, and **Cloud Look-Ahead** (250–550 m downstream speed advisory delayed by `τ_cloud`). |
+| [`phase2_sim/run_phase2.py`](phase2_sim/run_phase2.py) | Runs Experiments A (penetration sweep), B (cloud latency sweep), and C (cut-in stress test), writing CSV summaries and plots to [`results/phase2_sim/`](results/phase2_sim/). |
+| [`phase2_sim/test_phase2.py`](phase2_sim/test_phase2.py) | 17 pytest unit and integration tests covering wave formation, zero collisions, controller zones, latency sensitivity, cut-ins, and seed reproducibility. |
+
+### Verified results (5 seeds, mean ± std)
+
+**Experiment A — Head-to-head controller comparison (no cut-ins):**
+
+| Controller | AV Share | Mean Speed (km/h) | Speed Std. Dev. (km/h) | Throughput (veh/hr) | Hard Brakes (a < −2 m/s²) | Energy Proxy max(0, v·a) (W/kg) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Human baseline (IDM) | 0% | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419 ± 115 | 371.6 ± 81.4 | 1.98 ± 0.24 |
+| Bilateral (local) | 5% | 28.7 ± 2.1 | 29.2 ± 2.4 | 1,434 ± 104 | 523.4 ± 97.1 | 1.93 ± 0.25 |
+| FollowerStopper (local) | 5% | 28.5 ± 3.1 | 23.6 ± 1.8 | 1,424 ± 154 | 4.4 ± 4.4 | 0.95 ± 0.02 |
+| **Cloud Look-Ahead (τ = 2 s)** | **5%** | **37.1 ± 2.2** | **4.5 ± 2.1** | **1,857 ± 110** | **0.0 ± 0.0** | **0.62 ± 0.13** |
+| Bilateral (local) | 10% | 28.9 ± 1.7 | 29.3 ± 2.6 | 1,446 ± 84 | 674.6 ± 104.7 | 1.90 ± 0.28 |
+| FollowerStopper (local) | 10% | 28.4 ± 3.6 | 21.4 ± 2.5 | 1,420 ± 179 | 42.4 ± 39.2 | 0.77 ± 0.01 |
+| **Cloud Look-Ahead (τ = 2 s)** | **10%** | **38.0 ± 1.8** | **2.8 ± 1.9** | **1,900 ± 92** | **0.0 ± 0.0** | **0.44 ± 0.07** |
+
+**Experiment B — Cloud latency sensitivity (5% AV, no cut-ins):**
+
+| Latency τ_cloud | Mean Speed (km/h) | Speed Std. Dev. (km/h) | Throughput (veh/hr) | Hard Brakes | Energy Proxy (W/kg) |
+| --- | --- | --- | --- | --- | --- |
+| 0 s | 37.6 ± 2.0 | 4.1 ± 2.1 | 1,881 ± 98 | 0.0 ± 0.0 | 0.58 ± 0.12 |
+| 2 s | 37.1 ± 2.2 | 4.5 ± 2.1 | 1,857 ± 110 | 0.0 ± 0.0 | 0.62 ± 0.13 |
+| 5 s | 36.4 ± 2.6 | 5.1 ± 2.2 | 1,821 ± 129 | 0.0 ± 0.0 | 0.68 ± 0.16 |
+| 10 s | 35.0 ± 3.6 | 6.2 ± 2.4 | 1,748 ± 178 | 0.2 ± 0.4 | 0.80 ± 0.18 |
+| 20 s | 30.8 ± 6.7 | 10.4 ± 5.3 | 1,539 ± 336 | 0.8 ± 1.8 | 0.87 ± 0.22 |
+
+**Experiment C — Lane cut-in stress test (5% AV, impatient drivers merging into AV gaps > 28 m):**
+
+| Controller (5% AV) | Cut-Ins / Run | Speed Std. Dev. (no cut-ins → with cut-ins) | Throughput (no cut-ins → with cut-ins) | Hard Brakes (no cut-ins → with cut-ins) |
+| --- | --- | --- | --- | --- |
+| FollowerStopper (local) | 32.8 ± 3.2 | 23.6 → 22.8 km/h | 1,424 → 1,403 veh/hr | 4.4 → 232.4 |
+| Bilateral (local) | 22.8 ± 3.8 | 29.2 → 27.5 km/h | 1,434 → 1,425 veh/hr | 523.4 → 608.0 |
+| Cloud Look-Ahead (τ = 2 s) | 55.0 ± 9.3 | **4.5 → 12.5 km/h** | **1,857 → 1,247 veh/hr** | **0.0 → 169.4** |
+
+![Phase 2 time-space comparison of human baseline, bilateral, FollowerStopper, and Cloud Look-Ahead at 5% AV](results/phase2_sim/spacetime_comparison.png)
+
+*Time-space diagrams at 5% AV penetration (seed 42, no cut-ins). Dashed line marks t = 120 s when AV controllers engage; dark trajectories are the 5 AVs.*
+
+![Phase 2 cloud latency sensitivity and lane cut-in stress test](results/phase2_sim/latency_and_cutins.png)
+
+*Left: Cloud Look-Ahead degrades monotonically as telemetry latency grows from 0 s to 20 s, though it remains smoother than local-only radar up to 20 s. Right: impatient lane cut-ins into AV buffer gaps (> 28 m) severely erode Cloud Look-Ahead's smoothing and throughput gains.*
+
+**Key findings:**
+
+1. **Bilateral control breaks down at low penetration in heterogeneous human traffic.** While 100% bilateral adoption melted jams cleanly in the 30-car ring demo, isolated bilateral AVs at 5%–20% penetration fail to damp waves (`std ≈ 29 km/h`) and actually increase hard-braking events because uncooperative human neighbors break the bilateral coupling chain.
+2. **Local FollowerStopper eliminates hard braking without a cloud, while Cloud Look-Ahead delivers the biggest throughput jump.** At 5% penetration (no cut-ins), FollowerStopper cuts hard braking from `371.6` to `4.4` and halves acceleration energy (`1.98 → 0.95 W/kg`), whereas Cloud Look-Ahead (`τ = 2 s`) cuts speed std. dev. from `29.0` to `4.5 km/h` and lifts throughput by **+31%** (`1,419 → 1,857 veh/hr`).
+3. **Latency hurts gradually, but lane cut-ins are the real Achilles' heel.** Cloud Look-Ahead tolerates `2–10 s` of delay reasonably well, losing most of its throughput edge by `20 s`. However, when impatient drivers cut into enlarged AV gaps (> 28 m), Cloud Look-Ahead provokes `55` cut-ins per run—nearly tripling speed std. dev. (`4.5 → 12.5 km/h`), triggering `169` hard brakes, and collapsing throughput below the human baseline (`1,247` vs. `1,419 veh/hr`).
+
+Full CSV tables (`penetration_sweep.csv`, `latency_sweep.csv`, `cutin_stress.csv`) and `controller_comparison.png` are saved under [`results/phase2_sim/`](results/phase2_sim/).
+
+## Planned work
 
 ### Phase 3: Adversarial / non-cooperative drivers (planned)
 
@@ -258,8 +312,8 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 * **CHP incident logs unavailable during PeMS upgrade.** Public PeMS feeds during the site upgrade do not include CHP incident files, so real-data slowdown components are unscreened for crashes, stalled vehicles, or lane closures until CHP logs are cross-checked.
 * **Sepulveda Pass loop-detector outage (Nov–Dec 2026).** Because 95.2% (NB) to 100% (SB) of I-405 Sepulveda Pass cells reported `0% observed` across all five Nov–Dec 2026 weekdays, genuine shockwave detection on the Sepulveda Pass requires either historical pre-outage PeMS archives, restored District 7 loop health, or probe-vehicle speed data.
 * **Unit tests use synthetic fixtures.** The 16 unit tests and `--synthetic-test` use **SYNTHETIC test data**, not real I-405 measurements.
-* **Idealized demo.** The ring-road demo is a ring of 30 cars (5 m each) with every car switching to bilateral control at once. Partial adoption and non-cooperative drivers are left to the planned SUMO phases.
-* **Phases 2 and 3 are planned** and have no results yet.
+* **Idealized 1D corridor in Phase 2.** Phase 2 models lane cut-ins as stochastic gap-invasion events on a 1D periodic corridor (conserving vehicle count) rather than full 5-lane microscopic lane-change physics, on-ramps, or grades, and uses mean positive `max(0, v·a)` as an acceleration-energy proxy rather than a vehicle fuel-map model.
+* **Phase 3 is planned** and has no results yet.
 
 ## Quickstart
 
@@ -279,11 +333,18 @@ python demo/ring_road_demo.py
 
 It prints the metrics table and writes `demo/outputs/time_space_comparison.png`, `demo/outputs/speed_metrics.png`, and `demo/outputs/metrics.txt`.
 
-**Phase 1 checks** (no downloads needed):
+**Phase 1 & Phase 2 checks** (no downloads needed):
 
 ```bash
 python phase1_pems/run_phase1.py --synthetic-test
-python -m pytest phase1_pems/test_phase1.py -v
+python phase2_sim/run_phase2.py --fast --out /tmp/phase2_smoke
+python -m pytest -v
+```
+
+**Full Phase 2 benchmark** (~22 s on 4 CPU cores; reproduces all CSVs and PNGs in `results/phase2_sim/`):
+
+```bash
+python phase2_sim/run_phase2.py
 ```
 
 **Phase 1 on real files:**
@@ -323,10 +384,14 @@ phantom-jams-405/
 │   ├── run_phase1.py                # CLI runner + --synthetic-test
 │   ├── analyze_real_i405.py         # 5-weekday Nov–Dec 2026 I-405 audit
 │   └── test_phase1.py               # 16 unit tests
+├── phase2_sim/
+│   ├── highway_env.py               # 100-car heterogeneous IDM corridor + cut-ins + safety shield
+│   ├── controllers.py               # FollowerStopper, Bilateral, Cloud Look-Ahead
+│   ├── run_phase2.py                # penetration, latency, and cut-in benchmarks + plots
+│   └── test_phase2.py               # 17 unit & integration tests
 ├── results/
-│   └── phase1_i405/                 # versioned real PeMS CSVs & heatmaps
-├── phase2_sumo/
-│   └── README.md                    # planned: SUMO I-405 microsimulation
+│   ├── phase1_i405/                 # versioned real PeMS CSVs & heatmaps
+│   └── phase2_sim/                  # versioned Phase 2 CSV summaries & PNG plots
 └── phase3_adversarial/
     └── README.md                    # planned: adversarial driver stress tests
 ```

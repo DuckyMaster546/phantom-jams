@@ -34,3 +34,4 @@ phase1_pems/outputs/
 
 # Versioned real-data Phase 1 result summaries
 !results/phase1_i405/*.csv
+!results/phase2_sim/*.csv
