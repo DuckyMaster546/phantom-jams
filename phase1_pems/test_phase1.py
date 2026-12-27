@@ -229,5 +229,43 @@ class TestWaveDetector(unittest.TestCase):
         self.assertEqual(n4, 3)
 
 
+class TestObservationHealthAndPlotting(unittest.TestCase):
+    def test_observation_health_counts_imputed_cells(self):
+        idx = pd.date_range("2026-12-02 00:00", periods=4, freq="5min")
+        spd = pd.DataFrame({101: [100.0, 95.0, 90.0, 85.0], 102: [98.0, 98.0, 98.0, 98.0]}, index=idx)
+        pct = pd.DataFrame({101: [100.0, 100.0, 100.0, 100.0], 102: [0.0, 0.0, 0.0, 0.0]}, index=idx)
+        stations = pd.DataFrame({"ID": [101, 102], "Abs_PM": [55.0, 56.0], "Dir": ["N", "N"], "Type": ["ML", "ML"]})
+        grid = pl.SpeedGrid(spd / pl.MPH_TO_KMH, spd, spd * 0, spd * 0, pct, stations, "N")
+        health = pl.summarize_observation_health(grid, min_obs=50.0)
+        self.assertEqual(health["n_stations"], 2)
+        self.assertEqual(health["stations_any_obs"], 1)
+        self.assertEqual(health["stations_live"], 1)
+        self.assertEqual(health["cells_imputed"], 4)
+        self.assertAlmostEqual(health["imputed_pct"], 50.0)
+        self.assertAlmostEqual(health["mean_pct_observed"], 50.0)
+
+    def test_filter_live_stations_drops_dead_columns(self):
+        idx = pd.date_range("2026-12-02 00:00", periods=4, freq="5min")
+        spd = pd.DataFrame({101: [100.0, 95.0, 90.0, 85.0], 102: [np.nan, np.nan, np.nan, np.nan]}, index=idx)
+        pct = pd.DataFrame({101: [100.0, 100.0, 100.0, 100.0], 102: [0.0, 0.0, 0.0, 0.0]}, index=idx)
+        stations = pd.DataFrame({"ID": [101, 102], "Abs_PM": [55.0, 56.0], "Dir": ["N", "N"], "Type": ["ML", "ML"]})
+        grid = pl.SpeedGrid(spd / pl.MPH_TO_KMH, spd, spd * 0, spd * 0, pct, stations, "N")
+        live = pl.filter_live_stations(grid, min_valid_fraction=0.8)
+        self.assertEqual(list(live.speed_kmh.columns), [101])
+        self.assertEqual(list(live.stations["ID"]), [101])
+
+    def test_plot_time_space_no_legend_warning_when_empty(self):
+        import warnings
+        idx = pd.date_range("2026-12-02 00:00", periods=6, freq="5min")
+        spd = pd.DataFrame({101: [100.0] * 6, 102: [100.0] * 6}, index=idx)
+        empty_waves = pd.DataFrame(columns=["status", "start_time", "end_time", "fit_start_pm", "fit_end_pm", "upstream_speed_kmh"])
+        with tempfile.TemporaryDirectory() as tmp:
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                wd.plot_time_space(spd, np.array([55.0, 56.0]), "N", empty_waves, None, Path(tmp) / "empty.png", "Empty")
+            legend_warns = [w for w in caught if "No artists with labels" in str(w.message)]
+            self.assertEqual(legend_warns, [])
+
+
 if __name__ == "__main__":
     unittest.main()
