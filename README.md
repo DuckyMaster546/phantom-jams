@@ -23,6 +23,8 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 1. **Where and when do backward-moving waves appear**, and which of them line up with a recorded incident versus look like candidate phantom jams?
 2. **What would damp them out**, and how few equipped vehicles would it take, including when some drivers don't cooperate?
 
+> **In plain English:** A phantom jam is a chain reaction of braking on the 405 with no crash and no construction behind it. One driver brakes a little, the car behind brakes harder, and that slowdown rolls backward through traffic until everyone is stop-and-go. The core question here: can a small share of self-driving cars, about 5–10%, stop those jams in real LA traffic?
+
 ## Highlights
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
@@ -184,6 +186,8 @@ Goal: find stop-and-go waves on I-405 through the Sepulveda Pass in Caltrans PeM
 
 > **Real Nov–Dec 2026 PeMS runs added below.** Unit tests and `--synthetic-test` use synthetic fixtures; all real-data tables and heatmaps under [`results/phase1_i405/`](results/phase1_i405/) come directly from public Caltrans PeMS Clearinghouse 5-minute files (`d07` and `d12`) plus `vds_config.xml`.
 
+> **In plain English:** Phase 1 checked real Nov–Dec 2026 California freeway sensor data on the 405. On the Sepulveda Pass, the road sensors were offline, so the state filled in estimated speeds instead of measuring real cars. Noticing that is an honest data-quality catch. Farther south, on the Orange County 405, the sensors were live, and they recorded real rush-hour slowdowns. One of them, on Dec 2 southbound, drifted backward at about 4 mph (−6.37 km/h); the detector labeled it a stationary queue rather than a stop-and-go wave.
+
 | File | What it does |
 | --- | --- |
 | [`phase1_pems/pems_loader.py`](phase1_pems/pems_loader.py) | Reads station metadata (`d07_text_meta_*.txt` or `vds_config.xml`), 5-minute station data (classic Clearinghouse daily files and live public snapshots), and CHP incident files. Builds the time × station speed/flow/occupancy grids and the incident mask. |
@@ -241,6 +245,8 @@ Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1
 Goal: move beyond the idealized 30-car ring-road demo (where 100% of cars switched to bilateral control at once) to test **partial-penetration autonomous vehicles (2%–20%)** in a **heterogeneous 100-car highway corridor** (2.0 km, IDM human drivers with per-driver parameter variation and acceleration noise, backward jam wave speed **−14.40 km/h** on seed 42).
 
 AV controllers engage at **t = 120 s** *after* real stop-and-go waves are already rolling; steady-state metrics are measured over **t = 200–420 s** across **5 random seeds** (`42–46`). Every controller passes through a hard physical safety shield (**0 collisions** across all 145 runs).
+
+> **In plain English:** Phase 2 built a 100-car virtual freeway. When nobody cuts in, self-driving cars that get an early heads-up about slowdowns ahead wipe out the jams completely: 0 hard brakes, and 31% more cars get through per hour. But those cars leave a big cushion in front of them, typically about 10–15 car lengths, and impatient LA drivers cut into that gap about 55 times per run. That forces hard brakes (169 per run) and makes traffic worse than if every car were driven by a human.
 
 | File | What it does |
 | --- | --- |
@@ -300,6 +306,8 @@ Full CSV tables (`penetration_sweep.csv`, `latency_sweep.csv`, `cutin_stress.csv
 ## Phase 3: Cut-In-Resilient Cloud Control
 
 Phase 2 found that Cloud Look-Ahead damps phantom jams by opening a large front buffer gap, but that same gap invites impatient drivers to cut in. Phase 3 asks whether an AV can keep the buffer when nobody cuts in and still cope once cut-ins start.
+
+> **In plain English:** Simply capping the gap fails, because it removes the cushion that absorbs the jam and brings back hard braking (513 hard brakes per run). Resilient Cloud stays in jam-killing mode until a car cuts in, then alerts the other self-driving cars to tighten their following distance. When nobody cuts in, it keeps 100% of the jam-killing benefit. When drivers do cut in, it gets 35% more cars through per hour at 10% self-driving cars and 11% more at 5%, with far fewer hard brakes and zero collisions.
 
 **The tradeoff.** The buffer is what damps the waves, so capping it all the time breaks the fix. The ablation `gap_ceiling_cloud` adds a static 24 m ceiling on top of Cloud Look-Ahead: with cut-ins **off** at 5% AV, throughput falls from `1,857` to `1,360 veh/hr` and hard brakes rise from `0.0` to `513.0`.
 
