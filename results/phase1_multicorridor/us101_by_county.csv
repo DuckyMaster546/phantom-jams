@@ -1,0 +1,21 @@
+county,corridor,date,direction,pm_min_all,pm_max_all,n_stations_total,n_stations_any_obs,n_stations_live50,mean_pct_observed_all,imputed_cells_pct_all,n_stations_used,sensors_live,pm_min_used,pm_max_used,mean_pct_observed_used,imputed_cells_pct_used,median_gap_mi,max_gap_mi,congested_below45_pct,n_components_total,n_components_ge3_stations,n_candidate_upstream,n_stationary,n_downstream,candidate_upstream_speeds_kmh,filter_mode
+Los Angeles,D7_US101_Los_Angeles_County,2026-11-17,NB,1.538,39.059,72,1,1,1.36,98.61,1,True,7.718,7.718,98.09,0.0,,,22.92,6,0,0,0,0,,live_only_pct_obs>=50_fewer_than_3_stations
+Ventura,D7_US101_Ventura_County,2026-11-17,NB,40.469,63.749,17,6,6,33.35,64.71,6,True,41.319,63.749,94.5,0.0,1.67,16.14,2.89,3,2,0,1,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-11-17,SB,1.798,38.912,80,4,4,4.97,95.0,4,True,3.428,18.117,99.41,0.0,4.28,9.779,11.63,7,1,0,0,0,,live_only_pct_obs>=50
+Ventura,D7_US101_Ventura_County,2026-11-17,SB,40.002,82.914,18,5,5,27.76,72.22,5,True,40.002,63.722,99.93,0.0,1.29,20.28,0.0,0,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-11-18,NB,1.538,39.059,72,1,1,1.04,98.61,1,True,7.718,7.718,75.0,0.0,,,27.78,6,0,0,0,0,,live_only_pct_obs>=50_fewer_than_3_stations
+Ventura,D7_US101_Ventura_County,2026-11-18,NB,40.469,63.749,17,6,6,33.35,64.71,6,True,41.319,63.749,94.5,0.0,1.67,16.14,1.27,1,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-11-18,SB,1.798,38.912,80,4,4,4.69,95.0,4,True,3.428,18.117,93.75,0.0,4.28,9.779,15.62,5,1,0,0,0,,live_only_pct_obs>=50
+Ventura,D7_US101_Ventura_County,2026-11-18,SB,40.002,82.914,18,5,5,26.67,72.22,5,True,40.002,63.722,96.0,0.0,1.29,20.28,0.0,0,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-01,NB,1.538,39.059,72,1,1,1.39,98.61,1,True,7.718,7.718,100.0,0.0,,,1.04,1,0,0,0,0,,live_only_pct_obs>=50_fewer_than_3_stations
+Ventura,D7_US101_Ventura_County,2026-12-01,NB,40.469,63.749,17,5,5,27.47,70.59,5,True,41.319,63.749,93.4,0.0,1.305,19.03,0.0,0,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-01,SB,1.798,38.912,80,3,3,3.75,96.25,3,True,7.708,18.117,100.0,0.0,5.205,9.779,0.35,1,0,0,0,0,,live_only_pct_obs>=50
+Ventura,D7_US101_Ventura_County,2026-12-01,SB,40.002,82.914,18,4,4,22.22,77.78,4,True,40.002,63.722,100.0,0.0,2.41,20.28,0.0,0,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-02,NB,1.538,39.059,72,1,1,1.39,98.61,1,True,7.718,7.718,100.0,0.0,,,2.43,1,0,0,0,0,,live_only_pct_obs>=50_fewer_than_3_stations
+Ventura,D7_US101_Ventura_County,2026-12-02,NB,40.469,63.749,17,5,5,27.47,70.59,5,True,41.319,63.749,93.4,0.0,1.305,19.03,1.81,4,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-02,SB,1.798,38.912,80,3,3,3.75,96.25,3,True,7.708,18.117,100.0,0.0,5.205,9.779,5.56,7,0,0,0,0,,live_only_pct_obs>=50
+Ventura,D7_US101_Ventura_County,2026-12-02,SB,40.002,82.914,18,4,4,22.22,77.78,4,True,40.002,63.722,100.0,0.0,2.41,20.28,0.17,1,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-09,NB,1.538,39.059,72,1,1,1.04,98.61,1,True,7.718,7.718,75.0,0.0,,,21.88,5,0,0,0,0,,live_only_pct_obs>=50_fewer_than_3_stations
+Ventura,D7_US101_Ventura_County,2026-12-09,NB,40.469,63.749,17,5,5,27.47,70.59,5,True,41.319,63.749,93.4,0.0,1.305,19.03,0.97,2,0,0,0,0,,live_only_pct_obs>=50
+Los Angeles,D7_US101_Los_Angeles_County,2026-12-09,SB,1.798,38.912,80,3,3,3.44,96.25,3,True,7.708,18.117,91.67,0.0,5.205,9.779,11.57,12,0,0,0,0,,live_only_pct_obs>=50
+Ventura,D7_US101_Ventura_County,2026-12-09,SB,40.002,82.914,18,4,4,21.11,77.78,4,True,40.002,63.722,95.0,0.0,2.41,20.28,0.0,0,0,0,0,0,,live_only_pct_obs>=50
