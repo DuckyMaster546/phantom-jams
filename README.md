@@ -558,7 +558,7 @@ python phase1_pems/run_phase1.py --meta data/vds_config.xml \
 ```
 phantom-jams-405/
 ├── README.md
-├── LICENSE                          # MIT
+├── LICENSE                          # Apache 2.0
 ├── requirements.txt                 # numpy, matplotlib, pandas, pytest
 ├── demo/
 │   ├── ring_road_demo.py            # 30-car ring road: IDM vs. bilateral switch
@@ -612,4 +612,4 @@ I used AI coding assistants during development to help write code, run experimen
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 Daksh Jain.
+Licensed under the Apache License, Version 2.0 (see [LICENSE](LICENSE)). Copyright 2026 Daksh Jain.
