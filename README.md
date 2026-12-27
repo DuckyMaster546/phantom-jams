@@ -12,7 +12,7 @@ Research project by Daksh Jain (UCLA Computer Science & Engineering, Class of 20
 | Hard-braking events (a < −2.0 m/s²), human drivers → after the switch | 166 → 1 |
 | Phase 1 synthetic self-test | injected −16.0 km/h wave recovered as −15.81 km/h (NB and SB) |
 
-These are simulation results. There are **no incident-filtered real-data findings yet**: the CHP incident logs needed to separate incident-linked waves from candidate phantom jams are not available.
+The table above lists simulation and synthetic-test metrics. Real Nov–Dec 2026 Caltrans PeMS runs on I-405 are reported below; **CHP incident logs are unavailable during the PeMS upgrade**, so real-data components are not yet screened against crash records.
 
 ## Overview
 
@@ -27,14 +27,14 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 13 unit tests pass on synthetic fixtures.
+* **Tested.** 16 unit tests pass on synthetic fixtures, including `% observed` / imputation health auditing.
 
 ## Roadmap
 
 | Phase | Folder | Goal | Status |
 | --- | --- | --- | --- |
 | Demo | [`demo/`](demo/) | 30-car ring road: a jam forms with human drivers and melts under bilateral control | ✅ Built & verified |
-| Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & tested · ⏳ real-data, incident-filtered results pending CHP logs |
+| Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & audited on 5 real Nov–Dec 2026 I-405 weekdays · ⏳ CHP incident screening pending |
 | Phase 2 | [`phase2_sumo/`](phase2_sumo/) | SUMO microsimulation of the I-405 Sepulveda Pass with partial-penetration AVs and phone-app speed advisories | 🗓️ Planned |
 | Phase 3 | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
 
@@ -181,14 +181,15 @@ Bilateral from t = 0, whole run
 
 Goal: find stop-and-go waves on I-405 through the Sepulveda Pass in Caltrans PeMS loop-detector data, measure how fast they move, and separate waves that line up with a recorded CHP incident from **candidate phantom jams** (backward-moving waves with no recorded incident).
 
-> **No real-data results yet.** The pipeline is built and tested, but there are no incident-filtered real-data findings, because the CHP incident logs are still pending. Everything produced by the tests and by `--synthetic-test` is **SYNTHETIC test data** and is not a real I-405 measurement.
+> **Real Nov–Dec 2026 PeMS runs added below.** Unit tests and `--synthetic-test` use synthetic fixtures; all real-data tables and heatmaps under [`results/phase1_i405/`](results/phase1_i405/) come directly from public Caltrans PeMS Clearinghouse 5-minute files (`d07` and `d12`) plus `vds_config.xml`.
 
 | File | What it does |
 | --- | --- |
 | [`phase1_pems/pems_loader.py`](phase1_pems/pems_loader.py) | Reads station metadata (`d07_text_meta_*.txt` or `vds_config.xml`), 5-minute station data (classic Clearinghouse daily files and live public snapshots), and CHP incident files. Builds the time × station speed/flow/occupancy grids and the incident mask. |
 | [`phase1_pems/wave_detector.py`](phase1_pems/wave_detector.py) | Finds congested cells, groups them into slowdown components, fits each one's propagation speed, applies the northbound/southbound upstream convention, flags incident overlap, and draws the time-space heatmap. |
 | [`phase1_pems/run_phase1.py`](phase1_pems/run_phase1.py) | Command-line runner for real files, plus `--synthetic-test`. |
-| [`phase1_pems/test_phase1.py`](phase1_pems/test_phase1.py) | Unit tests (all on synthetic fixtures). |
+| [`phase1_pems/analyze_real_i405.py`](phase1_pems/analyze_real_i405.py) | Reproducible 5-weekday Nov–Dec 2026 I-405 audit and live-loop verification script. |
+| [`phase1_pems/test_phase1.py`](phase1_pems/test_phase1.py) | 16 unit tests on synthetic fixtures. |
 
 **Data sources.** During the PeMS site upgrade, District 7 5-minute aggregates, `vds_config.xml`, and classic daily District 7 files (`d07_text_station_5min_YYYY_MM_DD.txt.gz`) for November and December 2026 are publicly linked from `pems.dot.ca.gov` without a login. CHP incident logs are not posted there, so incident filtering waits on those logs.
 
@@ -206,9 +207,31 @@ Goal: find stop-and-go waves on I-405 through the Sepulveda Pass in Caltrans PeM
 
 | Check | Result |
 | --- | --- |
-| Unit tests (`python -m pytest phase1_pems/test_phase1.py -v`) | 13 passed |
+| Unit tests (`python -m pytest phase1_pems/test_phase1.py -v`) | 16 passed |
 | Synthetic self-test, northbound | Injected −16.0 km/h upstream wave recovered as −15.81 km/h · PASS |
 | Synthetic self-test, southbound | Injected −16.0 km/h upstream wave recovered as −15.81 km/h · PASS |
+
+### Real I-405 Phase 1 results (Nov–Dec 2026)
+
+Five clean, non-holiday weekdays were downloaded from the public Caltrans PeMS Clearinghouse (`2026-11-17`, `2026-11-18`, `2026-12-01`, `2026-12-02`, `2026-12-09`; Tuesdays and Wednesdays outside Thanksgiving and Christmas weeks) and run through the Phase 1 detector in both directions (default congestion threshold 45 km/h, upstream band −25 to −10 km/h). Full per-day metrics are saved in [`results/phase1_i405/summary.csv`](results/phase1_i405/summary.csv) and [`results/phase1_i405/waves.csv`](results/phase1_i405/waves.csv).
+
+| Corridor (5 weekdays: Nov 17–18, Dec 1–2, Dec 9, 2026) | Stations (NB / SB) | Live stations ≥50% obs (NB / SB) | Imputed 0%-obs cells (NB / SB) | Congested <45 km/h (NB / SB) | Candidate upstream waves (−25 to −10 km/h) | Stationary waves (R² ≥ 0.6) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **I-405 Sepulveda Pass — District 7** (Abs PM 53.272–63.272) | 21 / 23 | 0 / 0 *(only 1 NB station >0%: Ventura PM 62.512 at 25%)* | 95.2% / 100.0% | 5.8–8.5% / 11.1–11.4% *(imputed)* | **0** | 0 NB / 3 SB *(imputed Wed template)* |
+| **I-405 Orange County — District 12** (Abs PM 0.54–12.62, live-only) | 68 / 70 total *(16–28 / 13–20 live used)* | 14–28 / 11–19 | 0.0% / 0.0% *(filtered to ≥50% obs)* | 0.02–2.81% / 0.05–1.70% | **0** | 0 NB / 1 SB *(Dec 2, 07:50–08:15, PM 10.97–12.27, −6.37 km/h, R² = 0.81)* |
+
+**Key findings:**
+
+1. **District 7 I-405 Sepulveda Pass loop-detector outage.** Across all five weekdays, 20 of 21 NB mainline stations and all 23 SB mainline stations reported `0.0% observed`; only station `717814` (Ventura Blvd, Abs PM 62.512, NB) reported live data (`25% observed`, 1 of 4 lanes). Across all 219 District 7 I-405 mainline stations on `2026-12-02`, only 8 (3.7%) reported `>0% observed`. PeMS fills `0% observed` stations with smooth historical day-of-week cluster templates (e.g., Tuesdays Nov 17 and Dec 1 are identical on every imputed station, and Wednesdays Nov 18, Dec 2, and Dec 9 are identical). Because imputed templates are spatially synchronized, they suppress real propagating shockwaves and yield zero upstream waves.
+2. **District 12 I-405 live-loop verification.** On the same five weekdays in Orange County (where 13–28 mainline stations per direction reported ≥50% live observations, mean 79–95% observed), the pipeline ran end-to-end on real observations and picked up recurrent peak-hour congestion (SB morning peak 07:35–09:10 at PM 10.97–12.27, including a stationary queue on `2026-12-02` at −6.37 km/h, R² = 0.81; SB afternoon peak 16:25–18:30 at PM 6.57–7.46; NB afternoon peak 15:30–21:00 at PM 10.67–10.97), with **0** isolated −25 to −10 km/h stop-and-go waves. Even on live District 12 stations, 0.7–1.9 mi gaps between working loops and stationary bottleneck queues limit single-component diagonal tracking at 5-minute resolution.
+
+![Caltrans PeMS District 7 audit of I-405 Sepulveda Pass on 2026-12-02 showing 95-100% imputed templates](results/phase1_i405/sepulveda_pass_2026_12_02_nb_sb.png)
+
+*District 7 I-405 Sepulveda Pass on Wednesday, 2026-12-02. Smooth, noise-free speed blocks correspond to 0%-observed PeMS cluster-imputed templates; only NB station 717814 (Ventura Blvd, PM 62.512) shows live 5-minute variation at 25% observed.*
+
+![Caltrans PeMS District 12 live-loop I-405 Orange County speed heatmap on 2026-12-02](results/phase1_i405/i405_d12_live_2026_12_02_nb_sb.png)
+
+*District 12 I-405 Orange County live-only stations (≥50% observed) on Wednesday, 2026-12-02. Real peak-hour congestion appears at PM 10.67–12.27 and PM 6.57–7.46, with the SB morning peak (07:50–08:15) classified as stationary (−6.37 km/h, R² = 0.81).*
 
 Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1_pems/README.md).
 
@@ -232,8 +255,9 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 
 ## Limitations and current status
 
-* **No real I-405 results yet.** The Phase 1 pipeline is built and tested, but incident-filtered findings need the CHP incident logs. During the PeMS site upgrade, District 7 5-minute data and `vds_config.xml` are publicly linked, but CHP incident logs are not posted there.
-* **Synthetic checks only.** The 13 unit tests and the `--synthetic-test` runs use **SYNTHETIC test data**, not real I-405 measurements.
+* **CHP incident logs unavailable during PeMS upgrade.** Public PeMS feeds during the site upgrade do not include CHP incident files, so real-data slowdown components are unscreened for crashes, stalled vehicles, or lane closures until CHP logs are cross-checked.
+* **Sepulveda Pass loop-detector outage (Nov–Dec 2026).** Because 95.2% (NB) to 100% (SB) of I-405 Sepulveda Pass cells reported `0% observed` across all five Nov–Dec 2026 weekdays, genuine shockwave detection on the Sepulveda Pass requires either historical pre-outage PeMS archives, restored District 7 loop health, or probe-vehicle speed data.
+* **Unit tests use synthetic fixtures.** The 16 unit tests and `--synthetic-test` use **SYNTHETIC test data**, not real I-405 measurements.
 * **Idealized demo.** The ring-road demo is a ring of 30 cars (5 m each) with every car switching to bilateral control at once. Partial adoption and non-cooperative drivers are left to the planned SUMO phases.
 * **Phases 2 and 3 are planned** and have no results yet.
 
@@ -297,7 +321,10 @@ phantom-jams-405/
 │   ├── pems_loader.py               # PeMS metadata, 5-min data, CHP incidents
 │   ├── wave_detector.py             # slowdown components + propagation speed
 │   ├── run_phase1.py                # CLI runner + --synthetic-test
-│   └── test_phase1.py               # 13 unit tests
+│   ├── analyze_real_i405.py         # 5-weekday Nov–Dec 2026 I-405 audit
+│   └── test_phase1.py               # 16 unit tests
+├── results/
+│   └── phase1_i405/                 # versioned real PeMS CSVs & heatmaps
 ├── phase2_sumo/
 │   └── README.md                    # planned: SUMO I-405 microsimulation
 └── phase3_adversarial/
