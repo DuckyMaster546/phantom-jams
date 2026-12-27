@@ -1,24 +1,19 @@
-<div align="center">
-
 # Phantom Jams on the 405
 
-**Where stop-and-go waves start on I-405 through the Sepulveda Pass, and what would stop them.**
+Research project by Daksh Jain (UCLA Computer Science & Engineering, Class of 2030) on stop-and-go waves on I-405 through the Sepulveda Pass: where backward-moving waves appear in Caltrans PeMS loop-detector data, and what damps them.
 
-A research project by **Daksh Jain** · UCLA Computer Science & Engineering, Class of 2030
+**Results so far (ring-road demo, 30 cars on a 400 m ring):**
 
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-simulation-013243?logo=numpy&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-PeMS%20data-150458?logo=pandas&logoColor=white)
-![matplotlib](https://img.shields.io/badge/matplotlib-time--space%20plots-11557C)
-![pytest](https://img.shields.io/badge/pytest-13%20passing-0A9EDC?logo=pytest&logoColor=white)
-![Data](https://img.shields.io/badge/Data-Caltrans%20PeMS%20District%207-F2A900)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+| Result | Value |
+| --- | --- |
+| Jam wave speed, human (IDM) drivers, after one car starts 0.8 m/s slower | −13.69 km/h (upstream) |
+| Speed std. dev., human drivers → after switching to bilateral control at t = 240 s | 16.66 → 0.01 km/h |
+| Time for speed std. dev. to fall below 1 km/h after the switch | 33.25 s |
+| Hard-braking events (a < −2.0 m/s²), human drivers → after the switch | 166 → 1 |
+| Phase 1 synthetic self-test | injected −16.0 km/h wave recovered as −15.81 km/h (NB and SB) |
 
-[Overview](#overview) · [Roadmap](#roadmap) · [Architecture](#architecture) · [Ring-road demo](#ring-road-demo) · [Phase 1 pipeline](#phase-1-pems-wave-detection-pipeline) · [Quickstart](#quickstart) · [References](#references)
+These are simulation results. There are **no incident-filtered real-data findings yet**: the CHP incident logs needed to separate incident-linked waves from candidate phantom jams are not available.
 
-</div>
-
----
 
 ## Overview
 
