@@ -1,0 +1,28 @@
+Ring-road phantom jam demo: summary
+============================================================
+Ring circumference            : 400.0 m
+Number of cars                : 30 (length 5.0 m each)
+Equilibrium centre spacing    : 13.33 m
+Equilibrium bumper gap        : 8.33 m
+Equilibrium speed             : 32.89 km/h
+Initial disturbance           : car 0 starts 0.8 m/s slower
+Minimum gap, human run        : 0.82 m
+Minimum gap, switch run       : 1.92 m
+Minimum gap, bilateral from 0 : 8.09 m
+Minimum speed, any run        : 0.00 km/h
+
+Human run, steady jam window t = 350-600 s
+  min / max / mean speed      : 0.00 / 48.29 / 17.67 km/h
+  speed std. dev.             : 16.66 km/h
+  jam wave speed              : -13.69 km/h  (negative = upstream)
+  hard-braking events (a < -2.0) : 166
+
+Switch run (bilateral ON at t = 240 s), settled window t = 303-600 s
+  min / max / mean speed      : 32.78 / 33.01 / 32.89 km/h
+  speed std. dev.             : 0.01 km/h
+  time to damp std below 1 km/h: 33.25 s after switch
+  hard-braking events after switch: 1
+
+Bilateral from t = 0, whole run
+  min / max / mean speed      : 30.01 / 32.98 / 32.89 km/h
+  largest speed std. dev.     : 0.52 km/h
