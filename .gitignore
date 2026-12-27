@@ -31,3 +31,6 @@ raw/
 # Phase 1 generated outputs (real or synthetic) and test caches
 phase1_pems/outputs/
 .pytest_cache/
+
+# Versioned real-data Phase 1 result summaries
+!results/phase1_i405/*.csv
