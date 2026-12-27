@@ -111,3 +111,6 @@ def test_ring_demo_default_is_unchanged_and_pure_horn_differs():
 
 def test_stale_phase2_sumo_folder_removed():
     assert not (REPO_ROOT / "phase2_sumo").exists()
+    readme = (REPO_ROOT / "README.md").read_text()
+    assert "phase2_sumo" not in readme
+    assert "SUMO" not in readme
