@@ -19,7 +19,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+import sys
+
 HERE = Path(__file__).resolve().parent
+if str(HERE.parent) not in sys.path:
+    sys.path.insert(0, str(HERE.parent))
+from bench_stats import mean_ci95  # noqa: E402
 RESULTS_DIR = HERE / "results"
 FIGURES_DIR = HERE / "figures"
 
@@ -49,7 +54,14 @@ MARKERS = {"human": "x", "follower_stopper": "o", "cloud_lookahead": "^", "gap_c
 
 
 def _stats(df: pd.DataFrame, col: str) -> tuple[float, float]:
-    return float(df[col].mean()), float(df[col].std(ddof=1)) if len(df) > 1 else 0.0
+    """Mean and two-sided 95% Student-t CI half-width."""
+    st = mean_ci95(df[col].to_numpy())
+    half = st["ci95_half"]
+    return st["mean"], (half if np.isfinite(half) else 0.0)
+
+
+def _n_seeds(df: pd.DataFrame) -> int:
+    return int(df.groupby(["experiment", "controller", "penetration_pct", "cutins_enabled"])["seed"].nunique().max())
 
 
 def plot_resilience_comparison(df: pd.DataFrame, out_path: Path) -> None:
@@ -99,7 +111,7 @@ def plot_resilience_comparison(df: pd.DataFrame, out_path: Path) -> None:
                 ax.set_title(hint, fontsize=9, color="#444444")
 
     fig.suptitle(
-        "Phase 3: Cut-In Resilience on the 100-Car Corridor (5 seeds, mean \u00b1 std, \u03c4_cloud = 2 s)",
+        f"Phase 3: Cut-In Resilience on the 100-Car Corridor ({_n_seeds(main)} paired seeds, mean \u00b1 95% CI, \u03c4_cloud = 2 s)",
         fontsize=13.5, fontweight="bold", y=0.995,
     )
     fig.subplots_adjust(left=0.06, right=0.985, top=0.93, bottom=0.04, hspace=0.55, wspace=0.22)
@@ -184,7 +196,7 @@ def plot_sensitivity_and_tradeoff(df: pd.DataFrame, out_path: Path) -> None:
 
     fig.suptitle(
         "Phase 3: Sensitivity to Cut-In Threshold and Cloud Latency (5% AV, cut-ins ON), "
-        "and the Throughput / Hard-Brake Tradeoff (5 seeds, mean \u00b1 std)",
+        f"and the Throughput / Hard-Brake Tradeoff ({_n_seeds(df)} paired seeds, mean \u00b1 95% CI)",
         fontsize=12.5, fontweight="bold", y=0.985,
     )
     fig.subplots_adjust(left=0.05, right=0.985, top=0.90, bottom=0.08, hspace=0.36, wspace=0.24)

@@ -1,6 +1,7 @@
 """Phase 3 benchmark runner: cut-in resilience of the adaptive cloud controller.
 
-Experiments (5 seeds: 42-46, tau_cloud = 2 s unless swept):
+Experiments (30 paired seeds: 42-71, tau_cloud = 2 s unless swept). Every
+controller sees the same seeds, so controller comparisons are paired by seed:
 
 * Main matrix: cut-ins OFF and ON x 5% and 10% AV, across human,
   follower_stopper, cloud_lookahead, gap_ceiling_cloud (static 24 m
@@ -11,7 +12,9 @@ Experiments (5 seeds: 42-46, tau_cloud = 2 s unless swept):
   (cloud_lookahead vs resilient_cloud).
 
 Writes per-run rows to phase3_resilient/results/phase3_benchmarks.csv and
-5-seed mean/std aggregates to phase3_resilient/results/phase3_summary.json.
+30-seed mean/std/95% CI aggregates plus paired differences (Resilient Cloud
+minus Cloud Look-Ahead, and minus the human baseline) to
+phase3_resilient/results/phase3_summary.json.
 """
 
 from __future__ import annotations
@@ -31,12 +34,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from bench_stats import mean_ci95, paired_diff_ci95
 from phase2_sim.highway_env import CorridorConfig
 from phase3_resilient.controllers import make_controller
 from phase3_resilient.corridor import run_corridor
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
-SEEDS = (42, 43, 44, 45, 46)
+SEEDS = tuple(range(42, 72))  # 30 paired seeds
 MAIN_CONTROLLERS = ("human", "follower_stopper", "cloud_lookahead", "gap_ceiling_cloud", "resilient_cloud")
 SWEEP_CONTROLLERS = ("cloud_lookahead", "resilient_cloud")
 PENETRATIONS = (0.05, 0.10)
@@ -53,6 +57,7 @@ METRIC_COLS = [
     "cutin_events",
     "cutin_detections",
 ]
+PAIRED_METRICS = ("throughput_vph", "mean_speed_kmh", "speed_std_kmh", "hard_brake_events", "cutin_events")
 
 # (experiment, controller, penetration, cutins, tau, threshold, seed)
 Job = Tuple[str, str, float, bool, float, float, int]
@@ -100,15 +105,68 @@ def run_job(job: Job) -> Dict[str, object]:
 
 
 def aggregate(df: pd.DataFrame, group_cols: List[str]) -> List[Dict[str, object]]:
+    """Per-group mean, std, and two-sided 95% Student-t CI for each metric."""
     rows = []
     for keys, g in df.groupby(group_cols, sort=False):
         keys = keys if isinstance(keys, tuple) else (keys,)
         rec: Dict[str, object] = dict(zip(group_cols, keys))
         rec["n_seeds"] = int(len(g))
         for col in METRIC_COLS:
-            rec[f"{col}_mean"] = round(float(g[col].mean()), 3)
-            rec[f"{col}_std"] = round(float(g[col].std(ddof=1)) if len(g) > 1 else 0.0, 3)
+            st = mean_ci95(g[col].to_numpy())
+            rec[f"{col}_mean"] = round(st["mean"], 3)
+            rec[f"{col}_std"] = round(st["std"], 3)
+            rec[f"{col}_ci95"] = round(st["ci95_half"], 3) if len(g) > 1 else None
+            rec[f"{col}_ci95_low"] = round(st["ci95_low"], 3) if len(g) > 1 else None
+            rec[f"{col}_ci95_high"] = round(st["ci95_high"], 3) if len(g) > 1 else None
         rows.append(rec)
+    return rows
+
+
+def _by_seed(df: pd.DataFrame, metric: str) -> Dict[int, float]:
+    return {int(s_): float(v) for s_, v in zip(df["seed"], df[metric])}
+
+
+def _paired_record(label: Dict[str, object], a: pd.DataFrame, b: pd.DataFrame, reference: str) -> List[Dict[str, object]]:
+    out = []
+    for metric in PAIRED_METRICS:
+        d = paired_diff_ci95(_by_seed(a, metric), _by_seed(b, metric))
+        rec = dict(label)
+        rec["reference"] = reference
+        rec["metric"] = metric
+        for k, v in d.items():
+            rec[k] = round(v, 3) if isinstance(v, float) else v
+        out.append(rec)
+    return out
+
+
+def paired_comparisons(df: pd.DataFrame) -> List[Dict[str, object]]:
+    """Paired same-seed differences for Resilient Cloud vs Cloud Look-Ahead and vs the human baseline.
+
+    Also reports Cloud Look-Ahead vs the human baseline, so the broken controller
+    can be compared with all-human traffic on the same seeds.
+    """
+    rows: List[Dict[str, object]] = []
+    main = df[df["experiment"] == "main"]
+    for cutins in (False, True):
+        human = main[(main["controller"] == "human") & (main["cutins_enabled"] == cutins)]
+        for pen in (5.0, 10.0):
+            sel = lambda c: main[(main["controller"] == c) & (main["cutins_enabled"] == cutins)  # noqa: E731
+                                 & (main["penetration_pct"] == pen)]
+            res, cloud = sel("resilient_cloud"), sel("cloud_lookahead")
+            base = {"experiment": "main", "cutins_enabled": cutins, "penetration_pct": pen}
+            rows += _paired_record({**base, "controller": "resilient_cloud"}, res, cloud, "cloud_lookahead")
+            rows += _paired_record({**base, "controller": "resilient_cloud"}, res, human, "human")
+            rows += _paired_record({**base, "controller": "cloud_lookahead"}, cloud, human, "human")
+    for exp, xcol, values in (("threshold_sweep", "cutin_gap_threshold_m", THRESHOLDS_M),
+                              ("latency_sweep", "tau_cloud_s", LATENCIES_S)):
+        sub = df[df["experiment"] == exp]
+        human = main[(main["controller"] == "human") & (main["cutins_enabled"] == True)]  # noqa: E712
+        for xv in values:
+            res = sub[(sub["controller"] == "resilient_cloud") & (sub[xcol] == xv)]
+            cloud = sub[(sub["controller"] == "cloud_lookahead") & (sub[xcol] == xv)]
+            base = {"experiment": exp, xcol: xv, "penetration_pct": 5.0, "cutins_enabled": True}
+            rows += _paired_record({**base, "controller": "resilient_cloud"}, res, cloud, "cloud_lookahead")
+            rows += _paired_record({**base, "controller": "resilient_cloud"}, res, human, "human")
     return rows
 
 
@@ -135,6 +193,8 @@ def run_benchmarks(out_dir: Path = RESULTS_DIR, seeds: Tuple[int, ...] = SEEDS, 
             df[df["experiment"] == "threshold_sweep"], ["cutin_gap_threshold_m", "controller"]
         ),
         "latency_sweep": aggregate(df[df["experiment"] == "latency_sweep"], ["tau_cloud_s", "controller"]),
+        "ci_method": "two-sided 95% Student-t interval (n-1 degrees of freedom)",
+        "paired": paired_comparisons(df),
     }
     with open(out_dir / "phase3_summary.json", "w") as f:
         json.dump(summary, f, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
@@ -149,8 +209,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Phase 3 cut-in resilience benchmarks.")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR, help="Output directory for CSV and JSON.")
     parser.add_argument("--workers", type=int, default=0, help="Parallel worker processes (0 = auto).")
+    parser.add_argument("--seeds", type=int, default=len(SEEDS),
+                        help="Number of paired seeds, starting at 42 (default 30).")
     args = parser.parse_args()
-    run_benchmarks(out_dir=args.out, workers=args.workers)
+    run_benchmarks(out_dir=args.out, seeds=tuple(range(42, 42 + args.seeds)), workers=args.workers)
 
 
 if __name__ == "__main__":

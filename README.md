@@ -7,7 +7,8 @@ Research project by Daksh Jain (UCLA Computer Science & Engineering, Class of 20
 | Result | Value |
 | --- | --- |
 | Jam wave speed, human (IDM) drivers, after one car starts 0.8 m/s slower | −13.69 km/h (upstream) |
-| Speed std. dev., human drivers → after switching to bilateral control at t = 240 s | 16.66 → 0.01 km/h |
+| Speed std. dev., human drivers → after switching to modified bilateral control (k_eq = 0.2) at t = 240 s | 16.66 → 0.01 km/h |
+| Same switch with pure Horn bilateral control (k_eq = 0, no equilibrium-speed pull) | 16.66 → 0.19 km/h, settling at 25.17 km/h instead of 32.89 km/h |
 | Time for speed std. dev. to fall below 1 km/h after the switch | 33.25 s |
 | Hard-braking events (a < −2.0 m/s²), human drivers → after the switch | 166 → 1 |
 | Phase 1 synthetic self-test | injected −16.0 km/h wave recovered as −15.81 km/h (NB and SB) |
@@ -29,7 +30,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 74 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), and Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests).
+* **Tested.** 83 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests), and the rigor checks (9 tests for 95% confidence intervals, paired seeds, the closed-loop throughput identity, and the pure Horn ring-road comparison).
 
 ## Roadmap
 
@@ -37,8 +38,8 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 | --- | --- | --- | --- |
 | Demo | [`demo/`](demo/) | 30-car ring road: a jam forms with human drivers and melts under bilateral control | ✅ Built & verified |
 | Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & audited on 5 real Nov–Dec 2026 I-405 weekdays · ⏳ CHP incident screening pending |
-| Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (145 runs, 0 collisions) |
-| Phase 3 | [`phase3_resilient/`](phase3_resilient/) | Cut-in-resilient Cloud Look-Ahead: keep jam damping when there are no cut-ins, and recover throughput and cut hard braking when impatient drivers cut into AV gaps | ✅ Built & verified (160 runs, 0 collisions) |
+| Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (870 runs over 30 paired seeds, 0 collisions) |
+| Phase 3 | [`phase3_resilient/`](phase3_resilient/) | Cut-in-resilient Cloud Look-Ahead: keep jam damping when there are no cut-ins, and recover throughput and cut hard braking when impatient drivers cut into AV gaps | ✅ Built & verified (960 runs over 30 paired seeds, 0 collisions) |
 | Later | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
 
 ## Architecture
@@ -74,14 +75,19 @@ flowchart LR
         IDM --> BIL --> PLOTS
     end
 
-    subgraph NEXT["Planned"]
-        P2["Phase 2 · SUMO I-405 Sepulveda Pass<br/>partial-penetration AVs + app advisories"]
-        P3["Later · adversarial /<br/>non-cooperative drivers"]
-        P2 --> P3
+    subgraph SIM["Phases 2 & 3 · custom Python corridor simulator (built)"]
+        P2["Phase 2 · phase2_sim<br/>100-car heterogeneous IDM loop<br/>FollowerStopper, Bilateral, Cloud Look-Ahead<br/>penetration, latency, cut-in benchmarks"]
+        P3R["Phase 3 · phase3_resilient<br/>Resilient Cloud + Gap-Ceiling ablation<br/>30 paired seeds, 95% CIs"]
+        P2 --> P3R
     end
 
-    OUT -. "calibrate" .-> P2
+    subgraph NEXT["Planned"]
+        P3["Later · adversarial /<br/>non-cooperative drivers"]
+    end
+
+    OUT -. "motivates" .-> P2
     PLOTS -. "preview of bilateral control" .-> P2
+    P3R -.-> P3
 ```
 
 ## Ring-road demo
@@ -130,6 +136,8 @@ $$
 
 Accelerations are clipped to $[-4.0,\ 2.5]$ m/s².
 
+This is a **modified** bilateral controller. The $k_{\text{eq}}\,(v_{\text{eq}} - v_i)$ term pulls every car toward the known equilibrium speed $v_{\text{eq}} = 32.89$ km/h, which pure Horn bilateral control does not use. All 30 cars are also identical and noise-free: same IDM parameters, same gains, and no acceleration noise, unlike the heterogeneous, noisy drivers in Phases 2 and 3. Both facts help the speed spread collapse to 0.01 km/h. The comparison below reruns Scenarios B and C with $k_{\text{eq}} = 0$.
+
 ### Verified results
 
 Numbers below are copied from [`demo/outputs/metrics.txt`](demo/outputs/metrics.txt), which the script writes on every run.
@@ -177,6 +185,21 @@ Bilateral from t = 0, whole run
   min / max / mean speed      : 30.01 / 32.98 / 32.89 km/h
   largest speed std. dev.     : 0.52 km/h
 ```
+
+#### Pure Horn bilateral control (k_eq = 0)
+
+The same script reruns the switch and the from-t = 0 scenarios with the equilibrium-speed pull removed. Numbers are from the same [`metrics.txt`](demo/outputs/metrics.txt).
+
+| Metric | Switch at t = 240 s, modified (k_eq = 0.2) | Switch at t = 240 s, pure Horn (k_eq = 0) | From t = 0, modified (k_eq = 0.2) | From t = 0, pure Horn (k_eq = 0) |
+| --- | --- | --- | --- | --- |
+| Measurement window | t = 303–600 s (settled) | t = 410–600 s (settled) | Whole run | Whole run |
+| Min / max / mean speed (km/h) | 32.78 / 33.01 / 32.89 | 24.40 / 25.94 / 25.17 | 30.01 / 32.98 / 32.89 | 30.01 / 32.89 / 32.80 |
+| Speed std. dev. (km/h) | 0.01 | 0.19 | 0.52 (largest) | 0.52 (largest) |
+| Time to damp std. dev. below 1 km/h | 33.25 s after switch | 139.50 s after switch | — | — |
+| Hard-braking events after switch | 1 | 0 | — | — |
+| Minimum bumper gap (m) | 1.92 | 0.39 | 8.09 | 8.07 |
+
+Pure Horn bilateral control still evens out the speeds: the spread falls to 0.19 km/h, far below the human 16.66 km/h. But it takes about four times as long (139.50 s vs 33.25 s), and the ring settles at a lower common speed, 25.17 km/h instead of the 32.89 km/h equilibrium. So the 0.01 km/h result, and the return to exactly the equilibrium speed, come from identical noise-free cars plus the extra $k_{\text{eq}}$ pull toward the known equilibrium speed. When bilateral control starts at t = 0, the nudge is small and both versions behave almost the same (largest spread 0.52 km/h).
 
 </details>
 
@@ -244,48 +267,53 @@ Full details, file formats, and download notes: [`phase1_pems/README.md`](phase1
 
 Goal: move beyond the idealized 30-car ring-road demo (where 100% of cars switched to bilateral control at once) to test **partial-penetration autonomous vehicles (2%–20%)** in a **heterogeneous 100-car highway corridor** (2.0 km, IDM human drivers with per-driver parameter variation and acceleration noise, backward jam wave speed **−14.40 km/h** on seed 42).
 
-AV controllers engage at **t = 120 s** *after* real stop-and-go waves are already rolling; steady-state metrics are measured over **t = 200–420 s** across **5 random seeds** (`42–46`). Every controller passes through a hard physical safety shield (**0 collisions** across all 145 runs).
+AV controllers engage at **t = 120 s** *after* real stop-and-go waves are already rolling; steady-state metrics are measured over **t = 200–420 s** across **30 paired random seeds** (`42–71`). Every controller runs on the same 30 seeds, so controller comparisons are paired by seed. Results are reported as mean ± 95% confidence interval (two-sided Student-t interval). Every controller passes through a hard physical safety shield (**0 collisions** across all 870 runs).
 
-> **In plain English:** Phase 2 built a 100-car virtual freeway. When nobody cuts in, self-driving cars that get an early heads-up about slowdowns ahead wipe out the jams completely: 0 hard brakes, and 31% more cars get through per hour. But those cars leave a big cushion in front of them, typically about 10–15 car lengths, and impatient LA drivers cut into that gap about 55 times per run. That forces hard brakes (169 per run) and makes traffic worse than if every car were driven by a human.
+> **In plain English:** Phase 2 built a 100-car virtual freeway. When nobody cuts in, self-driving cars that get an early heads-up about slowdowns ahead wipe out the jams: 0 hard brakes at 5% self-driving cars, and about 37% more throughput. On this closed loop, throughput is just 50 cars/km times the average speed, so that is the same as a 37% higher average speed, and it is a result for this idealized loop, not a prediction for the real 405. But those cars leave a big cushion in front of them, and impatient drivers cut into that gap about 59 times per run. That forces hard brakes (151 per run) and drops throughput to 1,243.8 veh/hr, below the all-human 1,362.8 veh/hr.
 
 | File | What it does |
 | --- | --- |
-| [`phase2_sim/highway_env.py`](phase2_sim/highway_env.py) | 100-car heterogeneous IDM corridor, stochastic lane cut-ins into enlarged AV buffer gaps (> 28 m), delayed downstream telemetry ring buffer, and collision-prevention safety shield. |
+| [`phase2_sim/highway_env.py`](phase2_sim/highway_env.py) | 100-car heterogeneous IDM corridor, stochastic lane cut-ins into enlarged AV buffer gaps (> 28 m) modeled by relocating (teleporting) the human car with the largest gap elsewhere on the loop, delayed downstream telemetry ring buffer, and collision-prevention safety shield. |
 | [`phase2_sim/controllers.py`](phase2_sim/controllers.py) | Local-only **FollowerStopper** (Stern et al. 2018), local-only **Bilateral Control** (Horn & Wang 2018) with speed-dependent front safety, and **Cloud Look-Ahead** (250–550 m downstream speed advisory delayed by `τ_cloud`). |
-| [`phase2_sim/run_phase2.py`](phase2_sim/run_phase2.py) | Runs Experiments A (penetration sweep), B (cloud latency sweep), and C (cut-in stress test), writing CSV summaries and plots to [`results/phase2_sim/`](results/phase2_sim/). |
+| [`phase2_sim/run_phase2.py`](phase2_sim/run_phase2.py) | Runs Experiments A (penetration sweep), B (cloud latency sweep), and C (cut-in stress test) over 30 paired seeds, writing CSV summaries with 95% CIs, paired differences vs. the human baseline (`paired_vs_human.csv`), and plots to [`results/phase2_sim/`](results/phase2_sim/). |
 | [`phase2_sim/test_phase2.py`](phase2_sim/test_phase2.py) | 17 pytest unit and integration tests covering wave formation, zero collisions, controller zones, latency sensitivity, cut-ins, and seed reproducibility. |
 
-### Verified results (5 seeds, mean ± std)
+### Verified results (30 paired seeds, mean ± 95% CI)
+
+**How to read "throughput" here.** The corridor is a 2.0 km closed loop with a fixed 100 vehicles (density = 50 veh/km), and throughput is computed as density × mean speed. So `throughput (veh/hr)` is strictly proportional to mean speed (`50 × mean_speed_kmh`): a "+37% throughput" change is exactly a +37% change in average speed. These gains are a property of this idealized 1D closed loop, **not a prediction for the real I-405**. Real-world field tests such as CIRCLES focused primarily on wave smoothing and fuel savings.
+
+**Cut-in model.** A simulated 1D cut-in relocates (teleports) the human vehicle with the largest gap anywhere on the loop into the AV's gap, which keeps the car count fixed at 100. It is a tractable 1D shortcut, not real multi-lane merging.
 
 **Experiment A — Head-to-head controller comparison (no cut-ins):**
 
 | Controller | AV Share | Mean Speed (km/h) | Speed Std. Dev. (km/h) | Throughput (veh/hr) | Hard Brakes (a < −2 m/s²) | Energy Proxy max(0, v·a) (W/kg) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Human baseline (IDM) | 0% | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419 ± 115 | 371.6 ± 81.4 | 1.98 ± 0.24 |
-| Bilateral (local) | 5% | 28.7 ± 2.1 | 29.2 ± 2.4 | 1,434 ± 104 | 523.4 ± 97.1 | 1.93 ± 0.25 |
-| FollowerStopper (local) | 5% | 28.5 ± 3.1 | 23.6 ± 1.8 | 1,424 ± 154 | 4.4 ± 4.4 | 0.95 ± 0.02 |
-| **Cloud Look-Ahead (τ = 2 s)** | **5%** | **37.1 ± 2.2** | **4.5 ± 2.1** | **1,857 ± 110** | **0.0 ± 0.0** | **0.62 ± 0.13** |
-| Bilateral (local) | 10% | 28.9 ± 1.7 | 29.3 ± 2.6 | 1,446 ± 84 | 674.6 ± 104.7 | 1.90 ± 0.28 |
-| FollowerStopper (local) | 10% | 28.4 ± 3.6 | 21.4 ± 2.5 | 1,420 ± 179 | 42.4 ± 39.2 | 0.77 ± 0.01 |
-| **Cloud Look-Ahead (τ = 2 s)** | **10%** | **38.0 ± 1.8** | **2.8 ± 1.9** | **1,900 ± 92** | **0.0 ± 0.0** | **0.44 ± 0.07** |
+| Human baseline (IDM) | 0% | 27.25 ± 0.60 | 29.95 ± 0.95 | 1,362.8 ± 29.9 | 460.0 ± 56.9 | 1.91 ± 0.09 |
+| Bilateral (local) | 5% | 27.49 ± 0.54 | 30.02 ± 0.95 | 1,374.3 ± 27.1 | 597.3 ± 61.0 | 1.89 ± 0.09 |
+| FollowerStopper (local) | 5% | 27.20 ± 0.73 | 24.37 ± 0.42 | 1,359.9 ± 36.5 | 30.8 ± 17.8 | 0.97 ± 0.01 |
+| **Cloud Look-Ahead (τ = 2 s)** | 5% | **37.32 ± 0.63** | **4.48 ± 0.55** | **1,866.2 ± 31.6** | **0.0 ± 0.0** | **0.64 ± 0.04** |
+| Bilateral (local) | 10% | 27.89 ± 0.47 | 30.12 ± 0.96 | 1,394.3 ± 23.5 | 724.7 ± 61.1 | 1.85 ± 0.10 |
+| FollowerStopper (local) | 10% | 26.91 ± 0.84 | 22.40 ± 0.55 | 1,345.3 ± 41.9 | 47.9 ± 15.8 | 0.78 ± 0.01 |
+| **Cloud Look-Ahead (τ = 2 s)** | 10% | **37.38 ± 0.98** | **3.13 ± 0.78** | **1,868.9 ± 48.9** | **0.6 ± 1.1** | **0.46 ± 0.04** |
 
 **Experiment B — Cloud latency sensitivity (5% AV, no cut-ins):**
 
 | Latency τ_cloud | Mean Speed (km/h) | Speed Std. Dev. (km/h) | Throughput (veh/hr) | Hard Brakes | Energy Proxy (W/kg) |
 | --- | --- | --- | --- | --- | --- |
-| 0 s | 37.6 ± 2.0 | 4.1 ± 2.1 | 1,881 ± 98 | 0.0 ± 0.0 | 0.58 ± 0.12 |
-| 2 s | 37.1 ± 2.2 | 4.5 ± 2.1 | 1,857 ± 110 | 0.0 ± 0.0 | 0.62 ± 0.13 |
-| 5 s | 36.4 ± 2.6 | 5.1 ± 2.2 | 1,821 ± 129 | 0.0 ± 0.0 | 0.68 ± 0.16 |
-| 10 s | 35.0 ± 3.6 | 6.2 ± 2.4 | 1,748 ± 178 | 0.2 ± 0.4 | 0.80 ± 0.18 |
-| 20 s | 30.8 ± 6.7 | 10.4 ± 5.3 | 1,539 ± 336 | 0.8 ± 1.8 | 0.87 ± 0.22 |
+| 0 s | 37.80 ± 0.55 | 4.02 ± 0.54 | 1,890.1 ± 27.7 | 0.0 ± 0.0 | 0.58 ± 0.03 |
+| 2 s | 37.32 ± 0.63 | 4.48 ± 0.55 | 1,866.2 ± 31.6 | 0.0 ± 0.0 | 0.64 ± 0.04 |
+| 5 s | 36.51 ± 0.75 | 5.20 ± 0.59 | 1,825.5 ± 37.7 | 0.0 ± 0.0 | 0.72 ± 0.04 |
+| 10 s | 34.87 ± 1.17 | 6.52 ± 0.77 | 1,743.5 ± 58.7 | 0.4 ± 0.7 | 0.84 ± 0.05 |
+| 20 s | 30.24 ± 2.00 | 10.90 ± 1.56 | 1,512.1 ± 100.0 | 0.9 ± 0.7 | 0.92 ± 0.05 |
 
 **Experiment C — Lane cut-in stress test (5% AV, impatient drivers merging into AV gaps > 28 m):**
 
 | Controller (5% AV) | Cut-Ins / Run | Speed Std. Dev. (no cut-ins → with cut-ins) | Throughput (no cut-ins → with cut-ins) | Hard Brakes (no cut-ins → with cut-ins) |
 | --- | --- | --- | --- | --- |
-| FollowerStopper (local) | 32.8 ± 3.2 | 23.6 → 22.8 km/h | 1,424 → 1,403 veh/hr | 4.4 → 232.4 |
-| Bilateral (local) | 22.8 ± 3.8 | 29.2 → 27.5 km/h | 1,434 → 1,425 veh/hr | 523.4 → 608.0 |
-| Cloud Look-Ahead (τ = 2 s) | 55.0 ± 9.3 | **4.5 → 12.5 km/h** | **1,857 → 1,247 veh/hr** | **0.0 → 169.4** |
+| FollowerStopper (local) | 30.9 ± 0.9 | 24.37 → 23.88 km/h | 1,359.9 → 1,331.7 veh/hr | 30.8 → 293.3 |
+| Bilateral (local) | 23.1 ± 0.9 | 30.02 → 28.09 km/h | 1,374.3 → 1,385.8 veh/hr | 597.3 → 653.3 |
+| Cloud Look-Ahead (τ = 2 s) | 58.9 ± 2.6 | **4.48 → 12.52 km/h** | **1,866.2 → 1,243.8 veh/hr** | **0.0 → 150.9** |
+| Human baseline (0% AV, no AVs to cut in front of) | 0.0 | 29.95 km/h | 1,362.8 veh/hr | 460.0 |
 
 ![Phase 2 time-space comparison of human baseline, bilateral, FollowerStopper, and Cloud Look-Ahead at 5% AV](results/phase2_sim/spacetime_comparison.png)
 
@@ -293,23 +321,23 @@ AV controllers engage at **t = 120 s** *after* real stop-and-go waves are alread
 
 ![Phase 2 cloud latency sensitivity and lane cut-in stress test](results/phase2_sim/latency_and_cutins.png)
 
-*Left: Cloud Look-Ahead degrades monotonically as telemetry latency grows from 0 s to 20 s, though it remains smoother than local-only radar up to 20 s. Right: impatient lane cut-ins into AV buffer gaps (> 28 m) severely erode Cloud Look-Ahead's smoothing and throughput gains.*
+*Left: Cloud Look-Ahead degrades as telemetry latency grows from 0 s to 20 s, though it remains smoother than the local-only controllers up to 20 s. Right: impatient lane cut-ins into AV buffer gaps (> 28 m) severely erode Cloud Look-Ahead's smoothing and throughput gains. Error bars are 95% CIs over 30 paired seeds.*
 
 **Key findings:**
 
-1. **Bilateral control breaks down at low penetration in heterogeneous human traffic.** While 100% bilateral adoption melted jams cleanly in the 30-car ring demo, isolated bilateral AVs at 5%–20% penetration fail to damp waves (`std ≈ 29 km/h`) and actually increase hard-braking events because uncooperative human neighbors break the bilateral coupling chain.
-2. **Local FollowerStopper eliminates hard braking without a cloud, while Cloud Look-Ahead delivers the biggest throughput jump.** At 5% penetration (no cut-ins), FollowerStopper cuts hard braking from `371.6` to `4.4` and halves acceleration energy (`1.98 → 0.95 W/kg`), whereas Cloud Look-Ahead (`τ = 2 s`) cuts speed std. dev. from `29.0` to `4.5 km/h` and lifts throughput by **+31%** (`1,419 → 1,857 veh/hr`).
-3. **Latency hurts gradually, but lane cut-ins are the real Achilles' heel.** Cloud Look-Ahead tolerates `2–10 s` of delay reasonably well, losing most of its throughput edge by `20 s`. However, when impatient drivers cut into enlarged AV gaps (> 28 m), Cloud Look-Ahead provokes `55` cut-ins per run—nearly tripling speed std. dev. (`4.5 → 12.5 km/h`), triggering `169` hard brakes, and collapsing throughput below the human baseline (`1,247` vs. `1,419 veh/hr`).
+1. **Bilateral control breaks down at low penetration in heterogeneous human traffic.** While 100% bilateral adoption melted jams in the 30-car ring demo, bilateral AVs at 2%–20% penetration do not damp waves (speed std. dev. ≈ 30 km/h, about the same as the human 29.95 km/h) and increase hard-braking events (paired difference vs. humans at 5% AV, no cut-ins: +137.3 hard brakes, 95% CI [+110.0, +164.7]).
+2. **Local FollowerStopper cuts hard braking without a cloud, while Cloud Look-Ahead delivers the biggest throughput jump.** At 5% penetration with no cut-ins, FollowerStopper cuts hard braking from `460.0` to `30.8` and lowers the acceleration energy proxy (`1.91 → 0.97 W/kg`), while its throughput is statistically indistinguishable from humans (paired difference −2.8 veh/hr, 95% CI [−20.7, +15.1]). Cloud Look-Ahead (`τ = 2 s`) cuts speed std. dev. from `29.95` to `4.48 km/h` and raises throughput by **+37%** (`1,362.8 → 1,866.2 veh/hr`; paired difference +503.4 veh/hr, 95% CI [+473.4, +533.4]). Because throughput on this closed loop is 50 veh/km × mean speed, that is the same +37% in average speed, and it describes this idealized loop only.
+3. **Latency hurts gradually, but lane cut-ins are the real Achilles' heel.** Cloud Look-Ahead keeps most of its gain through `10 s` of delay and loses more by `20 s` (`1,512.1 veh/hr`). When impatient drivers cut into enlarged AV gaps (> 28 m), Cloud Look-Ahead at 5% AV sees `58.9` cut-ins per run, speed std. dev. rises from `4.48` to `12.52 km/h`, hard brakes rise from `0.0` to `150.9`, and throughput falls below the human baseline (`1,243.8` vs `1,362.8 veh/hr`; paired difference −119.0 veh/hr, 95% CI [−217.3, −20.7]).
 
-Full CSV tables (`penetration_sweep.csv`, `latency_sweep.csv`, `cutin_stress.csv`) and `controller_comparison.png` are saved under [`results/phase2_sim/`](results/phase2_sim/).
+Full CSV tables (`penetration_sweep.csv`, `latency_sweep.csv`, `cutin_stress.csv`, `paired_vs_human.csv`) and `controller_comparison.png` are saved under [`results/phase2_sim/`](results/phase2_sim/).
 
 ## Phase 3: Cut-In-Resilient Cloud Control
 
 Phase 2 found that Cloud Look-Ahead damps phantom jams by opening a large front buffer gap, but that same gap invites impatient drivers to cut in. Phase 3 asks whether an AV can keep the buffer when nobody cuts in and still cope once cut-ins start.
 
-> **In plain English:** Simply capping the gap fails, because it removes the cushion that absorbs the jam and brings back hard braking (513 hard brakes per run). Resilient Cloud stays in jam-killing mode until a car cuts in, then alerts the other self-driving cars to tighten their following distance. When nobody cuts in, it keeps 100% of the jam-killing benefit. When drivers do cut in, it gets 35% more cars through per hour at 10% self-driving cars and 11% more at 5%, with far fewer hard brakes and zero collisions.
+> **In plain English:** Simply capping the gap fails, because it removes the cushion that absorbs the jam and brings back hard braking (542 hard brakes per run at 5% self-driving cars). Resilient Cloud stays in jam-killing mode until a car cuts in, then alerts the other self-driving cars to tighten their following distance. When nobody cuts in, it keeps the full jam-killing benefit. When drivers do cut in, it clearly beats the naive cloud controller: about 12% more throughput at 5% self-driving cars and about 36% more at 10%, with fewer hard brakes and zero collisions. **But compared with traffic where every car is driven by a human, it does not clearly win on throughput at either 5% or 10%.** Its average is about 2% higher than all-human traffic in both cases, but the 95% confidence intervals of the paired differences include zero, so with 30 runs the difference cannot be told apart from noise. It does clearly beat all-human traffic on smoothness and hard braking.
 
-**The tradeoff.** The buffer is what damps the waves, so capping it all the time breaks the fix. The ablation `gap_ceiling_cloud` adds a static 24 m ceiling on top of Cloud Look-Ahead: with cut-ins **off** at 5% AV, throughput falls from `1,857` to `1,360 veh/hr` and hard brakes rise from `0.0` to `513.0`.
+**The tradeoff.** The buffer is what damps the waves, so capping it all the time breaks the fix. The ablation `gap_ceiling_cloud` adds a static 24 m ceiling on top of Cloud Look-Ahead: with cut-ins **off** at 5% AV, throughput falls from `1,866.2` to `1,308.3 veh/hr` and hard brakes rise from `0.0` to `542.4`.
 
 **Adaptive Cut-In-Aware Cloud Controller (`resilient_cloud`).** Every AV starts in plain Cloud Look-Ahead mode. Each AV watches its own front gap; a one-step drop larger than `4.0 m` means a vehicle appeared in front. That check is local and causal: it uses no simulator threshold and no future information. The AV that sees it raises a fleet-wide cloud alert, and from then on every AV drives a cut-in-resilient IDM regime (`T = 1.4 s`, `s0 = 2.5 m`, `a = 0.8 m/s²`, `b = 1.6 m/s²`, desired speed = local reference speed). With cut-ins off the alert never fires, so the controller matches Cloud Look-Ahead exactly.
 
@@ -317,62 +345,78 @@ Phase 2 found that Cloud Look-Ahead damps phantom jams by opening a large front 
 | --- | --- |
 | [`phase3_resilient/corridor.py`](phase3_resilient/corridor.py) | Phase 2 corridor loop with pluggable AV controllers and persistent vehicle IDs; bit-for-bit identical to `run_simulation` for Phase 2 controllers. |
 | [`phase3_resilient/controllers.py`](phase3_resilient/controllers.py) | `ResilientCloudController` and the `GapCeilingCloudController` ablation. |
-| [`phase3_resilient/run_benchmarks.py`](phase3_resilient/run_benchmarks.py) | Main matrix plus cut-in threshold and cloud latency sweeps over seeds 42–46; writes CSV and JSON to [`phase3_resilient/results/`](phase3_resilient/results/). |
+| [`phase3_resilient/run_benchmarks.py`](phase3_resilient/run_benchmarks.py) | Main matrix plus cut-in threshold and cloud latency sweeps over 30 paired seeds (42–71); writes per-run CSV and a JSON summary with 95% CIs and paired differences to [`phase3_resilient/results/`](phase3_resilient/results/). |
 | [`phase3_resilient/plots.py`](phase3_resilient/plots.py) | Writes the two figures below to [`phase3_resilient/figures/`](phase3_resilient/figures/). |
 | [`tests/test_phase3.py`](tests/test_phase3.py) | 41 pytest tests: Phase 2 parity, zero collisions, detection and switching, cut-in-off parity, reproducibility, and output files. |
 
-### Verified results (5 seeds, mean ± std, τ_cloud = 2 s)
+### Verified results (30 paired seeds, mean ± 95% CI, τ_cloud = 2 s)
+
+As in Phase 2, the loop holds a fixed 100 cars on 2.0 km, so throughput (veh/hr) = 50 × mean speed (km/h), and cut-ins are the same 1D teleport shortcut.
 
 | Cut-ins | AV share | Controller | Mean speed (km/h) | Speed std. dev. (km/h) | Throughput (veh/hr) | Hard brakes | Cut-ins / run |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OFF | 0% | Human baseline | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419.2 ± 115.0 | 371.6 ± 81.4 | 0.0 |
-| OFF | 5% | FollowerStopper | 28.5 ± 3.1 | 23.6 ± 1.8 | 1,424.2 ± 154.2 | 4.4 ± 4.4 | 0.0 |
-| OFF | 5% | Cloud Look-Ahead | 37.1 ± 2.2 | 4.5 ± 2.1 | 1,857.0 ± 110.4 | 0.0 ± 0.0 | 0.0 |
-| OFF | 5% | Gap-Ceiling Cloud (24 m) | 27.2 ± 2.7 | 27.6 ± 2.8 | 1,359.7 ± 133.0 | 513.0 ± 175.3 | 0.0 |
-| OFF | 5% | **Resilient Cloud** | **37.1 ± 2.2** | **4.5 ± 2.1** | **1,857.0 ± 110.4** | **0.0 ± 0.0** | 0.0 |
-| OFF | 10% | FollowerStopper | 28.4 ± 3.6 | 21.4 ± 2.5 | 1,420.2 ± 179.1 | 42.4 ± 39.2 | 0.0 |
-| OFF | 10% | Cloud Look-Ahead | 38.0 ± 1.8 | 2.8 ± 1.9 | 1,899.9 ± 91.8 | 0.0 ± 0.0 | 0.0 |
-| OFF | 10% | Gap-Ceiling Cloud (24 m) | 27.0 ± 3.5 | 25.8 ± 2.8 | 1,352.3 ± 173.5 | 460.0 ± 33.8 | 0.0 |
-| OFF | 10% | **Resilient Cloud** | **38.0 ± 1.8** | **2.8 ± 1.9** | **1,899.9 ± 91.8** | **0.0 ± 0.0** | 0.0 |
-| ON | 0% | Human baseline | 28.4 ± 2.3 | 29.0 ± 2.6 | 1,419.2 ± 115.0 | 371.6 ± 81.4 | 0.0 |
-| ON | 5% | FollowerStopper | 28.1 ± 4.1 | 22.8 ± 3.2 | 1,402.8 ± 206.3 | 232.4 ± 118.8 | 32.8 ± 3.2 |
-| ON | 5% | Cloud Look-Ahead | 24.9 ± 8.0 | 12.5 ± 4.4 | 1,247.3 ± 400.4 | 169.4 ± 86.0 | 55.0 ± 9.3 |
-| ON | 5% | Gap-Ceiling Cloud (24 m) | 27.0 ± 3.5 | 25.5 ± 1.9 | 1,350.8 ± 174.1 | 238.2 ± 77.9 | 30.4 ± 6.9 |
-| ON | 5% | **Resilient Cloud** | **27.8 ± 4.3** | **14.9 ± 5.8** | **1,390.7 ± 216.6** | **90.8 ± 58.8** | 49.0 ± 4.2 |
-| ON | 10% | FollowerStopper | 28.0 ± 7.7 | 19.0 ± 7.8 | 1,399.6 ± 387.1 | 198.0 ± 105.8 | 46.4 ± 8.1 |
-| ON | 10% | Cloud Look-Ahead | 22.7 ± 9.6 | 10.4 ± 4.4 | 1,133.1 ± 478.7 | 111.0 ± 54.0 | 93.8 ± 23.4 |
-| ON | 10% | Gap-Ceiling Cloud (24 m) | 25.1 ± 3.6 | 22.4 ± 2.3 | 1,253.4 ± 179.4 | 286.0 ± 45.2 | 49.0 ± 10.3 |
-| ON | 10% | **Resilient Cloud** | **30.6 ± 5.3** | **9.8 ± 6.5** | **1,531.4 ± 264.7** | **75.6 ± 14.1** | 66.0 ± 10.6 |
+| OFF | 0% | Human baseline | 27.25 ± 0.60 | 29.95 ± 0.95 | 1,362.8 ± 29.9 | 460.0 ± 56.9 | 0.0 ± 0.0 |
+| OFF | 5% | FollowerStopper | 27.20 ± 0.73 | 24.37 ± 0.42 | 1,359.9 ± 36.5 | 30.8 ± 17.8 | 0.0 ± 0.0 |
+| OFF | 5% | Cloud Look-Ahead | 37.32 ± 0.63 | 4.48 ± 0.55 | 1,866.2 ± 31.6 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| OFF | 5% | Gap-Ceiling Cloud (24 m) | 26.17 ± 0.72 | 28.50 ± 0.79 | 1,308.3 ± 36.2 | 542.4 ± 47.6 | 0.0 ± 0.0 |
+| OFF | 5% | **Resilient Cloud** | **37.32 ± 0.63** | **4.48 ± 0.55** | **1,866.2 ± 31.6** | **0.0 ± 0.0** | **0.0 ± 0.0** |
+| OFF | 10% | FollowerStopper | 26.91 ± 0.84 | 22.40 ± 0.55 | 1,345.3 ± 41.9 | 47.9 ± 15.8 | 0.0 ± 0.0 |
+| OFF | 10% | Cloud Look-Ahead | 37.38 ± 0.98 | 3.13 ± 0.78 | 1,868.9 ± 48.9 | 0.6 ± 1.1 | 0.0 ± 0.0 |
+| OFF | 10% | Gap-Ceiling Cloud (24 m) | 25.93 ± 1.37 | 26.62 ± 1.45 | 1,296.3 ± 68.4 | 498.8 ± 43.3 | 0.0 ± 0.0 |
+| OFF | 10% | **Resilient Cloud** | **37.38 ± 0.98** | **3.13 ± 0.78** | **1,868.9 ± 48.9** | **0.6 ± 1.1** | **0.0 ± 0.0** |
+| ON | 0% | Human baseline | 27.25 ± 0.60 | 29.95 ± 0.95 | 1,362.8 ± 29.9 | 460.0 ± 56.9 | 0.0 ± 0.0 |
+| ON | 5% | FollowerStopper | 26.63 ± 1.05 | 23.88 ± 0.80 | 1,331.7 ± 52.7 | 293.3 ± 45.2 | 30.9 ± 0.9 |
+| ON | 5% | Cloud Look-Ahead | 24.88 ± 2.21 | 12.52 ± 1.15 | 1,243.8 ± 110.6 | 150.9 ± 35.7 | 58.9 ± 2.6 |
+| ON | 5% | Gap-Ceiling Cloud (24 m) | 25.64 ± 0.83 | 26.26 ± 0.62 | 1,281.8 ± 41.6 | 291.6 ± 37.1 | 32.9 ± 1.9 |
+| ON | 5% | **Resilient Cloud** | **27.88 ± 1.52** | **15.40 ± 1.90** | **1,394.0 ± 76.1** | **77.9 ± 10.1** | **51.8 ± 2.1** |
+| ON | 10% | FollowerStopper | 25.50 ± 1.77 | 21.45 ± 1.73 | 1,274.9 ± 88.3 | 245.4 ± 32.5 | 49.4 ± 2.3 |
+| ON | 10% | Cloud Look-Ahead | 20.50 ± 2.90 | 11.15 ± 1.21 | 1,025.2 ± 145.2 | 115.6 ± 20.0 | 99.7 ± 7.2 |
+| ON | 10% | Gap-Ceiling Cloud (24 m) | 24.00 ± 1.52 | 22.72 ± 1.24 | 1,199.9 ± 75.9 | 291.2 ± 29.9 | 52.4 ± 4.5 |
+| ON | 10% | **Resilient Cloud** | **27.89 ± 2.02** | **12.41 ± 2.26** | **1,394.3 ± 100.8** | **94.0 ± 9.7** | **72.7 ± 4.5** |
 
-**Sensitivity at 5% AV, cut-ins ON (throughput in veh/hr, hard brakes per run):**
+**Paired comparisons with cut-ins ON (same seed for both controllers, 30 pairs, throughput in veh/hr):**
 
-| Sweep | Value | Cloud Look-Ahead throughput | Resilient Cloud throughput | Cloud Look-Ahead hard brakes | Resilient Cloud hard brakes |
-| --- | --- | --- | --- | --- | --- |
-| Cut-in gap threshold | 20 m | 1,266.4 ± 337.2 | 1,415.6 ± 170.8 | 132.2 ± 100.6 | 83.8 ± 14.4 |
-| Cut-in gap threshold | 28 m | 1,247.3 ± 400.4 | 1,390.7 ± 216.6 | 169.4 ± 86.0 | 90.8 ± 58.8 |
-| Cut-in gap threshold | 36 m | 1,301.9 ± 470.9 | 1,489.5 ± 307.1 | 155.0 ± 97.1 | 61.4 ± 16.9 |
-| Cloud latency τ | 0 s | 1,252.2 ± 321.4 | 1,463.1 ± 232.7 | 202.6 ± 112.8 | 63.2 ± 10.5 |
-| Cloud latency τ | 2 s | 1,247.3 ± 400.4 | 1,390.7 ± 216.6 | 169.4 ± 86.0 | 90.8 ± 58.8 |
-| Cloud latency τ | 5 s | 1,240.5 ± 391.4 | 1,443.8 ± 262.6 | 143.0 ± 96.8 | 61.4 ± 14.2 |
-| Cloud latency τ | 10 s | 1,225.6 ± 391.8 | 1,427.5 ± 234.1 | 89.2 ± 53.4 | 75.4 ± 26.1 |
+| AV share | Comparison | Mean paired difference | 95% CI | CI excludes 0? |
+| --- | --- | --- | --- | --- |
+| 5% | Resilient Cloud − Cloud Look-Ahead | +150.2 (+12.1%) | [+80.5, +219.9] | Yes |
+| 5% | Resilient Cloud − Human baseline | +31.2 (+2.3%) | [−34.2, +96.7] | **No** |
+| 5% | Cloud Look-Ahead − Human baseline | −119.0 (−8.7%) | [−217.3, −20.7] | Yes (worse than humans) |
+| 10% | Resilient Cloud − Cloud Look-Ahead | +369.1 (+36.0%) | [+256.8, +481.4] | Yes |
+| 10% | Resilient Cloud − Human baseline | +31.6 (+2.3%) | [−51.2, +114.3] | **No** |
+| 10% | Cloud Look-Ahead − Human baseline | −337.5 (−24.8%) | [−469.7, −205.4] | Yes (worse than humans) |
+
+**Headline:** with cut-ins on, Resilient Cloud clearly beats the broken Cloud Look-Ahead at both 5% and 10% AV. **Against all-human traffic, Resilient Cloud does not clearly beat it on throughput at either 5% or 10% AV**: the mean is slightly higher (`1,394.0` and `1,394.3` vs `1,362.8 veh/hr`), but both paired 95% CIs include zero. It is clearly better than all-human traffic on hard brakes (5%: −382.0, 95% CI [−442.3, −321.8]; 10%: −366.0, 95% CI [−425.3, −306.7]) and on speed std. dev. (5%: −14.5 km/h, 95% CI [−15.8, −13.3]; 10%: −17.5 km/h, 95% CI [−19.2, −15.9]).
+
+**Sensitivity at 5% AV, cut-ins ON (30 paired seeds, mean ± 95% CI; throughput in veh/hr, hard brakes per run):**
+
+| Sweep | Value | Cloud Look-Ahead throughput | Resilient Cloud throughput | Cloud Look-Ahead hard brakes | Resilient Cloud hard brakes | Paired throughput difference, Resilient − Cloud [95% CI] |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cut-in gap threshold | 20 m | 1,341.2 ± 107.5 | 1,350.8 ± 60.5 | 127.8 ± 33.5 | 96.3 ± 8.1 | +9.6 [−81.6, +100.8] |
+| Cut-in gap threshold | 28 m | 1,243.8 ± 110.6 | 1,394.0 ± 76.1 | 150.9 ± 35.7 | 77.9 ± 10.1 | +150.2 [+80.5, +219.9] |
+| Cut-in gap threshold | 36 m | 1,163.3 ± 90.8 | 1,412.9 ± 84.1 | 171.9 ± 27.2 | 72.4 ± 9.1 | +249.5 [+183.6, +315.5] |
+| Cloud latency τ | 0 s | 1,272.7 ± 117.2 | 1,416.2 ± 84.6 | 175.6 ± 40.3 | 81.0 ± 8.5 | +143.5 [+47.3, +239.8] |
+| Cloud latency τ | 2 s | 1,243.8 ± 110.6 | 1,394.0 ± 76.1 | 150.9 ± 35.7 | 77.9 ± 10.1 | +150.2 [+80.5, +219.9] |
+| Cloud latency τ | 5 s | 1,192.3 ± 110.7 | 1,391.5 ± 78.9 | 152.5 ± 30.9 | 79.8 ± 12.7 | +199.2 [+134.9, +263.4] |
+| Cloud latency τ | 10 s | 1,140.8 ± 90.3 | 1,392.2 ± 76.8 | 105.0 ± 23.3 | 77.7 ± 7.3 | +251.4 [+188.1, +314.6] |
 
 ![Phase 3 comparison of throughput, speed std. dev., hard brakes, and cut-ins with cut-ins off and on](phase3_resilient/figures/phase3_resilience_comparison.png)
 
-*Main matrix at 5% and 10% AV. With cut-ins off, Resilient Cloud is identical to Cloud Look-Ahead; with cut-ins on, it recovers throughput and cuts hard braking. The static gap ceiling loses the jam-damping benefit even with cut-ins off.*
+*Main matrix at 5% and 10% AV, 30 paired seeds, mean ± 95% CI. With cut-ins off, Resilient Cloud is identical to Cloud Look-Ahead; with cut-ins on, it recovers throughput relative to Cloud Look-Ahead and cuts hard braking, but its throughput is close to the human baseline. The static gap ceiling loses the jam-damping benefit even with cut-ins off.*
 
 ![Phase 3 cut-in threshold sensitivity, cloud latency sensitivity, and throughput vs hard-brake scatter](phase3_resilient/figures/phase3_sensitivity_and_tradeoff.png)
 
-*Left and middle: Resilient Cloud keeps higher throughput than Cloud Look-Ahead at every cut-in threshold (20–36 m) and every latency (0–10 s). Right: throughput vs hard brakes with cut-ins on.*
+*Left and middle: Resilient Cloud has higher mean throughput than Cloud Look-Ahead at every cut-in threshold (20–36 m) and every latency (0–10 s); the paired difference is clear at 28 m and 36 m and at every latency, but not at the 20 m threshold (95% CI [−81.6, +100.8]). Right: throughput vs hard brakes with cut-ins on. Error bars are 95% CIs.*
 
 **Key findings:**
 
-1. **No cost when nobody cuts in.** With cut-ins off, Resilient Cloud never raises an alert and matches Cloud Look-Ahead bit-for-bit: `1,857.0 veh/hr` at 5% AV and `1,899.9 veh/hr` at 10% AV, with `0.0` hard brakes.
-2. **Recovery once cut-ins start.** At 10% AV with cut-ins on, throughput rises from `1,133.1` to `1,531.4 veh/hr` (+35%) and hard brakes fall from `111.0` to `75.6`. At 5% AV, throughput rises from `1,247.3` to `1,390.7 veh/hr` (+11%) and hard brakes fall from `169.4` to `90.8`. All 160 runs had 0 collisions.
-3. **Switching beats capping.** The static 24 m ceiling does reduce cut-ins, but it gives up the buffer that damps waves: with cut-ins off its speed std. dev. is `27.6 km/h` at 5% AV, close to the human baseline (`29.0`), and its hard-brake counts (`513.0` at 5% AV, `460.0` at 10% AV) are the highest of any cut-ins-off case.
-4. **Honest caveat.** At 5% AV with cut-ins on, Resilient Cloud's speed std. dev. is `14.9 km/h`, higher than Cloud Look-Ahead's `12.5 km/h`, even though throughput and hard braking improve. Cut-ins per run also stay high (`49.0` vs `55.0`). At 10% AV the std. dev. is slightly lower (`9.8` vs `10.4 km/h`).
+1. **No cost when nobody cuts in.** With cut-ins off, Resilient Cloud never raises an alert and matches Cloud Look-Ahead bit-for-bit on every seed: `1,866.2 veh/hr` at 5% AV and `1,868.9 veh/hr` at 10% AV, with `0.0` and `0.6` hard brakes per run.
+2. **Recovery relative to Cloud Look-Ahead once cut-ins start.** At 10% AV with cut-ins on, throughput rises from `1,025.2` to `1,394.3 veh/hr` (paired +369.1, 95% CI [+256.8, +481.4], about +36%) and hard brakes fall from `115.6` to `94.0`. At 5% AV, throughput rises from `1,243.8` to `1,394.0 veh/hr` (paired +150.2, 95% CI [+80.5, +219.9], about +12%) and hard brakes fall from `150.9` to `77.9`. All 960 runs had 0 collisions.
+3. **Not a clear throughput win over all-human traffic.** With cut-ins on, Resilient Cloud's throughput is `1,394.0 veh/hr` at 5% AV and `1,394.3 veh/hr` at 10% AV, versus `1,362.8 veh/hr` for all-human traffic. The paired differences (+31.2 and +31.6 veh/hr) have 95% CIs that include zero ([−34.2, +96.7] and [−51.2, +114.3]). So at both 5% and 10% AV, Resilient Cloud fixes most of the damage that cut-ins do to Cloud Look-Ahead, but it does **not** clearly beat all-human traffic on throughput. Its clear gains over humans with cut-ins on are fewer hard brakes and smoother speeds.
+4. **Switching beats capping.** The static 24 m ceiling does reduce cut-ins, but it gives up the buffer that damps waves: with cut-ins off its speed std. dev. is `28.50 km/h` at 5% AV, close to the human baseline (`29.95`), and its hard-brake counts (`542.4` at 5% AV, `498.8` at 10% AV) are the highest of any cut-ins-off case.
+5. **Honest caveat.** At 5% AV with cut-ins on, Resilient Cloud's speed std. dev. is `15.40 km/h`, higher than Cloud Look-Ahead's `12.52 km/h` (paired +2.89, 95% CI [+1.56, +4.22]), even though throughput and hard braking improve. Cut-ins per run stay high (`51.8` vs `58.9`). At 10% AV the std. dev. difference is not clear (`12.41` vs `11.15 km/h`; paired +1.26, 95% CI [−0.68, +3.20]).
 
 ```bash
-python phase3_resilient/run_benchmarks.py   # ~13 s on 8 cores; writes results CSV + JSON
+python phase3_resilient/run_benchmarks.py   # ~74 s on 8 cores for 960 runs; writes results CSV + JSON
 python phase3_resilient/plots.py            # writes the two figures
 ```
 
@@ -395,9 +439,14 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 
 **Simulator (Phases 2 & 3)**
 
-* **Single-lane loop, not a full 5-lane freeway.** Phases 2 and 3 simulate a 1D periodic loop (a single lane that wraps around, so the vehicle count stays the same). There are no on-ramps, off-ramps, hills or grades, and no multi-lane lane-change physics. A lane cut-in is modeled as a random gap-invasion event, where a car appears in a gap in front of another car. Energy use is approximated by mean positive acceleration (`max(0, v·a)`) rather than a full vehicle fuel model.
+* **Single-lane loop, not a full 5-lane freeway.** Phases 2 and 3 simulate a 1D periodic loop (a single lane that wraps around, so the vehicle count stays the same). There are no on-ramps, off-ramps, hills or grades, and no multi-lane lane-change physics. Energy use is approximated by mean positive acceleration (`max(0, v·a)`) rather than a full vehicle fuel model.
+* **Cut-ins teleport a car.** A simulated 1D cut-in relocates (teleports) the human vehicle with the largest gap anywhere on the loop into the AV's gap, so the car count stays fixed at 100. The code does this to conserve vehicles and density without pulling a car out of an existing jam elsewhere. It is a tractable 1D shortcut, not real multi-lane merging, where a car changes lanes from an adjacent lane.
+* **Throughput on a closed loop is just average speed.** With a fixed 100 vehicles on a 2.0 km loop (density = 50 veh/km), `throughput (veh/hr)` is strictly proportional to mean speed (`50 × mean_speed_kmh`). Throughput gains such as the +37% for Cloud Look-Ahead with no cut-ins are properties of this idealized 1D closed loop, not predictions for the real I-405. Real-world field tests such as CIRCLES focused primarily on wave smoothing and fuel savings.
+* **Perfect downstream data for the cloud controllers.** Cloud Look-Ahead and Resilient Cloud read the exact, noise-free speeds of traffic 250–550 m ahead directly from the simulator (delayed only by `τ_cloud`). There is no sensor noise, packet loss, or partial observability.
 * **Instant fleet alert with no reset (Phase 3).** Once one self-driving car (AV) detects a cut-in, every other AV in the fleet gets the alert immediately and stays in the tighter-following mode for the rest of the run. Delays in sending the alert, and switching back to normal following after traffic calms down, are not modeled yet.
-* **5% AV speed variation caveat under cut-ins (Phase 3).** At 5% AV with cut-ins on, Resilient Cloud improves throughput (`1,247.3 → 1,390.7 veh/hr`, +11%) and cuts hard brakes (`169.4 → 90.8`). Overall speed variation is slightly bumpier than naive Cloud Look-Ahead, though (`14.9` vs `12.5 km/h`), and cut-ins remain high (`49.0` vs `55.0`). At 10% AV, it improves throughput, hard brakes, and speed variation together.
+* **With cut-ins on, Resilient Cloud does not clearly beat all-human throughput (Phase 3).** At 5% AV, Resilient Cloud improves throughput over Cloud Look-Ahead (`1,243.8 → 1,394.0 veh/hr`) and cuts hard brakes (`150.9 → 77.9`), but vs. all-human traffic (`1,362.8 veh/hr`) the paired difference is +31.2 veh/hr with 95% CI [−34.2, +96.7]. At 10% AV it is +31.6 veh/hr with 95% CI [−51.2, +114.3]. Neither is distinguishable from zero with 30 seeds. Speed variation at 5% AV is also bumpier than naive Cloud Look-Ahead (`15.40` vs `12.52 km/h`), and cut-ins remain high (`51.8` vs `58.9`).
+* **Ring-road demo uses a modified bilateral controller.** The demo's bilateral law adds a pull toward the known equilibrium speed (`k_eq = 0.2`), and all 30 cars are identical and noise-free. With pure Horn bilateral control (`k_eq = 0`), the settled speed spread after the switch is `0.19 km/h` instead of `0.01 km/h`, and the ring settles at `25.17 km/h` instead of `32.89 km/h`.
+* **Statistics.** Phase 2 and Phase 3 use 30 paired seeds with two-sided 95% Student-t confidence intervals. These intervals describe run-to-run variation within this simulator only, not uncertainty about real traffic.
 * **Adversarial drivers are still planned.** Stress-testing bad actors who send fake slowdown alerts or drive erratically (`phase3_adversarial/`) has not been implemented yet, so there are no results for it.
 
 ## Quickstart
@@ -426,14 +475,14 @@ python phase2_sim/run_phase2.py --fast --out /tmp/phase2_smoke
 python -m pytest -v
 ```
 
-**Phase 3 benchmark** (~13 s on 8 cores; reproduces the CSV, JSON, and PNGs under `phase3_resilient/`):
+**Phase 3 benchmark** (~74 s on 8 cores, 960 runs over 30 paired seeds; reproduces the CSV, JSON, and PNGs under `phase3_resilient/`):
 
 ```bash
 python phase3_resilient/run_benchmarks.py
 python phase3_resilient/plots.py
 ```
 
-**Full Phase 2 benchmark** (~22 s on 4 CPU cores; reproduces all CSVs and PNGs in `results/phase2_sim/`):
+**Full Phase 2 benchmark** (~60 s on 8 CPU cores, 870 runs over 30 paired seeds; reproduces all CSVs and PNGs in `results/phase2_sim/`):
 
 ```bash
 python phase2_sim/run_phase2.py
@@ -492,10 +541,16 @@ phantom-jams-405/
 │   ├── results/                     # phase3_benchmarks.csv, phase3_summary.json
 │   └── figures/                     # phase3_resilience_comparison.png, phase3_sensitivity_and_tradeoff.png
 ├── tests/
-│   └── test_phase3.py               # 41 Phase 3 tests
-└── phase3_adversarial/
-    └── README.md                    # planned: adversarial driver stress tests
+│   ├── test_phase3.py               # 41 Phase 3 tests
+│   └── test_rigor.py                # 9 rigor checks (CIs, paired seeds, throughput identity, pure Horn demo)
+├── phase3_adversarial/
+│   └── README.md                    # planned: adversarial driver stress tests
+└── bench_stats.py                   # 95% Student-t CI and paired-difference helpers
 ```
+
+## How this was built
+
+Daksh used AI coding assistants during development to help write code, run experiments, and draft documentation. He drove the research questions, design choices, validation checks, and scientific review himself, including the decision to rerun the benchmarks with 30 paired seeds and 95% confidence intervals and to report where results do not beat all-human traffic.
 
 ## References
 

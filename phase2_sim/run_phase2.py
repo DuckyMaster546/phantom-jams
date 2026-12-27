@@ -2,7 +2,9 @@
 
 Runs three structured experiments on the heterogeneous IDM highway corridor:
   - Experiment A: AV penetration sweep (0%, 2%, 5%, 10%, 20%), with and without
-    impatient-driver lane cut-ins, across 5 random seeds (mean +/- std).
+    impatient-driver lane cut-ins, across 30 paired random seeds (seeds 42-71,
+    mean +/- 95% Student-t CI). The same seeds are used for every controller,
+    so paired differences between controllers are matched by seed.
   - Experiment B: Cloud latency sweep (tau_cloud = 0, 2, 5, 10, 20 s) at 5% AV
     penetration compared head-to-head against local-only FollowerStopper,
     local-only Bilateral control, and the Human baseline.
@@ -33,10 +35,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from bench_stats import mean_ci95, paired_diff_ci95
 from phase2_sim.highway_env import CorridorConfig, SimResult, run_simulation
 
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent.parent / "results" / "phase2_sim"
-DEFAULT_SEEDS = (42, 43, 44, 45, 46)
+DEFAULT_SEEDS = tuple(range(42, 72))  # 30 paired seeds
+PAIRED_METRICS = ("throughput_vph", "mean_speed_kmh", "speed_std_kmh", "hard_brake_events", "cutin_events")
 PENETRATION_RATES = (0.02, 0.05, 0.10, 0.20)
 LATENCIES_S = (0.0, 2.0, 5.0, 10.0, 20.0)
 AV_CONTROLLERS = ("follower_stopper", "bilateral", "cloud_lookahead")
@@ -101,21 +105,61 @@ def _run_one_job(job: Tuple[str, float, float, bool, int, float, float, float]) 
 
 
 def _aggregate(df: pd.DataFrame, group_cols: List[str]) -> pd.DataFrame:
-    agg_spec = {}
-    for col in METRIC_COLS:
-        agg_spec[f"{col}_mean"] = (col, "mean")
-        agg_spec[f"{col}_std"] = (col, "std")
-    agg_spec["n_seeds"] = ("seed", "count")
-    out = df.groupby(group_cols, as_index=False).agg(**agg_spec)
-    # Round nicely for clean CSV readability
+    """Per-group mean, std, and two-sided 95% Student-t CI half-width for each metric."""
+    rows = []
+    for keys, g in df.groupby(group_cols, sort=True):
+        keys = keys if isinstance(keys, tuple) else (keys,)
+        rec: Dict[str, object] = dict(zip(group_cols, keys))
+        for col in METRIC_COLS:
+            st = mean_ci95(g[col].to_numpy())
+            rec[f"{col}_mean"] = st["mean"]
+            rec[f"{col}_std"] = st["std"]
+            rec[f"{col}_ci95"] = st["ci95_half"]
+        rec["n_seeds"] = int(len(g))
+        rows.append(rec)
+    out = pd.DataFrame(rows)
     for col in out.columns:
-        if col.endswith("_mean") or col.endswith("_std"):
-            out[col] = out[col].fillna(0.0).round(3)
+        if col.endswith(("_mean", "_std", "_ci95")):
+            out[col] = out[col].astype(float).round(3)
     return out
 
 
+def _by_seed(df: pd.DataFrame, metric: str) -> Dict[int, float]:
+    return {int(s): float(v) for s, v in zip(df["seed"], df[metric])}
+
+
+def paired_comparisons(raw_df: pd.DataFrame) -> pd.DataFrame:
+    """Paired (same-seed) differences: each AV controller minus the human baseline.
+
+    The human baseline has no AVs, so cut-ins never trigger for it; the single
+    human run per seed is the paired reference for both cut-in settings.
+    """
+    human = raw_df[raw_df["controller"] == "human"]
+    rows = []
+    av = raw_df[raw_df["controller"] != "human"]
+    # Cloud latency variants other than the default 2 s are compared separately below.
+    av_default = av[(av["controller"] != "cloud_lookahead") | (av["tau_cloud_s"] == 2.0)]
+    groups = list(av_default.groupby(["controller", "penetration_pct", "cutins_enabled", "tau_cloud_s"]))
+    lat = raw_df[(raw_df["controller"] == "cloud_lookahead") & (raw_df["penetration_pct"] == 5.0)
+                 & (raw_df["cutins_enabled"] == False) & (raw_df["tau_cloud_s"] != 2.0)]  # noqa: E712
+    groups += list(lat.groupby(["controller", "penetration_pct", "cutins_enabled", "tau_cloud_s"]))
+    for (ctrl, pen, cutins, tau), g in groups:
+        for metric in PAIRED_METRICS:
+            d = paired_diff_ci95(_by_seed(g, metric), _by_seed(human, metric))
+            rows.append({
+                "controller": ctrl,
+                "penetration_pct": pen,
+                "cutins_enabled": cutins,
+                "tau_cloud_s": tau,
+                "reference": "human",
+                "metric": metric,
+                **{k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()},
+            })
+    return pd.DataFrame(rows)
+
+
 def plot_controller_comparison(pen_df: pd.DataFrame, out_path: Path) -> None:
-    """2x2 plot: AV penetration sweep (0% to 20%, no cut-ins, mean +/- std)."""
+    """2x2 plot: AV penetration sweep (0% to 20%, no cut-ins, mean +/- 95% CI)."""
     no_cut = pen_df[pen_df["cutins_enabled"] == False].copy()  # noqa: E712
     human_row = no_cut[no_cut["controller"] == "human"].iloc[0]
 
@@ -129,7 +173,7 @@ def plot_controller_comparison(pen_df: pd.DataFrame, out_path: Path) -> None:
 
     for ax, (metric, ylabel, subtitle) in zip(axes.flat, panels):
         h_mean = float(human_row[f"{metric}_mean"])
-        h_std = float(human_row[f"{metric}_std"])
+        h_std = float(human_row[f"{metric}_ci95"])
         ax.axhline(h_mean, color=CTRL_COLORS["human"], linestyle="--", linewidth=1.4, label="Human baseline (0% AV)")
         ax.axhspan(h_mean - h_std, h_mean + h_std, color=CTRL_COLORS["human"], alpha=0.10)
 
@@ -137,7 +181,7 @@ def plot_controller_comparison(pen_df: pd.DataFrame, out_path: Path) -> None:
             sub = no_cut[no_cut["controller"] == ctrl].sort_values("penetration_pct")
             x = np.concatenate([[0.0], sub["penetration_pct"].to_numpy()])
             y = np.concatenate([[h_mean], sub[f"{metric}_mean"].to_numpy()])
-            yerr = np.concatenate([[h_std], sub[f"{metric}_std"].to_numpy()])
+            yerr = np.concatenate([[h_std], sub[f"{metric}_ci95"].to_numpy()])
 
             ax.errorbar(
                 x,
@@ -160,7 +204,8 @@ def plot_controller_comparison(pen_df: pd.DataFrame, out_path: Path) -> None:
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.965), fontsize=9.5)
     fig.suptitle(
-        "Phase 2: AV Penetration Sweep on Heterogeneous 100-Car Corridor (No Cut-Ins, 5 Seeds)",
+        f"Phase 2: AV Penetration Sweep on Heterogeneous 100-Car Corridor "
+        f"(No Cut-Ins, {int(no_cut['n_seeds'].max())} Paired Seeds, Mean ± 95% CI)",
         fontsize=12.5,
         fontweight="bold",
         y=0.995,
@@ -182,7 +227,7 @@ def plot_latency_and_cutins(
     cloud_sub = lat_df[lat_df["controller"] == "cloud_lookahead"].sort_values("tau_cloud_s")
     taus = cloud_sub["tau_cloud_s"].to_numpy()
     c_std = cloud_sub["speed_std_kmh_mean"].to_numpy()
-    c_std_err = cloud_sub["speed_std_kmh_std"].to_numpy()
+    c_std_err = cloud_sub["speed_std_kmh_ci95"].to_numpy()
 
     ax_l.errorbar(
         taus,
@@ -208,7 +253,8 @@ def plot_latency_and_cutins(
 
     ax_l.set_xlabel("Cloud Telemetry Latency τ_cloud (s)")
     ax_l.set_ylabel("Speed Std. Dev. (km/h) — lower is smoother")
-    ax_l.set_title("A. Cloud Latency Sensitivity (5% AV, No Cut-Ins)", fontsize=11, fontweight="bold")
+    ax_l.set_title(f"A. Cloud Latency Sensitivity (5% AV, No Cut-Ins, {int(lat_df['n_seeds'].max())} Seeds, Mean ± 95% CI)",
+                   fontsize=11, fontweight="bold")
     ax_l.set_xticks(list(LATENCIES_S))
     ax_l.grid(True, alpha=0.25)
     ax_l.legend(loc="center right", fontsize=8.5, frameon=True, framealpha=0.9)
@@ -223,9 +269,9 @@ def plot_latency_and_cutins(
         r_no = sub5[(sub5["controller"] == ctrl) & (sub5["cutins_enabled"] == False)].iloc[0]  # noqa: E712
         r_yes = sub5[(sub5["controller"] == ctrl) & (sub5["cutins_enabled"] == True)].iloc[0]  # noqa: E712
         no_vals.append(float(r_no["speed_std_kmh_mean"]))
-        no_errs.append(float(r_no["speed_std_kmh_std"]))
+        no_errs.append(float(r_no["speed_std_kmh_ci95"]))
         yes_vals.append(float(r_yes["speed_std_kmh_mean"]))
-        yes_errs.append(float(r_yes["speed_std_kmh_std"]))
+        yes_errs.append(float(r_yes["speed_std_kmh_ci95"]))
         cut_counts.append(float(r_yes["cutin_events_mean"]))
 
     bars_no = ax_r.bar(
@@ -265,7 +311,9 @@ def plot_latency_and_cutins(
     ax_r.set_xticks(x)
     ax_r.set_xticklabels(["FollowerStopper\n(local)", "Bilateral\n(local)", "Cloud Look-Ahead\n(τ = 2 s)"], fontsize=9.5)
     ax_r.set_ylabel("Speed Std. Dev. (km/h)")
-    ax_r.set_title("B. Lane Cut-In Stress Test (5% AV, 5 Seeds)", fontsize=11, fontweight="bold")
+    n_seeds_c = int(cut_df["n_seeds"].max())
+    ax_r.set_title(f"B. Lane Cut-In Stress Test (5% AV, {n_seeds_c} Paired Seeds, Mean ± 95% CI)",
+                   fontsize=11, fontweight="bold")
     ax_r.set_ylim(0, max(h_std, max(v + e for v, e in zip(yes_vals, yes_errs))) + 7.5)
     ax_r.grid(True, axis="y", alpha=0.25)
     ax_r.legend(loc="upper left", fontsize=8.5, frameon=True, framealpha=0.9)
@@ -371,7 +419,7 @@ def run_all_experiments(
             jobs_set.add(("cloud_lookahead", 0.05, tau, False, seed, duration_s, activate_s, warmup_s))
 
     jobs = sorted(jobs_set)
-    n_workers = workers if workers > 0 else min(4, os.cpu_count() or 1)
+    n_workers = workers if workers > 0 else max(1, min(os.cpu_count() or 1, 8))
     if n_workers > 1 and len(jobs) > 4:
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
             rows = list(pool.map(_run_one_job, jobs))
@@ -413,6 +461,10 @@ def run_all_experiments(
     )
     cut_df.to_csv(out_dir / "cutin_stress.csv", index=False)
 
+    # Paired same-seed differences vs. the human baseline, with 95% CIs
+    paired_df = paired_comparisons(raw_df)
+    paired_df.to_csv(out_dir / "paired_vs_human.csv", index=False)
+
     # Generate spacetime trajectories for seed 42 at 5% AV
     st_cfg = CorridorConfig(
         duration_s=duration_s,
@@ -441,7 +493,7 @@ def run_all_experiments(
     print(f"Human baseline backward wave speed (seed {seeds[0]}): {human_wave:.2f} km/h")
     print(f"Saved CSVs and PNGs to: {out_dir}")
 
-    return {"penetration": pen_df, "latency": lat_df, "cutin": cut_df}
+    return {"penetration": pen_df, "latency": lat_df, "cutin": cut_df, "paired": paired_df}
 
 
 def main() -> None:

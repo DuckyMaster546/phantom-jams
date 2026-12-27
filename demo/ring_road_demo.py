@@ -16,6 +16,14 @@ A weekend demo: 30 cars drive around a circular road (a "ring road").
   Scenario C  Bilateral control from t = 0 with the same tiny nudge.
               The disturbance never grows.
 
+  Comparison  Scenarios B and C are repeated with pure Horn bilateral control,
+              i.e. the equilibrium-speed pull switched off (k_eq = 0), to show
+              how much of the near-zero speed spread comes from that extra term.
+
+All 30 cars are identical and there is no driver noise: every car uses the same
+IDM parameters and the same bilateral gains, and the only disturbance is the
+0.8 m/s nudge on car 0.
+
 Outputs (written next to this file, in demo/outputs/):
   time_space_comparison.png   trajectories coloured by speed, A vs B
   speed_metrics.png           min/mean/max speed and speed spread over time
@@ -118,7 +126,7 @@ def idm_acceleration(v, gap, v_lead):
     return IDM_A * (1 - (v / IDM_V0) ** IDM_DELTA - (s_star / gap) ** 2)
 
 
-def bilateral_acceleration(v, gap_ahead, gap_behind, v_eq):
+def bilateral_acceleration(v, gap_ahead, gap_behind, v_eq, k_eq=K_EQ):
     """Horn-style bilateral control: look ahead AND behind.
 
     a = k_gap   * (gap_ahead - gap_behind)        centre yourself
@@ -129,12 +137,14 @@ def bilateral_acceleration(v, gap_ahead, gap_behind, v_eq):
     heat equation: it spreads speed differences out instead of amplifying
     them. The last small term stops the whole ring from drifting to a
     different uniform speed (bilateral control alone keeps cars evenly
-    spaced but does not care which common speed they share).
+    spaced but does not care which common speed they share). It uses the
+    known equilibrium speed v_eq, which pure Horn bilateral control does not
+    use; pass k_eq = 0 to run pure Horn bilateral control.
     """
     a = (
         K_GAP * (gap_ahead - gap_behind)
         + K_SPEED * (v[LEAD] - 2 * v + v[FOLLOW])
-        + K_EQ * (v_eq - v)
+        + k_eq * (v_eq - v)
     )
     return np.clip(a, A_MIN, A_MAX)
 
@@ -157,12 +167,16 @@ def equilibrium_speed():
 # ----------------------------------------------------------------------------
 # 4. The simulation loop
 # ----------------------------------------------------------------------------
-def simulate(mode, v_eq):
+def simulate(mode, v_eq, k_eq=K_EQ):
     """Run one scenario.
 
     mode = "human"     IDM the whole time
            "switch"    IDM until T_SWITCH, bilateral afterwards
            "bilateral" bilateral from the start
+
+    k_eq is the gain of the pull toward the equilibrium speed. The default
+    K_EQ = 0.2 is the modified controller used in the demo; k_eq = 0 is pure
+    Horn bilateral control.
     """
     spacing = RING_LENGTH / N_CARS
     x = np.arange(N_CARS) * spacing          # evenly spaced start positions
@@ -184,7 +198,7 @@ def simulate(mode, v_eq):
 
         bilateral_on = mode == "bilateral" or (mode == "switch" and t >= T_SWITCH)
         if bilateral_on:
-            a = bilateral_acceleration(v, gap_ahead, gap_behind, v_eq)
+            a = bilateral_acceleration(v, gap_ahead, gap_behind, v_eq, k_eq)
         else:
             a = idm_acceleration(v, gap_ahead, v[LEAD])
 
@@ -370,6 +384,9 @@ def main():
     human = simulate("human", v_eq)
     switch = simulate("switch", v_eq)
     bilat = simulate("bilateral", v_eq)
+    # Pure Horn bilateral control: no pull toward the known equilibrium speed.
+    switch_pure = simulate("switch", v_eq, k_eq=0.0)
+    bilat_pure = simulate("bilateral", v_eq, k_eq=0.0)
 
     h = speed_stats(human, *JAM_WINDOW)
     settled_from = T_SWITCH + (settle_time(switch) or 0) + 30
@@ -377,6 +394,12 @@ def main():
     c = speed_stats(bilat, 0, T_END)
     ws = wave_speed(human, *JAM_WINDOW)
     st = settle_time(switch)
+
+    # Same settled-window rule for the pure Horn switch run.
+    st_pure = settle_time(switch_pure)
+    settled_from_pure = T_SWITCH + (st_pure or 0) + 30
+    bp = speed_stats(switch_pure, settled_from_pure, T_END)
+    cp = speed_stats(bilat_pure, 0, T_END)
 
     lines = []
     add = lines.append
@@ -388,6 +411,7 @@ def main():
     add(f"Equilibrium bumper gap        : {RING_LENGTH / N_CARS - CAR_LENGTH:.2f} m")
     add(f"Equilibrium speed             : {v_eq * MPS_TO_KMH:.2f} km/h")
     add(f"Initial disturbance           : car {PERTURB_CAR} starts {PERTURB_DV:.1f} m/s slower")
+    add("Cars                          : identical, deterministic (no driver noise)")
     add(f"Minimum gap, human run        : {human['min_gap']:.2f} m")
     add(f"Minimum gap, switch run       : {switch['min_gap']:.2f} m")
     add(f"Minimum gap, bilateral from 0 : {bilat['min_gap']:.2f} m")
@@ -399,15 +423,27 @@ def main():
     add(f"  jam wave speed              : {ws:.2f} km/h  (negative = upstream)")
     add(f"  hard-braking events (a < {HARD_BRAKE}) : {hard_braking_events(human, *JAM_WINDOW)}")
     add("")
-    add(f"Switch run (bilateral ON at t = {T_SWITCH:.0f} s), settled window t = {settled_from:.0f}-{T_END:.0f} s")
+    add(f"Switch run (modified bilateral, k_eq = {K_EQ}, ON at t = {T_SWITCH:.0f} s), settled window t = {settled_from:.0f}-{T_END:.0f} s")
     add(f"  min / max / mean speed      : {b['min']:.2f} / {b['max']:.2f} / {b['mean']:.2f} km/h")
     add(f"  speed std. dev.             : {b['std']:.2f} km/h")
     add(f"  time to damp std below 1 km/h: {st:.2f} s after switch" if st is not None else "  std never stayed below 1 km/h")
     add(f"  hard-braking events after switch: {hard_braking_events(switch, T_SWITCH, T_END)}")
     add("")
-    add("Bilateral from t = 0, whole run")
+    add(f"Bilateral from t = 0 (modified, k_eq = {K_EQ}), whole run")
     add(f"  min / max / mean speed      : {c['min']:.2f} / {c['max']:.2f} / {c['mean']:.2f} km/h")
     add(f"  largest speed std. dev.     : {(bilat['v'].std(axis=1) * MPS_TO_KMH).max():.2f} km/h")
+    add("")
+    add("Pure Horn bilateral comparison (k_eq = 0, no equilibrium-speed pull)")
+    add(f"  switch at t = {T_SWITCH:.0f} s, settled window t = {settled_from_pure:.0f}-{T_END:.0f} s")
+    add(f"    min / max / mean speed    : {bp['min']:.2f} / {bp['max']:.2f} / {bp['mean']:.2f} km/h")
+    add(f"    speed std. dev.           : {bp['std']:.2f} km/h")
+    add(f"    time to damp std below 1 km/h: {st_pure:.2f} s after switch" if st_pure is not None else "    std never stayed below 1 km/h")
+    add(f"    hard-braking events after switch: {hard_braking_events(switch_pure, T_SWITCH, T_END)}")
+    add(f"    minimum gap               : {switch_pure['min_gap']:.2f} m")
+    add("  bilateral from t = 0, whole run")
+    add(f"    min / max / mean speed    : {cp['min']:.2f} / {cp['max']:.2f} / {cp['mean']:.2f} km/h")
+    add(f"    largest speed std. dev.   : {(bilat_pure['v'].std(axis=1) * MPS_TO_KMH).max():.2f} km/h")
+    add(f"    minimum gap               : {bilat_pure['min_gap']:.2f} m")
 
     table = "\n".join(lines)
     print(table)
