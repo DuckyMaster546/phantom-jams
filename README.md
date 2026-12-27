@@ -550,7 +550,7 @@ phantom-jams-405/
 
 ## How this was built
 
-Daksh used AI coding assistants during development to help write code, run experiments, and draft documentation. He drove the research questions, design choices, validation checks, and scientific review himself, including the decision to rerun the benchmarks with 30 paired seeds and 95% confidence intervals and to report where results do not beat all-human traffic.
+I used AI coding assistants during development to help write code, run experiments, and draft documentation. I drove the research questions, design choices, validation checks, and scientific review myself, including the decision to rerun the benchmarks with 30 paired seeds and 95% confidence intervals and to report where the results do not beat all-human traffic.
 
 ## References
 
