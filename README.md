@@ -14,7 +14,6 @@ Research project by Daksh Jain (UCLA Computer Science & Engineering, Class of 20
 
 These are simulation results. There are **no incident-filtered real-data findings yet**: the CHP incident logs needed to separate incident-linked waves from candidate phantom jams are not available.
 
-
 ## Overview
 
 A **phantom jam** is a stop-and-go wave with no crash, construction, or other bottleneck behind it. One driver brakes a little, the next brakes a bit harder, and the slowdown grows as it travels **backward** (upstream) through traffic. Sugiyama et al. (2008) showed this on a circular test track: 22 cars trying to hold a steady speed spontaneously formed a jam that moved backward around the ring.
@@ -24,15 +23,11 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 1. **Where and when do backward-moving waves appear**, and which of them line up with a recorded incident versus look like candidate phantom jams?
 2. **What would damp them out**, and how few equipped vehicles would it take, including when some drivers don't cooperate?
 
-> **Status in one line:** the ring-road demo and the Phase 1 PeMS wave-detection pipeline are built and verified. There are **no incident-filtered real-data findings yet**, because the CHP incident logs needed to separate incident-linked waves from candidate phantom jams are still pending. Phases 2 and 3 are planned.
-
 ## Highlights
 
-* **Phantom jams from a single nudge.** In the 30-car ring-road demo, one car starting 0.8 m/s slower is enough for human-style (IDM) drivers to fall into stop-and-go waves that move upstream at **-13.69 km/h**.
-* **Bilateral control melts the jam.** Switching every car to Horn-style bilateral control at t = 240 s brings the speed spread from **16.66 km/h** down to **0.01 km/h**, and the spread drops below 1 km/h **33.25 s** after the switch.
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 13 unit tests pass, and the synthetic self-test recovers an injected **-16.0 km/h** wave as **-15.81 km/h** in both directions.
+* **Tested.** 13 unit tests pass on synthetic fixtures.
 
 ## Roadmap
 
@@ -234,6 +229,13 @@ See [`phase2_sumo/README.md`](phase2_sumo/README.md). No results yet.
 - Ask whether one bad car can create a jam on purpose, how many honest equipped cars cancel it out, and which method is most robust.
 
 See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results yet.
+
+## Limitations and current status
+
+* **No real I-405 results yet.** The Phase 1 pipeline is built and tested, but incident-filtered findings need the CHP incident logs. During the PeMS site upgrade, District 7 5-minute data and `vds_config.xml` are publicly linked, but CHP incident logs are not posted there.
+* **Synthetic checks only.** The 13 unit tests and the `--synthetic-test` runs use **SYNTHETIC test data**, not real I-405 measurements.
+* **Idealized demo.** The ring-road demo is a ring of 30 cars (5 m each) with every car switching to bilateral control at once. Partial adoption and non-cooperative drivers are left to the planned SUMO phases.
+* **Phases 2 and 3 are planned** and have no results yet.
 
 ## Quickstart
 
