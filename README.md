@@ -387,12 +387,18 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 
 ## Limitations and current status
 
-* **CHP incident logs unavailable during PeMS upgrade.** Public PeMS feeds during the site upgrade do not include CHP incident files, so real-data slowdown components are unscreened for crashes, stalled vehicles, or lane closures until CHP logs are cross-checked.
-* **Sepulveda Pass loop-detector outage (Nov–Dec 2026).** Because 95.2% (NB) to 100% (SB) of I-405 Sepulveda Pass cells reported `0% observed` across all five Nov–Dec 2026 weekdays, genuine shockwave detection on the Sepulveda Pass requires either historical pre-outage PeMS archives, restored District 7 loop health, or probe-vehicle speed data.
-* **Unit tests use synthetic fixtures.** The 16 unit tests and `--synthetic-test` use **SYNTHETIC test data**, not real I-405 measurements.
-* **Idealized 1D corridor in Phase 2.** Phase 2 models lane cut-ins as stochastic gap-invasion events on a 1D periodic corridor (conserving vehicle count) rather than full 5-lane microscopic lane-change physics, on-ramps, or grades, and uses mean positive `max(0, v·a)` as an acceleration-energy proxy rather than a vehicle fuel-map model.
-* **Phase 3 uses the same idealized 1D corridor as Phase 2.** Cut-ins are stochastic gap-invasion events, the fleet alert is assumed to reach every AV instantly, and once alerted the fleet stays in the cut-in-resilient regime for the rest of the run.
-* **Adversarial-driver stress tests are planned** and have no results yet.
+**Real-world data (Phase 1)**
+
+* **Sepulveda Pass sensors were offline (Nov–Dec 2026).** On the I-405 Sepulveda Pass stretch, 95.2% (northbound) to 100% (southbound) of sensor cells reported `0% observed` across all five sampled weekdays. Caltrans filled those cells with estimates instead of live measurements, so the detector could not see real shockwaves there. Real-data testing therefore used live District 12 (Orange County) I-405 sensors instead. Detecting real waves on the Sepulveda Pass itself still needs historical pre-outage PeMS archives, repaired District 7 loops, or probe-vehicle speed data.
+* **No CHP crash logs yet.** Public PeMS feeds during Caltrans's site upgrade do not include CHP incident files. So when the detector flags a real-data slowdown, we cannot yet tell whether it was a phantom jam or was caused by a crash, a stalled car, or a lane closure.
+* **Unit tests use synthetic data.** The 16 Phase 1 unit tests and `--synthetic-test` check the detector on generated test waves, not on live I-405 measurements.
+
+**Simulator (Phases 2 & 3)**
+
+* **Single-lane loop, not a full 5-lane freeway.** Phases 2 and 3 simulate a 1D periodic loop (a single lane that wraps around, so the vehicle count stays the same). There are no on-ramps, off-ramps, hills or grades, and no multi-lane lane-change physics. A lane cut-in is modeled as a random gap-invasion event, where a car appears in a gap in front of another car. Energy use is approximated by mean positive acceleration (`max(0, v·a)`) rather than a full vehicle fuel model.
+* **Instant fleet alert with no reset (Phase 3).** Once one self-driving car (AV) detects a cut-in, every other AV in the fleet gets the alert immediately and stays in the tighter-following mode for the rest of the run. Delays in sending the alert, and switching back to normal following after traffic calms down, are not modeled yet.
+* **5% AV speed variation caveat under cut-ins (Phase 3).** At 5% AV with cut-ins on, Resilient Cloud improves throughput (`1,247.3 → 1,390.7 veh/hr`, +11%) and cuts hard brakes (`169.4 → 90.8`). Overall speed variation is slightly bumpier than naive Cloud Look-Ahead, though (`14.9` vs `12.5 km/h`), and cut-ins remain high (`49.0` vs `55.0`). At 10% AV, it improves throughput, hard brakes, and speed variation together.
+* **Adversarial drivers are still planned.** Stress-testing bad actors who send fake slowdown alerts or drive erratically (`phase3_adversarial/`) has not been implemented yet, so there are no results for it.
 
 ## Quickstart
 
