@@ -9,7 +9,7 @@ A **phantom jam** is a stop-and-go wave with no crash or construction behind it.
 | Folder | Phase | Status |
 | --- | --- | --- |
 | [`demo/`](demo/) | Weekend ring-road demo: jam forms with human drivers, melts under bilateral control | Done |
-| [`phase1_pems/`](phase1_pems/) | Find the jams in Caltrans PeMS data, validate on I-24 MOTION | Not started |
+| [`phase1_pems/`](phase1_pems/) | Find the jams in Caltrans PeMS data, validate on I-24 MOTION | Pipeline built; no real-data results yet |
 | [`phase2_sumo/`](phase2_sumo/) | SUMO comparison of human, bilateral, look-ahead, and app-advice driving | Not started |
 | [`phase3_adversarial/`](phase3_adversarial/) | Robustness against cars that misbehave or send false alerts | Not started |
 
