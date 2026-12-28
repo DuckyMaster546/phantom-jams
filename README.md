@@ -1,15 +1,15 @@
-# Phantom Jams on the 405
+# Phantom Jams
 
-[![CI](https://github.com/DuckyMaster546/phantom-jams-405/actions/workflows/ci.yml/badge.svg)](https://github.com/DuckyMaster546/phantom-jams-405/actions/workflows/ci.yml)
+[![CI](https://github.com/DuckyMaster546/phantom-jams/actions/workflows/ci.yml/badge.svg)](https://github.com/DuckyMaster546/phantom-jams/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 > **Research question:** *Can a small share of self-driving cars still smooth stop-and-go highway traffic when impatient human drivers cut into the gaps they leave, and when the traffic alerts they rely on are delayed or fake?*
 
 **Quick links:**
-- **Live Interactive Visualizer:** [duckymaster546.github.io/phantom-jams-405](https://duckymaster546.github.io/phantom-jams-405/) *(100-car loop, live space-time diagram, controller/cut-in/spoofing toggles)*
+- **Live Interactive Visualizer:** [duckymaster546.github.io/phantom-jams](https://duckymaster546.github.io/phantom-jams/) *(100-car loop, live space-time diagram, controller/cut-in/spoofing toggles)*
 - **Full Results Summary (one paragraph per milestone):** [`RESULTS.md`](RESULTS.md)
 - **Technical Write-Up (4-page PDF):** [`paper/phantom_jams_405.pdf`](paper/phantom_jams_405.pdf)
-- **Container Package:** `docker pull ghcr.io/duckymaster546/phantom-jams-405:latest`
+- **Container Package:** `docker pull ghcr.io/duckymaster546/phantom-jams:latest`
 
 > **Phase 5E–5F realistic multi-lane caveats (weakening earlier single-lane claims):** On our US-101-matched **2-lane MOBIL bottleneck** (1,650 veh/h/lane + 480 veh/h right-lane ramp, 30 paired seeds, 0 collisions; queue growth **+0.80 ± 0.42 km/h** vs. real US-101 **+0.52 to +1.21 km/h**), **Cloud Look-Ahead requires at least 10% AV for a statistically significant throughput gain**: 2% (**+25.8 ± 47.6**) and 5% (**−24.8 ± 59.5 veh/h**) are flat, while **10% AV** yields **+74.5 ± 48.5 veh/h** total (**+37.2 ± 24.2 veh/h/lane**—about one-quarter of the steep 1-lane +265.5 veh/h stress test), cuts peak upstream speed drop in half (**32.2 → 15.2 km/h**), and holds under **10 s** cloud delay (**+91.0 ± 56.6**) and **30%** dropped updates (**+74.0 ± 50.1**; scaling to **+84.5 ± 52.6** at 20% AV). **Fixed Resilient Cloud fails in multi-lane traffic:** across 30 paired seeds on the Phase 4 3-lane ring it still triggers weaving churn on **2/30 seeds** at 5% AV and **4/30 seeds** at 10% AV (**−120.9 ± 118.4 veh/h** vs. plain Cloud Look-Ahead, which has **0/30** churn and **7,557.8 ± 19.1 veh/h**), and on the 2-lane bottleneck it lowers flow by **−118.0 ± 54.5** (5% AV) and **−52.8 ± 51.9 veh/h** (10% AV) because natural lane changes keep re-arming the 10 s alert; we leave multi-lane cut-in discrimination as future work. On the 1-lane High bottleneck, merge-awareness tolerates **±100 m** map errors (0 false alerts), but **±200 m** errors or removing the merge map drop flow from **1,724.2** to **1,473.2 veh/h** (**+14.5 ± 21.7**, not significant). Full details in [`RESULTS.md`](RESULTS.md#final-headline).
 
@@ -134,15 +134,15 @@ Setup: 100-car loop, **7,020 runs** across **30 paired seeds**, 0 collisions, τ
 ### Option A: Docker (GitHub Packages)
 
 ```bash
-docker pull ghcr.io/duckymaster546/phantom-jams-405:latest
-docker run --rm ghcr.io/duckymaster546/phantom-jams-405:latest
+docker pull ghcr.io/duckymaster546/phantom-jams:latest
+docker run --rm ghcr.io/duckymaster546/phantom-jams:latest
 ```
 
 ### Option B: Local Python environment
 
 ```bash
-git clone https://github.com/DuckyMaster546/phantom-jams-405.git
-cd phantom-jams-405
+git clone https://github.com/DuckyMaster546/phantom-jams.git
+cd phantom-jams
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -168,7 +168,7 @@ python paper/build_paper.py
 ## Repository Layout
 
 ```text
-phantom-jams-405/
+phantom-jams/
 ├── .github/workflows/
 │   ├── ci.yml                       # pytest suite on push & PR
 │   ├── pages.yml                    # GitHub Pages deploy for web/

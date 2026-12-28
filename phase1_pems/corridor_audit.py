@@ -1,5 +1,5 @@
 """
-Multi-corridor PeMS audit logic -- Phase 1, Phantom Jams on the 405
+Multi-corridor PeMS audit logic -- Phase 1, Phantom Jams
 ===================================================================
 
 Corridor definitions and comparison helpers for auditing real Caltrans PeMS

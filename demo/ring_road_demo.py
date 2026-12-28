@@ -1,5 +1,5 @@
 """
-Ring-road phantom jam demo  --  "Phantom Jams on the 405"
+Ring-road phantom jam demo  --  "Phantom Jams"
 ===========================================================
 
 A weekend demo: 30 cars drive around a circular road (a "ring road").

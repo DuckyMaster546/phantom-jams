@@ -229,8 +229,8 @@ def build_html() -> str:
   <h1>Phantom Jams on the 405: Empirical PeMS Audit, Cut-In-Resilient Mixed-Autonomy Control, and Multi-Lane Evaluation</h1>
   <div class="meta">
     <strong>Daksh Jain</strong> · B.S. Computer Science &amp; Engineering, University of California, Los Angeles (Class of 2030) · December 2026<br />
-    Repository: <a href="https://github.com/DuckyMaster546/phantom-jams-405">github.com/DuckyMaster546/phantom-jams-405</a> ·
-    Interactive Visualizer: <a href="https://duckymaster546.github.io/phantom-jams-405/">duckymaster546.github.io/phantom-jams-405</a> ·
+    Repository: <a href="https://github.com/DuckyMaster546/phantom-jams">github.com/DuckyMaster546/phantom-jams</a> ·
+    Interactive Visualizer: <a href="https://duckymaster546.github.io/phantom-jams/">duckymaster546.github.io/phantom-jams</a> ·
     License: Apache 2.0
   </div>
 </div>
@@ -568,10 +568,10 @@ def build_html() -> str:
 <!-- ==================== PAGE 4 ==================== -->
 <h2>7. Interactive Visualizer, Packaging, and Reproducibility</h2>
 <p>
-  To make the dynamics tangible without running Python locally, we built an interactive browser simulator hosted on GitHub Pages at <a href="https://duckymaster546.github.io/phantom-jams-405/">duckymaster546.github.io/phantom-jams-405</a>. It renders the 100-car loop colored by speed, outlines AVs, draws a scrolling space-time diagram, and lets users toggle controllers, AV share, cloud latency, cut-ins, fake-alert spoofing, and consensus filtering in real time while tracking live throughput, speed spread, hard brakes, and cut-ins.
+  To make the dynamics tangible without running Python locally, we built an interactive browser simulator hosted on GitHub Pages at <a href="https://duckymaster546.github.io/phantom-jams/">duckymaster546.github.io/phantom-jams</a>. It renders the 100-car loop colored by speed, outlines AVs, draws a scrolling space-time diagram, and lets users toggle controllers, AV share, cloud latency, cut-ins, fake-alert spoofing, and consensus filtering in real time while tracking live throughput, speed spread, hard brakes, and cut-ins.
 </p>
 <p>
-  Every experiment in this paper is reproducible from the versioned repository (<a href="https://github.com/DuckyMaster546/phantom-jams-405">github.com/DuckyMaster546/phantom-jams-405</a>), backed by <strong>146 automated unit and rigor tests</strong> (<code>pytest -q</code>) running in GitHub Actions CI and a lightweight container image published to GitHub Packages (<code>ghcr.io/duckymaster546/phantom-jams-405:latest</code>) under the Apache 2.0 license.
+  Every experiment in this paper is reproducible from the versioned repository (<a href="https://github.com/DuckyMaster546/phantom-jams">github.com/DuckyMaster546/phantom-jams</a>), backed by <strong>146 automated unit and rigor tests</strong> (<code>pytest -q</code>) running in GitHub Actions CI and a lightweight container image published to GitHub Packages (<code>ghcr.io/duckymaster546/phantom-jams:latest</code>) under the Apache 2.0 license.
 </p>
 
 <h2>8. Honest Limitations and Future Work</h2>
