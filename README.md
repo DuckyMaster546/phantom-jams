@@ -40,6 +40,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 | Phase 1 | [`phase1_pems/`](phase1_pems/) | Find backward-moving waves in Caltrans PeMS data on I-405 Sepulveda Pass; separate incident-linked waves from candidate phantom jams | ✅ Pipeline built & audited on 5 real Nov–Dec 2026 I-405 weekdays · ⏳ CHP incident screening pending |
 | Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (870 runs over 30 paired seeds, 0 collisions) |
 | Phase 3 | [`phase3_resilient/`](phase3_resilient/) | Cut-in-resilient Cloud Look-Ahead: keep jam damping when there are no cut-ins, and recover throughput and cut hard braking when impatient drivers cut into AV gaps | ✅ Built & verified (960 runs over 30 paired seeds, 0 collisions) |
+| Phase 4 | [`phase4_multilane/`](phase4_multilane/) | 3-lane ring road where human drivers change lanes with MOBIL; benchmark human, Cloud Look-Ahead, and Resilient Cloud with natural cut-ins | ✅ Core built · ✅ Benchmark built & verified (25 runs over 5 paired seeds, 0 collisions) |
 | Later | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
 
 ## Architecture
@@ -468,6 +469,74 @@ python phase3_resilient/run_benchmarks.py   # ~74 s on 8 cores for 960 runs; wri
 python phase3_resilient/plots.py            # writes the two figures
 ```
 
+## Phase 4: Multi-Lane Highway with Natural MOBIL Lane Changes
+
+Phases 2 and 3 used a single-lane loop where a "cut-in" teleported a car into an AV's gap. Phase 4 replaces that shortcut with a 3-lane ring road where human drivers change lanes on their own using MOBIL, the standard lane-change rule: a driver moves over only when it is safe for the car that will end up behind them and worth it after counting the other drivers. A lane change only switches the car's lane; the car keeps its position along the road, and nothing is teleported.
+
+The benchmark uses 210 cars on a 2.0 km, 3-lane ring (35 cars/km/lane), with the on-ramp off. Each run lasts 300 s, and the first 80 s are warm-up. It compares all-human traffic with Cloud Look-Ahead and Resilient Cloud at 5% and 10% self-driving cars, on **5 paired seeds (42–46)**, for 25 runs in total. Autonomous cars stay in their lane. Cloud data is delayed by 2 s, as in Phases 2 and 3.
+
+Reproduce it:
+
+```bash
+.venv/bin/python phase4_multilane/run_benchmarks.py
+.venv/bin/python phase4_multilane/plots.py
+```
+
+### Verified results (5 paired seeds, mean ± 95% CI, τ_cloud = 2 s)
+
+Throughput counts all 3 lanes together. On this closed ring it is proportional to mean speed, so it is not comparable in size to the single-lane Phase 2/3 numbers. A "natural cut-in" is a MOBIL lane change that puts the moving car in front of an existing car on the target lane.
+
+| AV share | Controller | Mean speed (km/h) | Throughput (veh/hr) | Hard brakes / run | Natural cut-ins / run | Natural cut-ins / hr | Collisions |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | Human baseline | 69.36 ± 0.60 | 7,282.2 ± 62.8 | 8.0 ± 9.8 | 10.4 ± 9.7 | 170.2 ± 159.1 | 0 |
+| 5% | Cloud Look-Ahead | 70.61 ± 0.49 | 7,414.3 ± 50.9 | 4.0 ± 5.0 | 5.8 ± 7.8 | 94.9 ± 128.0 | 0 |
+| 5% | Resilient Cloud | 69.47 ± 2.82 | 7,294.2 ± 296.4 | 10.8 ± 20.8 | 18.0 ± 38.1 | 294.5 ± 623.8 | 0 |
+| 10% | Cloud Look-Ahead | 71.88 ± 0.99 | 7,547.0 ± 103.9 | 0.0 ± 0.0 | 0.2 ± 0.6 | 3.3 ± 9.1 | 0 |
+| 10% | Resilient Cloud | 68.58 ± 5.62 | 7,201.0 ± 590.1 | 73.8 ± 127.2 | 165.2 ± 285.3 | 2,703.3 ± 4,668.5 | 0 |
+
+**Paired comparisons (same seed for both controllers, 5 pairs):**
+
+| AV share | Comparison | Metric | Mean paired difference | 95% CI | CI excludes 0? |
+| --- | --- | --- | --- | --- | --- |
+| 5% | Cloud Look-Ahead − Human | Throughput (veh/hr) | +132.0 (+1.8%) | [+116.2, +147.9] | Yes |
+| 5% | Resilient Cloud − Human | Throughput (veh/hr) | +12.0 (+0.2%) | [−336.2, +360.2] | **No** |
+| 5% | Resilient Cloud − Cloud Look-Ahead | Throughput (veh/hr) | −120.1 | [−453.4, +213.3] | **No** |
+| 10% | Cloud Look-Ahead − Human | Throughput (veh/hr) | +264.7 (+3.6%) | [+214.8, +314.7] | Yes |
+| 10% | Cloud Look-Ahead − Human | Natural cut-ins / run | −10.2 | [−20.1, −0.3] | Yes |
+| 10% | Resilient Cloud − Human | Throughput (veh/hr) | −81.2 (−1.1%) | [−685.7, +523.2] | **No** |
+| 10% | Resilient Cloud − Human | Hard brakes / run | +65.8 | [−54.2, +185.8] | **No** |
+| 10% | Resilient Cloud − Cloud Look-Ahead | Throughput (veh/hr) | −345.9 | [−949.5, +257.6] | **No** |
+
+**Why Resilient Cloud's averages are so spread out (per seed):**
+
+| AV share | Seed | Throughput (veh/hr) | Hard brakes | Natural cut-ins | Cut-in detections |
+| --- | --- | --- | --- | --- | --- |
+| 5% | 42, 43, 44, 45 | same as Cloud Look-Ahead on each seed | same as Cloud Look-Ahead | same as Cloud Look-Ahead | 0 |
+| 5% | 46 | 6,869.8 | 40 | 72 | 38 |
+| 10% | 42, 44, 45 | same as Cloud Look-Ahead on each seed | 0 | 0 | 0 |
+| 10% | 43 | 6,729.7 | 161 | 356 | 242 |
+| 10% | 46 | 6,636.4 | 208 | 470 | 371 |
+
+On the seeds where Resilient Cloud never detects a cut-in, it behaves exactly like Cloud Look-Ahead. On seeds 46 (5% and 10%) and 43 (10%), its detector fires, and those runs have far more lane changes, more hard brakes, and lower throughput. With only 5 seeds, those few bad runs make the Resilient Cloud confidence intervals very wide.
+
+> **In plain English:** When human drivers can change lanes on their own, plain Cloud Look-Ahead did best. It moved about 1.8% more traffic than all-human driving at 5% self-driving cars and about 3.6% more at 10%, and at 10% it also had fewer natural cut-ins and zero hard brakes. Resilient Cloud, the Phase 3 fix, did **not** beat all-human traffic here. Most of the time it acted exactly like Cloud Look-Ahead, but in 3 of its 10 runs its cut-in detector switched on and traffic got much choppier, with hundreds of lane changes and many hard brakes. Its average throughput ended up about the same as all-human traffic at 5% and slightly lower at 10%, and neither difference can be told apart from noise with 5 seeds. No run had a collision.
+
+**Compared with the 1D Phase 2/3 findings:** In Phase 3, with teleported cut-ins on a jammed single-lane loop (about 27 km/h), Resilient Cloud clearly beat Cloud Look-Ahead on throughput (+12.1% at 5%, +36.0% at 10%) but did not clearly beat all-human traffic. In this multi-lane test the ranking flips: Cloud Look-Ahead clearly beats all-human traffic, and Resilient Cloud does not. The two experiments are not the same, though. This ring runs near free flow (about 69–72 km/h) instead of in a jam, cut-ins come from real lane changes instead of teleports, and there are 5 seeds instead of 30. So this shows the Phase 3 fix does not automatically carry over to multi-lane traffic; it does not by itself prove the 1D result was wrong.
+
+![Phase 4 multi-lane comparison: throughput, hard brakes, and natural cut-in rate](phase4_multilane/figures/phase4_multilane_comparison.png)
+
+*Black dots are individual seeds. Error bars are 95% CIs, which are wide for Resilient Cloud because of the few runs where its detector fires.*
+
+![Lane-by-lane spacetime for seed 42](phase4_multilane/figures/phase4_lane_spacetime.png)
+
+*Seed 42: a typical run, where Resilient Cloud at 10% AV never detects a cut-in and matches Cloud Look-Ahead. Traffic stays near free flow, with only mild slow patches in the human panel.*
+
+![Lane-by-lane spacetime for seed 46](phase4_multilane/figures/phase4_lane_spacetime_seed46.png)
+
+*Seed 46: Resilient Cloud at 10% AV (right column) shows repeated diagonal streaks from heavy lane-change churn, while Cloud Look-Ahead stays smooth.*
+
+Full per-run CSV and summary JSON: [phase4_multilane/results/](phase4_multilane/results/).
+
 ## Planned work
 
 ### Later: Adversarial / non-cooperative drivers (planned)
@@ -487,14 +556,15 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 
 **Simulator (Phases 2 & 3)**
 
-* **Single-lane loop, not a full 5-lane freeway.** Phases 2 and 3 simulate a 1D periodic loop (a single lane that wraps around, so the vehicle count stays the same). There are no on-ramps, off-ramps, hills or grades, and no multi-lane lane-change physics. Energy use is approximated by mean positive acceleration (`max(0, v·a)`) rather than a full vehicle fuel model.
-* **Cut-ins teleport a car.** A simulated 1D cut-in relocates (teleports) the human vehicle with the largest gap anywhere on the loop into the AV's gap, so the car count stays fixed at 100. The code does this to conserve vehicles and density without pulling a car out of an existing jam elsewhere. It is a tractable 1D shortcut, not real multi-lane merging, where a car changes lanes from an adjacent lane.
+* **Single-lane loop, not a full 5-lane freeway.** Phases 2 and 3 simulate a 1D periodic loop (a single lane that wraps around, so the vehicle count stays the same). There are no on-ramps, off-ramps, hills or grades, and no multi-lane lane-change physics. Phase 4 adds a 3-lane ring with natural MOBIL lane changes, but it is still a closed ring, not an open freeway. Energy use is approximated by mean positive acceleration (`max(0, v·a)`) rather than a full vehicle fuel model.
+* **Cut-ins teleport a car.** A simulated 1D cut-in relocates (teleports) the human vehicle with the largest gap anywhere on the loop into the AV's gap, so the car count stays fixed at 100. The code does this to conserve vehicles and density without pulling a car out of an existing jam elsewhere. It is a tractable 1D shortcut, not real multi-lane merging, where a car changes lanes from an adjacent lane. Phase 4 replaces this shortcut with natural MOBIL lane changes from an adjacent lane.
 * **Throughput on a closed loop is just average speed.** With a fixed 100 vehicles on a 2.0 km loop (density = 50 veh/km), `throughput (veh/hr)` is strictly proportional to mean speed (`50 × mean_speed_kmh`). Throughput gains such as the +37% for Cloud Look-Ahead with no cut-ins are properties of this idealized 1D closed loop, not predictions for the real I-405. Real-world field tests such as CIRCLES focused primarily on wave smoothing and fuel savings.
 * **Perfect downstream data for the cloud controllers.** Cloud Look-Ahead and Resilient Cloud read the exact, noise-free speeds of traffic 250–550 m ahead directly from the simulator (delayed only by `τ_cloud`). There is no sensor noise, packet loss, or partial observability.
 * **Instant fleet alert with no reset (Phase 3).** Once one self-driving car (AV) detects a cut-in, every other AV in the fleet gets the alert immediately and stays in the tighter-following mode for the rest of the run. Delays in sending the alert, and switching back to normal following after traffic calms down, are not modeled yet.
 * **With cut-ins on, Resilient Cloud does not clearly beat all-human throughput (Phase 3).** At 5% AV, Resilient Cloud improves throughput over Cloud Look-Ahead (`1,243.8 → 1,394.0 veh/hr`) and cuts hard brakes (`150.9 → 77.9`), but vs. all-human traffic (`1,362.8 veh/hr`) the paired difference is +31.2 veh/hr with 95% CI [−34.2, +96.7]. At 10% AV it is +31.6 veh/hr with 95% CI [−51.2, +114.3]. Neither is distinguishable from zero with 30 seeds. Speed variation at 5% AV is also bumpier than naive Cloud Look-Ahead (`15.40` vs `12.52 km/h`), and cut-ins remain high (`51.8` vs `58.9`).
 * **Ring-road demo uses a modified bilateral controller.** The demo's bilateral law adds a pull toward the known equilibrium speed (`k_eq = 0.2`), and all 30 cars are identical and noise-free. With pure Horn bilateral control (`k_eq = 0`), the settled speed spread after the switch is `0.19 km/h` instead of `0.01 km/h`, and the ring settles at `25.17 km/h` instead of `32.89 km/h`.
 * **Statistics.** Phase 2 and Phase 3 use 30 paired seeds with two-sided 95% Student-t confidence intervals. These intervals describe run-to-run variation within this simulator only, not uncertainty about real traffic.
+* **Multi-lane benchmark limits (Phase 4).** The Phase 4 road is still a periodic ring with 3 lanes, and the benchmark leaves the optional on-ramp off, so there are no merges from ramps, exits, grades, or lane drops. Autonomous cars never change lanes. Cloud controllers still read exact downstream speeds, delayed only by `τ_cloud`, with no sensor noise or missing data. The benchmark uses only 5 paired seeds, so its 95% CIs are wide, especially for Resilient Cloud. Traffic in this setup runs near free flow (about 69–72 km/h), so it does not test stop-and-go jams the way the congested 1D loop in Phases 2 and 3 did. Why Resilient Cloud's detector leads to heavy lane-change churn on some seeds has not been diagnosed yet.
 * **Adversarial drivers are still planned.** Stress-testing bad actors who send fake slowdown alerts or drive erratically (`phase3_adversarial/`) has not been implemented yet, so there are no results for it.
 
 ## Quickstart
