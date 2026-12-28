@@ -112,6 +112,21 @@ def identify_calibrated_jam_density(
     }
 
 
+def early_window_rows(calibrated_rows: list[dict]) -> list[dict]:
+    """Project calibrated summaries onto the PR #21 early window t in [200, 600] s."""
+    out = []
+    for r in calibrated_rows:
+        e = r["early_window_400s"]
+        out.append({
+            "density_veh_per_km_target": r["density_veh_per_km_target"],
+            "wave_detected_pct": e["wave_detected_pct"],
+            "speed_std_kmh": e["speed_std_kmh"],
+            "jam_fraction": e["jam_fraction"],
+            "hard_brake_events": r["hard_brake_events"],
+        })
+    return out
+
+
 def make_density_sweep_figure(rows: list[dict], jam_info: dict, out_path: Path = FIG_OUT) -> None:
     """Plot 2x2 comparison of default vs calibrated drivers across 40-80 veh/km."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -140,7 +155,7 @@ def make_density_sweep_figure(rows: list[dict], jam_info: dict, out_path: Path =
     ax.errorbar(dens, [r["hard_brake_events"]["mean"] for r in def_rows], yerr=[r["hard_brake_events"]["ci95_half"] for r in def_rows], marker="o", lw=2, capsize=4, color=c_def, label="Old default IDM")
     ax.errorbar(dens, [r["hard_brake_events"]["mean"] for r in cal_rows], yerr=[r["hard_brake_events"]["ci95_half"] for r in cal_rows], marker="s", lw=2, capsize=4, color=c_cal, label="Calibrated US-101 IDM")
     ax.axvline(rec_d, color=c_cal, ls="--", alpha=0.5)
-    ax.set_title("B. Hard Braking Events per 400 s Window", fontweight="bold")
+    ax.set_title("B. Hard Braking Events (canonical 220 s window)", fontweight="bold")
     ax.set_xlabel("Density (veh/km)")
     ax.set_ylabel("Hard Brakes / Run")
     ax.grid(alpha=0.3)
@@ -219,6 +234,9 @@ def run_density_sweep(
 
     cal_rows = [r for r in rows if r["driver_params"] == "calibrated"]
     jam_info = identify_calibrated_jam_density(cal_rows)
+    jam_info_early = identify_calibrated_jam_density(early_window_rows(cal_rows))
+    jam_info["window"] = f"long wave window t in [{SIM_WARMUP_S:.0f}, {SIM_DURATION_S:.0f}] s"
+    jam_info_early["window"] = "early window t in [200, 600] s (the PR #21 window)"
     make_density_sweep_figure(rows, jam_info, out_path=FIG_OUT)
 
     payload = {
@@ -229,8 +247,17 @@ def run_density_sweep(
             "sim_duration_s": SIM_DURATION_S,
             "sim_warmup_s": SIM_WARMUP_S,
             "sim_road_length_m": SIM_ROAD_LENGTH_M,
+            "vehicle_metric_window": "canonical highway_env.py window: 420 s run, scored t in [200, 420] s",
+            "wave_metric_window_s": [SIM_WARMUP_S, SIM_DURATION_S],
+            "metric_families": (
+                "vehicle_* and hard_brake_events are vehicle-weighted SimResult metrics on the "
+                "canonical window (sim-only tables). grid_* / mean_speed_kmh, speed_std_kmh, "
+                "speed_drop_kmh, jam_fraction and wave_speed_kmh are space-time grid metrics over "
+                "the long wave window. oscillation_period_s is a diagnostic only (ring lap time)."
+            ),
         },
         "calibrated_jam_density": jam_info,
+        "calibrated_jam_density_early_window": jam_info_early,
         "summaries": rows,
         "seed_records": raw_by_key,
     }
@@ -242,16 +269,21 @@ def run_density_sweep(
             "driver_params",
             "density_veh_per_km",
             "n_cars",
-            "mean_speed_kmh_mean",
-            "speed_std_kmh_mean",
-            "speed_std_kmh_ci95_half",
+            "vehicle_mean_speed_kmh_canonical_mean",
+            "vehicle_speed_std_kmh_canonical_mean",
+            "hard_brakes_canonical_mean",
+            "grid_mean_speed_kmh_mean",
+            "grid_speed_std_kmh_mean",
+            "grid_speed_std_kmh_ci95_half",
             "speed_drop_kmh_mean",
-            "hard_brakes_mean",
             "jam_fraction_pct_mean",
             "wave_detected_pct",
             "wave_speed_kmh_mean",
             "wave_speed_kmh_ci95_half",
-            "oscillation_period_s_mean",
+            "period_diagnostic_s_mean",
+            "period_diagnostic_s_ci95_half",
+            "period_cycles_mean",
+            "period_low_confidence",
             "total_collisions",
         ])
         for r in rows:
@@ -259,16 +291,21 @@ def run_density_sweep(
                 r["driver_params"],
                 r["density_veh_per_km_target"],
                 r["n_cars"],
+                r["vehicle_mean_speed_kmh"]["mean"],
+                r["vehicle_speed_std_kmh"]["mean"],
+                r["hard_brake_events"]["mean"],
                 r["mean_speed_kmh"]["mean"],
                 r["speed_std_kmh"]["mean"],
                 r["speed_std_kmh"]["ci95_half"],
                 r["speed_drop_kmh"]["mean"],
-                r["hard_brake_events"]["mean"],
                 round((r["jam_fraction"]["mean"] or 0.0) * 100.0, 2),
                 r["wave_detected_pct"],
                 r["wave_speed_kmh"]["mean"],
                 r["wave_speed_kmh"]["ci95_half"],
                 r["oscillation_period_s"]["mean"],
+                r["oscillation_period_s"]["ci95_half"],
+                r["period_cycles"]["mean"],
+                r["period_low_confidence"],
                 r["total_collisions"],
             ])
 
@@ -291,7 +328,8 @@ def main() -> None:
             f"amp={r['speed_drop_kmh']['mean']:5.1f} | hb={r['hard_brake_events']['mean']:6.1f} | "
             f"jam={r['jam_fraction']['mean']*100:5.1f}% | det={r['wave_detected_pct']:5.1f}% | c={ws_str}"
         )
-    print("\nCalibrated jam density:", payload["calibrated_jam_density"]["rationale"])
+    print("\nCalibrated jam density (long window):", payload["calibrated_jam_density"]["rationale"])
+    print("Calibrated jam density (early 400 s window):", payload["calibrated_jam_density_early_window"]["rationale"])
 
 
 if __name__ == "__main__":
