@@ -59,7 +59,7 @@ Five clean, non-holiday weekdays (`2026-11-17`, `2026-11-18`, `2026-12-01`, `202
 
 > **In plain English:** On a busy 1-lane loop, self-driving cars that look ahead at downstream traffic speed dramatically smooth jams and boost flow—even when the traffic feed lags by 10 seconds. The catch is that impatient humans jump into the big gaps those cars leave, crashing throughput below all-human driving. Our Resilient Cloud controller spots cut-ins and recovers the lost flow while cutting hard braking by 83%, though it does not clearly beat all-human throughput.
 
-Setup: 100 vehicles on a 2,000 m closed loop (50 veh/km), 600 s runs (final 400 s scored), **30 paired seeds**, heterogeneous IDM human drivers, 0 collisions across all runs. Full data in [`results/phase2_sim/`](results/phase2_sim/) and [`phase3_resilient/results/`](phase3_resilient/results/).
+Setup: 100 vehicles on a 2,000 m closed loop (50 veh/km), 600 s runs (final 400 s scored), **30 paired seeds**, zero-delay heterogeneous IDM human drivers, 0 collisions across all runs. Full data in [`results/phase2_sim/`](results/phase2_sim/) and [`phase3_resilient/results/`](phase3_resilient/results/).
 
 - **Phase 2 latency & penetration sweep (5% AV, cut-ins OFF):** Bilateral control fails to damp mixed traffic (1,374.3 veh/hr, 597.3 hard brakes vs. all-human 1,362.8 veh/hr, 460.0 hard brakes). FollowerStopper cuts hard brakes (30.8) without raising flow (1,359.9 veh/hr). Cloud Look-Ahead reaches **1,890.1 veh/hr** at τ = 0 s and degrades gracefully under delay: **1,866.2** (τ = 2 s), **1,825.5** (τ = 5 s), **1,743.5** (τ = 10 s), and **1,512.1 veh/hr** (τ = 20 s).
 - **Phase 3 cut-in resilience (τ_cloud = 2 s, 30 paired seeds, mean ± 95% CI):**

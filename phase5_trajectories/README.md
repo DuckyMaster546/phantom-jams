@@ -134,15 +134,15 @@ Writes `results/phase5/idm_calibrated.json` and `figures/idm_calibration_fit.png
 
 ### Parameter identifiability and fitted distribution
 
-In the 5-parameter free fit, `v0` piled up at its bounds in **52.7%** of drivers (18.8% at 15 m/s, 33.9% at 40 m/s) because congested US-101 traffic rarely reaches free-flow speed. Fixing `v0 = 30.0 m/s` (108 km/h, matching US-101's 65 mph speed limit and `highway_env.py`) improved hold-out spacing RMSE (6.95 → 6.91 m) and avoids presenting an unmeasured `v0` as calibrated.
+In the 5-parameter free fit, `v0` piled up at its bounds in **52.7%** of drivers (18.8% at 15 m/s, 33.9% at 40 m/s) because congested US-101 traffic rarely reaches free-flow speed. Fixing `v0 = 30.0 m/s` (108 km/h, matching US-101's 65 mph speed limit and `highway_env.py`) improved hold-out spacing RMSE (6.95 → 6.91 m) and avoids presenting an unmeasured `v0` as calibrated. Even with `v0` fixed, both `s0` (49.5% at bounds) and `b` (60.5% at bounds) are also **weakly identified** on congested 15–60 s runs, whereas `T` (7.2% at bounds) and `a_max` (14.1% at bounds) are well identified. The simulator samples whole per-driver `(v0, T, s0, a_max, b)` vectors from the fitted empirical bank so parameter correlations (such as `T` vs `s0`) are preserved.
 
 | Parameter | Old default (`highway_env.py`) | Calibrated median (fixed `v0`) | Calibrated IQR (25th–75th) | % at bounds (lo / hi) | Notes |
 |---|---:|---:|---:|---:|---|
-| `v0` (m/s) | 30.0 ± 2.0 | 30.0 (fixed) | — | 52.7% in free fit (18.8 / 33.9) | Weakly identified in congestion; fixed at 30.0 m/s |
+| `v0` (m/s) | 30.0 ± 2.0 | 30.0 (fixed) | — | 52.7% in free fit (18.8 / 33.9) | **Weakly identified** in congestion; fixed at 30.0 m/s |
 | `T` (s) | 1.00 ± 0.12 | **1.17** | 0.79 – 1.64 | 7.2% (4.2 / 3.0) | Well identified |
-| `s0` (m) | 2.00 (const) | **2.98** | 0.50 – 5.80 | 49.5% (26.7 / 22.8) | Trades off with `T` (`r = -0.247`, Spearman `ρ = -0.274`) |
+| `s0` (m) | 2.00 (const) | **2.98** | 0.50 – 5.80 | 49.5% (26.7 / 22.8) | **Weakly identified**; trades off with `T` (`r = -0.247`, Spearman `ρ = -0.274`) |
 | `a_max` (m/s²) | 0.65 ± 0.08 | **1.00** | 0.61 – 1.62 | 14.1% (6.4 / 7.7) | Higher than hand-picked 0.65 default |
-| `b` (m/s²) | 1.60 ± 0.15 | **0.95** | 0.50 – 4.12 | 60.5% (37.2 / 23.2) | Weakly identified on gentle-braking runs |
+| `b` (m/s²) | 1.60 ± 0.15 | **0.95** | 0.50 – 4.12 | 60.5% (37.2 / 23.2) | **Weakly identified** on gentle-braking runs |
 
 ### Hold-out accuracy (closed-loop replay, 0 negative-gap pairs)
 
