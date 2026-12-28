@@ -1,0 +1,4485 @@
+{
+  "schema_version": 1,
+  "audit": "safety_shield_audit_3c_and_3c_ext",
+  "definition": {
+    "shield_override": "step where apply_safety_shield reduces acceleration below min(a_raw, A_MAX_PHYS) - 1e-9",
+    "override_rate_units": "shield override steps per car per minute in scored window",
+    "hard_brake_events": "onset events where final a < -2.0 m/s^2",
+    "hard_brake_events_shield": "hard-brake onset events where safety shield overrode the controller on that step",
+    "hard_brake_events_non_shield": "hard_brake_events - hard_brake_events_shield (controller/IDM-only hard brakes)"
+  },
+  "part_3c_open_road_replay": [
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "human",
+      "n_av": 0,
+      "tau_cloud_s": null,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.81,
+          "std": 10.093,
+          "ci95_half": 2.003,
+          "ci95_low": 6.808,
+          "ci95_high": 10.813,
+          "median": 6.594,
+          "iqr": [
+            0.587,
+            11.878
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 8.81,
+          "std": 10.093,
+          "ci95_half": 2.003,
+          "ci95_low": 6.808,
+          "ci95_high": 10.813,
+          "median": 6.594,
+          "iqr": [
+            0.587,
+            11.878
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "mean": null,
+          "ci95_half": null,
+          "n": 0
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 53.92,
+          "std": 47.423,
+          "ci95_half": 9.41,
+          "ci95_low": 44.51,
+          "ci95_high": 63.33,
+          "median": 53.0,
+          "iqr": [
+            8.0,
+            79.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 52.27,
+          "std": 47.309,
+          "ci95_half": 9.387,
+          "ci95_low": 42.883,
+          "ci95_high": 61.657,
+          "median": 47.5,
+          "iqr": [
+            8.0,
+            77.25
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 1.65,
+          "std": 4.039,
+          "ci95_half": 0.801,
+          "ci95_low": 0.849,
+          "ci95_high": 2.451,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            1.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 53.92,
+          "std": 47.423,
+          "ci95_half": 9.41,
+          "ci95_low": 44.51,
+          "ci95_high": 63.33,
+          "median": 53.0,
+          "iqr": [
+            8.0,
+            79.0
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.392,
+          "std": 0.384,
+          "ci95_half": 0.076,
+          "ci95_low": 1.316,
+          "ci95_high": 1.468,
+          "median": 1.196,
+          "iqr": [
+            1.188,
+            1.469
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {}
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "follower_stopper",
+      "n_av": 1,
+      "tau_cloud_s": null,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.881,
+          "std": 9.312,
+          "ci95_half": 1.848,
+          "ci95_low": 7.034,
+          "ci95_high": 10.729,
+          "median": 6.584,
+          "iqr": [
+            0.888,
+            13.522
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.347,
+          "std": 9.801,
+          "ci95_half": 1.945,
+          "ci95_low": 7.403,
+          "ci95_high": 11.292,
+          "median": 6.93,
+          "iqr": [
+            0.935,
+            14.233
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.026,
+          "std": 0.185,
+          "ci95_half": 0.037,
+          "ci95_low": -0.01,
+          "ci95_high": 0.063,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 60.79,
+          "std": 50.84,
+          "ci95_half": 10.088,
+          "ci95_low": 50.702,
+          "ci95_high": 70.878,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 58.26,
+          "std": 50.192,
+          "ci95_half": 9.959,
+          "ci95_low": 48.301,
+          "ci95_high": 68.219,
+          "median": 54.0,
+          "iqr": [
+            16.0,
+            78.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.53,
+          "std": 7.073,
+          "ci95_half": 1.403,
+          "ci95_low": 1.127,
+          "ci95_high": 3.933,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 60.68,
+          "std": 50.794,
+          "ci95_half": 10.079,
+          "ci95_low": 50.601,
+          "ci95_high": 70.759,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.11,
+          "std": 0.447,
+          "ci95_half": 0.089,
+          "ci95_low": 0.021,
+          "ci95_high": 0.199,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.339,
+          "std": 0.312,
+          "ci95_half": 0.062,
+          "ci95_low": 1.277,
+          "ci95_high": 1.401,
+          "median": 1.194,
+          "iqr": [
+            1.188,
+            1.396
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 6.87,
+          "std": 15.134,
+          "ci95_half": 3.003,
+          "ci95_low": 3.867,
+          "ci95_high": 9.873,
+          "median": 3.0,
+          "iqr": [
+            0.0,
+            10.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.88,
+          "std": 4.65,
+          "ci95_half": 0.923,
+          "ci95_low": -0.043,
+          "ci95_high": 1.803,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 5.99,
+          "std": 14.478,
+          "ci95_half": 2.873,
+          "ci95_low": 3.117,
+          "ci95_high": 8.863,
+          "median": 2.5,
+          "iqr": [
+            -0.25,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "cloud_lookahead_tau0",
+      "n_av": 1,
+      "tau_cloud_s": 0.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.881,
+          "std": 9.312,
+          "ci95_half": 1.848,
+          "ci95_low": 7.034,
+          "ci95_high": 10.729,
+          "median": 6.584,
+          "iqr": [
+            0.888,
+            13.522
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.347,
+          "std": 9.801,
+          "ci95_half": 1.945,
+          "ci95_low": 7.403,
+          "ci95_high": 11.292,
+          "median": 6.93,
+          "iqr": [
+            0.935,
+            14.233
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.026,
+          "std": 0.185,
+          "ci95_half": 0.037,
+          "ci95_low": -0.01,
+          "ci95_high": 0.063,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 60.79,
+          "std": 50.84,
+          "ci95_half": 10.088,
+          "ci95_low": 50.702,
+          "ci95_high": 70.878,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 58.26,
+          "std": 50.192,
+          "ci95_half": 9.959,
+          "ci95_low": 48.301,
+          "ci95_high": 68.219,
+          "median": 54.0,
+          "iqr": [
+            16.0,
+            78.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.53,
+          "std": 7.073,
+          "ci95_half": 1.403,
+          "ci95_low": 1.127,
+          "ci95_high": 3.933,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 60.68,
+          "std": 50.794,
+          "ci95_half": 10.079,
+          "ci95_low": 50.601,
+          "ci95_high": 70.759,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.11,
+          "std": 0.447,
+          "ci95_half": 0.089,
+          "ci95_low": 0.021,
+          "ci95_high": 0.199,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.339,
+          "std": 0.312,
+          "ci95_half": 0.062,
+          "ci95_low": 1.277,
+          "ci95_high": 1.401,
+          "median": 1.194,
+          "iqr": [
+            1.188,
+            1.396
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 6.87,
+          "std": 15.134,
+          "ci95_half": 3.003,
+          "ci95_low": 3.867,
+          "ci95_high": 9.873,
+          "median": 3.0,
+          "iqr": [
+            0.0,
+            10.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.88,
+          "std": 4.65,
+          "ci95_half": 0.923,
+          "ci95_low": -0.043,
+          "ci95_high": 1.803,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 5.99,
+          "std": 14.478,
+          "ci95_half": 2.873,
+          "ci95_low": 3.117,
+          "ci95_high": 8.863,
+          "median": 2.5,
+          "iqr": [
+            -0.25,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "cloud_lookahead_tau2",
+      "n_av": 1,
+      "tau_cloud_s": 2.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.881,
+          "std": 9.312,
+          "ci95_half": 1.848,
+          "ci95_low": 7.034,
+          "ci95_high": 10.729,
+          "median": 6.584,
+          "iqr": [
+            0.888,
+            13.522
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.347,
+          "std": 9.801,
+          "ci95_half": 1.945,
+          "ci95_low": 7.403,
+          "ci95_high": 11.292,
+          "median": 6.93,
+          "iqr": [
+            0.935,
+            14.233
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.026,
+          "std": 0.185,
+          "ci95_half": 0.037,
+          "ci95_low": -0.01,
+          "ci95_high": 0.063,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 60.79,
+          "std": 50.84,
+          "ci95_half": 10.088,
+          "ci95_low": 50.702,
+          "ci95_high": 70.878,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 58.26,
+          "std": 50.192,
+          "ci95_half": 9.959,
+          "ci95_low": 48.301,
+          "ci95_high": 68.219,
+          "median": 54.0,
+          "iqr": [
+            16.0,
+            78.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.53,
+          "std": 7.073,
+          "ci95_half": 1.403,
+          "ci95_low": 1.127,
+          "ci95_high": 3.933,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 60.68,
+          "std": 50.794,
+          "ci95_half": 10.079,
+          "ci95_low": 50.601,
+          "ci95_high": 70.759,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.11,
+          "std": 0.447,
+          "ci95_half": 0.089,
+          "ci95_low": 0.021,
+          "ci95_high": 0.199,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.339,
+          "std": 0.312,
+          "ci95_half": 0.062,
+          "ci95_low": 1.277,
+          "ci95_high": 1.401,
+          "median": 1.194,
+          "iqr": [
+            1.188,
+            1.396
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 6.87,
+          "std": 15.134,
+          "ci95_half": 3.003,
+          "ci95_low": 3.867,
+          "ci95_high": 9.873,
+          "median": 3.0,
+          "iqr": [
+            0.0,
+            10.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.88,
+          "std": 4.65,
+          "ci95_half": 0.923,
+          "ci95_low": -0.043,
+          "ci95_high": 1.803,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 5.99,
+          "std": 14.478,
+          "ci95_half": 2.873,
+          "ci95_low": 3.117,
+          "ci95_high": 8.863,
+          "median": 2.5,
+          "iqr": [
+            -0.25,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "resilient_cloud_tau2",
+      "n_av": 1,
+      "tau_cloud_s": 2.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.881,
+          "std": 9.312,
+          "ci95_half": 1.848,
+          "ci95_low": 7.034,
+          "ci95_high": 10.729,
+          "median": 6.584,
+          "iqr": [
+            0.888,
+            13.522
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.347,
+          "std": 9.801,
+          "ci95_half": 1.945,
+          "ci95_low": 7.403,
+          "ci95_high": 11.292,
+          "median": 6.93,
+          "iqr": [
+            0.935,
+            14.233
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.026,
+          "std": 0.185,
+          "ci95_half": 0.037,
+          "ci95_low": -0.01,
+          "ci95_high": 0.063,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 60.79,
+          "std": 50.84,
+          "ci95_half": 10.088,
+          "ci95_low": 50.702,
+          "ci95_high": 70.878,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 58.26,
+          "std": 50.192,
+          "ci95_half": 9.959,
+          "ci95_low": 48.301,
+          "ci95_high": 68.219,
+          "median": 54.0,
+          "iqr": [
+            16.0,
+            78.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.53,
+          "std": 7.073,
+          "ci95_half": 1.403,
+          "ci95_low": 1.127,
+          "ci95_high": 3.933,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 60.68,
+          "std": 50.794,
+          "ci95_half": 10.079,
+          "ci95_low": 50.601,
+          "ci95_high": 70.759,
+          "median": 56.0,
+          "iqr": [
+            16.0,
+            89.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.11,
+          "std": 0.447,
+          "ci95_half": 0.089,
+          "ci95_low": 0.021,
+          "ci95_high": 0.199,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.339,
+          "std": 0.312,
+          "ci95_half": 0.062,
+          "ci95_low": 1.277,
+          "ci95_high": 1.401,
+          "median": 1.194,
+          "iqr": [
+            1.188,
+            1.396
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 6.87,
+          "std": 15.134,
+          "ci95_half": 3.003,
+          "ci95_low": 3.867,
+          "ci95_high": 9.873,
+          "median": 3.0,
+          "iqr": [
+            0.0,
+            10.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.88,
+          "std": 4.65,
+          "ci95_half": 0.923,
+          "ci95_low": -0.043,
+          "ci95_high": 1.803,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 5.99,
+          "std": 14.478,
+          "ci95_half": 2.873,
+          "ci95_low": 3.117,
+          "ci95_high": 8.863,
+          "median": 2.5,
+          "iqr": [
+            -0.25,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "follower_stopper",
+      "n_av": 2,
+      "tau_cloud_s": null,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.433,
+          "std": 8.863,
+          "ci95_half": 1.759,
+          "ci95_low": 6.675,
+          "ci95_high": 10.192,
+          "median": 5.819,
+          "iqr": [
+            1.185,
+            13.752
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.368,
+          "std": 9.847,
+          "ci95_half": 1.954,
+          "ci95_low": 7.414,
+          "ci95_high": 11.321,
+          "median": 6.466,
+          "iqr": [
+            1.316,
+            15.28
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.024,
+          "std": 0.14,
+          "ci95_half": 0.028,
+          "ci95_low": -0.004,
+          "ci95_high": 0.052,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 63.73,
+          "std": 52.864,
+          "ci95_half": 10.489,
+          "ci95_low": 53.241,
+          "ci95_high": 74.219,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            95.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 61.27,
+          "std": 52.555,
+          "ci95_half": 10.428,
+          "ci95_low": 50.842,
+          "ci95_high": 71.698,
+          "median": 53.0,
+          "iqr": [
+            19.75,
+            89.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.46,
+          "std": 6.761,
+          "ci95_half": 1.341,
+          "ci95_low": 1.119,
+          "ci95_high": 3.801,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 63.51,
+          "std": 52.788,
+          "ci95_half": 10.474,
+          "ci95_low": 53.036,
+          "ci95_high": 73.984,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            94.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.22,
+          "std": 0.66,
+          "ci95_half": 0.131,
+          "ci95_low": 0.089,
+          "ci95_high": 0.351,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.31,
+          "std": 0.276,
+          "ci95_half": 0.055,
+          "ci95_low": 1.255,
+          "ci95_high": 1.365,
+          "median": 1.194,
+          "iqr": [
+            1.187,
+            1.322
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 9.81,
+          "std": 16.812,
+          "ci95_half": 3.336,
+          "ci95_low": 6.474,
+          "ci95_high": 13.146,
+          "median": 6.0,
+          "iqr": [
+            0.0,
+            19.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.81,
+          "std": 4.371,
+          "ci95_half": 0.867,
+          "ci95_low": -0.057,
+          "ci95_high": 1.677,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 9.0,
+          "std": 16.679,
+          "ci95_half": 3.309,
+          "ci95_low": 5.691,
+          "ci95_high": 12.309,
+          "median": 5.5,
+          "iqr": [
+            0.0,
+            16.25
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "cloud_lookahead_tau0",
+      "n_av": 2,
+      "tau_cloud_s": 0.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.429,
+          "std": 8.855,
+          "ci95_half": 1.757,
+          "ci95_low": 6.672,
+          "ci95_high": 10.186,
+          "median": 5.803,
+          "iqr": [
+            1.185,
+            13.683
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.363,
+          "std": 9.838,
+          "ci95_half": 1.952,
+          "ci95_low": 7.411,
+          "ci95_high": 11.315,
+          "median": 6.448,
+          "iqr": [
+            1.316,
+            15.203
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.024,
+          "std": 0.14,
+          "ci95_half": 0.028,
+          "ci95_low": -0.004,
+          "ci95_high": 0.052,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 63.77,
+          "std": 52.893,
+          "ci95_half": 10.495,
+          "ci95_low": 53.275,
+          "ci95_high": 74.265,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            95.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 61.29,
+          "std": 52.581,
+          "ci95_half": 10.433,
+          "ci95_low": 50.857,
+          "ci95_high": 71.723,
+          "median": 53.0,
+          "iqr": [
+            19.75,
+            89.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.48,
+          "std": 6.762,
+          "ci95_half": 1.342,
+          "ci95_low": 1.138,
+          "ci95_high": 3.822,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 63.55,
+          "std": 52.816,
+          "ci95_half": 10.48,
+          "ci95_low": 53.07,
+          "ci95_high": 74.03,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            94.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.22,
+          "std": 0.66,
+          "ci95_half": 0.131,
+          "ci95_low": 0.089,
+          "ci95_high": 0.351,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.31,
+          "std": 0.276,
+          "ci95_half": 0.055,
+          "ci95_low": 1.255,
+          "ci95_high": 1.364,
+          "median": 1.194,
+          "iqr": [
+            1.187,
+            1.307
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 9.85,
+          "std": 16.885,
+          "ci95_half": 3.35,
+          "ci95_low": 6.5,
+          "ci95_high": 13.2,
+          "median": 6.0,
+          "iqr": [
+            0.0,
+            19.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.83,
+          "std": 4.372,
+          "ci95_half": 0.867,
+          "ci95_low": -0.037,
+          "ci95_high": 1.697,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 9.02,
+          "std": 16.719,
+          "ci95_half": 3.317,
+          "ci95_low": 5.703,
+          "ci95_high": 12.337,
+          "median": 5.5,
+          "iqr": [
+            0.0,
+            17.0
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "cloud_lookahead_tau2",
+      "n_av": 2,
+      "tau_cloud_s": 2.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.435,
+          "std": 8.864,
+          "ci95_half": 1.759,
+          "ci95_low": 6.676,
+          "ci95_high": 10.194,
+          "median": 5.803,
+          "iqr": [
+            1.185,
+            13.752
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.369,
+          "std": 9.847,
+          "ci95_half": 1.954,
+          "ci95_low": 7.415,
+          "ci95_high": 11.323,
+          "median": 6.448,
+          "iqr": [
+            1.316,
+            15.28
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.024,
+          "std": 0.14,
+          "ci95_half": 0.028,
+          "ci95_low": -0.004,
+          "ci95_high": 0.052,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 63.77,
+          "std": 52.854,
+          "ci95_half": 10.487,
+          "ci95_low": 53.283,
+          "ci95_high": 74.257,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            95.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 61.31,
+          "std": 52.545,
+          "ci95_half": 10.426,
+          "ci95_low": 50.884,
+          "ci95_high": 71.736,
+          "median": 53.0,
+          "iqr": [
+            19.75,
+            89.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.46,
+          "std": 6.761,
+          "ci95_half": 1.341,
+          "ci95_low": 1.119,
+          "ci95_high": 3.801,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 63.55,
+          "std": 52.778,
+          "ci95_half": 10.472,
+          "ci95_low": 53.078,
+          "ci95_high": 74.022,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            94.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.22,
+          "std": 0.66,
+          "ci95_half": 0.131,
+          "ci95_low": 0.089,
+          "ci95_high": 0.351,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.31,
+          "std": 0.276,
+          "ci95_half": 0.055,
+          "ci95_low": 1.255,
+          "ci95_high": 1.365,
+          "median": 1.194,
+          "iqr": [
+            1.187,
+            1.322
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 9.85,
+          "std": 16.797,
+          "ci95_half": 3.333,
+          "ci95_low": 6.517,
+          "ci95_high": 13.183,
+          "median": 6.0,
+          "iqr": [
+            0.0,
+            19.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.81,
+          "std": 4.371,
+          "ci95_half": 0.867,
+          "ci95_low": -0.057,
+          "ci95_high": 1.677,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 9.04,
+          "std": 16.666,
+          "ci95_half": 3.307,
+          "ci95_low": 5.733,
+          "ci95_high": 12.347,
+          "median": 5.5,
+          "iqr": [
+            0.0,
+            17.0
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "3C_open_road_replay",
+      "condition": "resilient_cloud_tau2",
+      "n_av": 2,
+      "tau_cloud_s": 2.0,
+      "n_replays": 100,
+      "metrics": {
+        "shield_override_rate_per_car_min": {
+          "n": 100,
+          "mean": 8.435,
+          "std": 8.864,
+          "ci95_half": 1.759,
+          "ci95_low": 6.676,
+          "ci95_high": 10.194,
+          "median": 5.803,
+          "iqr": [
+            1.185,
+            13.752
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 100,
+          "mean": 9.369,
+          "std": 9.847,
+          "ci95_half": 1.954,
+          "ci95_low": 7.415,
+          "ci95_high": 11.323,
+          "median": 6.448,
+          "iqr": [
+            1.316,
+            15.28
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 100,
+          "mean": 0.024,
+          "std": 0.14,
+          "ci95_half": 0.028,
+          "ci95_low": -0.004,
+          "ci95_high": 0.052,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 63.77,
+          "std": 52.854,
+          "ci95_half": 10.487,
+          "ci95_low": 53.283,
+          "ci95_high": 74.257,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            95.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 61.31,
+          "std": 52.545,
+          "ci95_half": 10.426,
+          "ci95_low": 50.884,
+          "ci95_high": 71.736,
+          "median": 53.0,
+          "iqr": [
+            19.75,
+            89.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 2.46,
+          "std": 6.761,
+          "ci95_half": 1.341,
+          "ci95_low": 1.119,
+          "ci95_high": 3.801,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            2.0
+          ]
+        },
+        "hard_brake_events_human": {
+          "n": 100,
+          "mean": 63.55,
+          "std": 52.778,
+          "ci95_half": 10.472,
+          "ci95_low": 53.078,
+          "ci95_high": 74.022,
+          "median": 59.0,
+          "iqr": [
+            21.5,
+            94.25
+          ]
+        },
+        "hard_brake_events_av": {
+          "n": 100,
+          "mean": 0.22,
+          "std": 0.66,
+          "ci95_half": 0.131,
+          "ci95_low": 0.089,
+          "ci95_high": 0.351,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "min_gap_m": {
+          "n": 100,
+          "mean": 1.31,
+          "std": 0.276,
+          "ci95_half": 0.055,
+          "ci95_low": 1.255,
+          "ci95_high": 1.365,
+          "median": 1.194,
+          "iqr": [
+            1.187,
+            1.322
+          ]
+        },
+        "collisions": {
+          "n": 100,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_vs_human": {
+        "hard_brake_events": {
+          "n": 100,
+          "mean": 9.85,
+          "std": 16.797,
+          "ci95_half": 3.333,
+          "ci95_low": 6.517,
+          "ci95_high": 13.183,
+          "median": 6.0,
+          "iqr": [
+            0.0,
+            19.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 100,
+          "mean": 0.81,
+          "std": 4.371,
+          "ci95_half": 0.867,
+          "ci95_low": -0.057,
+          "ci95_high": 1.677,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 100,
+          "mean": 9.04,
+          "std": 16.666,
+          "ci95_half": 3.307,
+          "ci95_low": 5.733,
+          "ci95_high": 12.347,
+          "median": 5.5,
+          "iqr": [
+            0.0,
+            17.0
+          ]
+        }
+      }
+    }
+  ],
+  "part_3c_ext_open_road_bottleneck": {
+    "low": [
+      {
+        "condition": "human",
+        "penetration_pct": 0,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.373,
+          "std": 0.401,
+          "ci95_half": 0.15,
+          "ci95_low": 0.224,
+          "ci95_high": 0.523,
+          "median": 0.201,
+          "iqr": [
+            0.033,
+            0.557
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.373,
+          "std": 0.401,
+          "ci95_half": 0.15,
+          "ci95_low": 0.224,
+          "ci95_high": 0.523,
+          "median": 0.201,
+          "iqr": [
+            0.033,
+            0.557
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "mean": null,
+          "ci95_half": null,
+          "n": 0
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 38.3,
+          "std": 6.276,
+          "ci95_half": 2.344,
+          "ci95_low": 35.956,
+          "ci95_high": 40.644,
+          "median": 38.0,
+          "iqr": [
+            35.0,
+            42.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 38.3,
+          "std": 6.276,
+          "ci95_half": 2.344,
+          "ci95_low": 35.956,
+          "ci95_high": 40.644,
+          "median": 38.0,
+          "iqr": [
+            35.0,
+            42.75
+          ]
+        },
+        "paired_vs_human": {}
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 5,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.316,
+          "std": 0.694,
+          "ci95_half": 0.259,
+          "ci95_low": 1.057,
+          "ci95_high": 1.575,
+          "median": 1.268,
+          "iqr": [
+            0.879,
+            1.934
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.507,
+          "std": 0.57,
+          "ci95_half": 0.213,
+          "ci95_low": 0.295,
+          "ci95_high": 0.72,
+          "median": 0.262,
+          "iqr": [
+            0.017,
+            0.88
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 17.156,
+          "std": 10.318,
+          "ci95_half": 3.853,
+          "ci95_low": 13.303,
+          "ci95_high": 21.009,
+          "median": 17.084,
+          "iqr": [
+            9.903,
+            24.083
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 36.567,
+          "std": 5.655,
+          "ci95_half": 2.112,
+          "ci95_low": 34.455,
+          "ci95_high": 38.678,
+          "median": 35.0,
+          "iqr": [
+            32.25,
+            40.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.1,
+          "std": 0.305,
+          "ci95_half": 0.114,
+          "ci95_low": -0.014,
+          "ci95_high": 0.214,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 36.467,
+          "std": 5.704,
+          "ci95_half": 2.13,
+          "ci95_low": 34.337,
+          "ci95_high": 38.597,
+          "median": 35.0,
+          "iqr": [
+            32.25,
+            39.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -1.733,
+            "std": 5.907,
+            "ci95_half": 2.206,
+            "ci95_low": -3.939,
+            "ci95_high": 0.472,
+            "median": -2.0,
+            "iqr": [
+              -5.0,
+              1.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -1.833,
+            "std": 5.831,
+            "ci95_half": 2.177,
+            "ci95_low": -4.011,
+            "ci95_high": 0.344,
+            "median": -2.0,
+            "iqr": [
+              -5.0,
+              1.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 5,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.497,
+          "std": 0.413,
+          "ci95_half": 0.154,
+          "ci95_low": 0.343,
+          "ci95_high": 0.651,
+          "median": 0.37,
+          "iqr": [
+            0.182,
+            0.762
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.414,
+          "std": 0.428,
+          "ci95_half": 0.16,
+          "ci95_low": 0.254,
+          "ci95_high": 0.574,
+          "median": 0.293,
+          "iqr": [
+            0.014,
+            0.7
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 2.117,
+          "std": 2.643,
+          "ci95_half": 0.987,
+          "ci95_low": 1.13,
+          "ci95_high": 3.105,
+          "median": 1.044,
+          "iqr": [
+            0.0,
+            3.031
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 33.833,
+          "std": 5.382,
+          "ci95_half": 2.01,
+          "ci95_low": 31.823,
+          "ci95_high": 35.843,
+          "median": 33.5,
+          "iqr": [
+            30.25,
+            36.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.1,
+          "std": 0.305,
+          "ci95_half": 0.114,
+          "ci95_low": -0.014,
+          "ci95_high": 0.214,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 33.733,
+          "std": 5.426,
+          "ci95_half": 2.026,
+          "ci95_low": 31.707,
+          "ci95_high": 35.76,
+          "median": 33.0,
+          "iqr": [
+            30.25,
+            36.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -4.467,
+            "std": 5.27,
+            "ci95_half": 1.968,
+            "ci95_low": -6.435,
+            "ci95_high": -2.499,
+            "median": -5.0,
+            "iqr": [
+              -7.0,
+              -1.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -4.567,
+            "std": 5.354,
+            "ci95_half": 1.999,
+            "ci95_low": -6.566,
+            "ci95_high": -2.567,
+            "median": -5.0,
+            "iqr": [
+              -7.75,
+              -1.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.526,
+          "std": 0.432,
+          "ci95_half": 0.161,
+          "ci95_low": 0.365,
+          "ci95_high": 0.687,
+          "median": 0.392,
+          "iqr": [
+            0.241,
+            0.741
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.411,
+          "std": 0.428,
+          "ci95_half": 0.16,
+          "ci95_low": 0.252,
+          "ci95_high": 0.571,
+          "median": 0.286,
+          "iqr": [
+            0.021,
+            0.644
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 2.763,
+          "std": 3.055,
+          "ci95_half": 1.141,
+          "ci95_low": 1.622,
+          "ci95_high": 3.904,
+          "median": 2.333,
+          "iqr": [
+            0.0,
+            3.891
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 34.233,
+          "std": 5.55,
+          "ci95_half": 2.073,
+          "ci95_low": 32.161,
+          "ci95_high": 36.306,
+          "median": 34.0,
+          "iqr": [
+            30.25,
+            37.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.033,
+          "std": 0.183,
+          "ci95_half": 0.068,
+          "ci95_low": -0.035,
+          "ci95_high": 0.102,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 34.2,
+          "std": 5.555,
+          "ci95_half": 2.074,
+          "ci95_low": 32.126,
+          "ci95_high": 36.274,
+          "median": 33.5,
+          "iqr": [
+            30.25,
+            37.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -4.067,
+            "std": 5.206,
+            "ci95_half": 1.944,
+            "ci95_low": -6.01,
+            "ci95_high": -2.123,
+            "median": -4.5,
+            "iqr": [
+              -7.75,
+              -0.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -4.1,
+            "std": 5.195,
+            "ci95_half": 1.94,
+            "ci95_low": -6.04,
+            "ci95_high": -2.16,
+            "median": -4.5,
+            "iqr": [
+              -7.75,
+              -0.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.896,
+          "std": 0.806,
+          "ci95_half": 0.301,
+          "ci95_low": 0.595,
+          "ci95_high": 1.197,
+          "median": 0.798,
+          "iqr": [
+            0.163,
+            1.498
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.904,
+          "std": 0.852,
+          "ci95_half": 0.318,
+          "ci95_low": 0.586,
+          "ci95_high": 1.222,
+          "median": 0.703,
+          "iqr": [
+            0.172,
+            1.468
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.753,
+          "std": 1.958,
+          "ci95_half": 0.731,
+          "ci95_low": 0.022,
+          "ci95_high": 1.484,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.255
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 35.633,
+          "std": 5.666,
+          "ci95_half": 2.116,
+          "ci95_low": 33.518,
+          "ci95_high": 37.749,
+          "median": 36.0,
+          "iqr": [
+            31.25,
+            38.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95_half": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 35.633,
+          "std": 5.666,
+          "ci95_half": 2.116,
+          "ci95_low": 33.518,
+          "ci95_high": 37.749,
+          "median": 36.0,
+          "iqr": [
+            31.25,
+            38.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -2.667,
+            "std": 5.898,
+            "ci95_half": 2.202,
+            "ci95_low": -4.869,
+            "ci95_high": -0.464,
+            "median": -3.0,
+            "iqr": [
+              -7.0,
+              1.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -2.667,
+            "std": 5.898,
+            "ci95_half": 2.202,
+            "ci95_low": -4.869,
+            "ci95_high": -0.464,
+            "median": -3.0,
+            "iqr": [
+              -7.0,
+              1.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 10,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 2.312,
+          "std": 1.007,
+          "ci95_half": 0.376,
+          "ci95_low": 1.936,
+          "ci95_high": 2.688,
+          "median": 2.444,
+          "iqr": [
+            1.503,
+            2.944
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.521,
+          "std": 0.594,
+          "ci95_half": 0.222,
+          "ci95_low": 0.299,
+          "ci95_high": 0.742,
+          "median": 0.276,
+          "iqr": [
+            0.029,
+            0.937
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 18.94,
+          "std": 9.857,
+          "ci95_half": 3.681,
+          "ci95_low": 15.259,
+          "ci95_high": 22.621,
+          "median": 20.739,
+          "iqr": [
+            12.104,
+            25.784
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 34.267,
+          "std": 5.03,
+          "ci95_half": 1.878,
+          "ci95_low": 32.388,
+          "ci95_high": 36.145,
+          "median": 34.0,
+          "iqr": [
+            31.5,
+            37.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.133,
+          "std": 0.346,
+          "ci95_half": 0.129,
+          "ci95_low": 0.004,
+          "ci95_high": 0.262,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 34.133,
+          "std": 5.056,
+          "ci95_half": 1.888,
+          "ci95_low": 32.245,
+          "ci95_high": 36.021,
+          "median": 34.0,
+          "iqr": [
+            30.75,
+            37.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -4.033,
+            "std": 7.522,
+            "ci95_half": 2.809,
+            "ci95_low": -6.842,
+            "ci95_high": -1.224,
+            "median": -2.5,
+            "iqr": [
+              -9.75,
+              0.75
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -4.167,
+            "std": 7.53,
+            "ci95_half": 2.812,
+            "ci95_low": -6.978,
+            "ci95_high": -1.355,
+            "median": -2.5,
+            "iqr": [
+              -9.75,
+              0.75
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 10,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.57,
+          "std": 0.469,
+          "ci95_half": 0.175,
+          "ci95_low": 0.395,
+          "ci95_high": 0.745,
+          "median": 0.394,
+          "iqr": [
+            0.227,
+            0.764
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.33,
+          "std": 0.413,
+          "ci95_half": 0.154,
+          "ci95_low": 0.176,
+          "ci95_high": 0.484,
+          "median": 0.121,
+          "iqr": [
+            0.023,
+            0.465
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 2.799,
+          "std": 2.184,
+          "ci95_half": 0.816,
+          "ci95_low": 1.983,
+          "ci95_high": 3.614,
+          "median": 2.332,
+          "iqr": [
+            1.673,
+            3.724
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 31.433,
+          "std": 6.719,
+          "ci95_half": 2.509,
+          "ci95_low": 28.924,
+          "ci95_high": 33.942,
+          "median": 30.0,
+          "iqr": [
+            26.0,
+            35.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.2,
+          "std": 0.484,
+          "ci95_half": 0.181,
+          "ci95_low": 0.019,
+          "ci95_high": 0.381,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 31.233,
+          "std": 6.719,
+          "ci95_half": 2.509,
+          "ci95_low": 28.724,
+          "ci95_high": 33.742,
+          "median": 29.5,
+          "iqr": [
+            26.0,
+            35.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -6.867,
+            "std": 6.991,
+            "ci95_half": 2.611,
+            "ci95_low": -9.477,
+            "ci95_high": -4.256,
+            "median": -6.0,
+            "iqr": [
+              -11.0,
+              -3.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -7.067,
+            "std": 7.027,
+            "ci95_half": 2.624,
+            "ci95_low": -9.69,
+            "ci95_high": -4.443,
+            "median": -6.0,
+            "iqr": [
+              -11.0,
+              -3.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.651,
+          "std": 0.474,
+          "ci95_half": 0.177,
+          "ci95_low": 0.474,
+          "ci95_high": 0.828,
+          "median": 0.514,
+          "iqr": [
+            0.291,
+            0.882
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.363,
+          "std": 0.455,
+          "ci95_half": 0.17,
+          "ci95_low": 0.193,
+          "ci95_high": 0.533,
+          "median": 0.211,
+          "iqr": [
+            0.02,
+            0.491
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 3.327,
+          "std": 2.024,
+          "ci95_half": 0.756,
+          "ci95_low": 2.571,
+          "ci95_high": 4.083,
+          "median": 3.259,
+          "iqr": [
+            1.954,
+            4.261
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 30.7,
+          "std": 5.434,
+          "ci95_half": 2.029,
+          "ci95_low": 28.671,
+          "ci95_high": 32.729,
+          "median": 31.0,
+          "iqr": [
+            27.25,
+            33.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.1,
+          "std": 0.305,
+          "ci95_half": 0.114,
+          "ci95_low": -0.014,
+          "ci95_high": 0.214,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 30.6,
+          "std": 5.411,
+          "ci95_half": 2.021,
+          "ci95_low": 28.579,
+          "ci95_high": 32.621,
+          "median": 30.5,
+          "iqr": [
+            27.25,
+            33.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -7.6,
+            "std": 5.834,
+            "ci95_half": 2.179,
+            "ci95_low": -9.779,
+            "ci95_high": -5.421,
+            "median": -7.0,
+            "iqr": [
+              -10.0,
+              -4.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -7.7,
+            "std": 5.778,
+            "ci95_half": 2.158,
+            "ci95_low": -9.858,
+            "ci95_high": -5.542,
+            "median": -7.0,
+            "iqr": [
+              -10.0,
+              -4.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.558,
+          "std": 1.144,
+          "ci95_half": 0.427,
+          "ci95_low": 1.131,
+          "ci95_high": 1.986,
+          "median": 1.56,
+          "iqr": [
+            0.393,
+            2.432
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.616,
+          "std": 1.318,
+          "ci95_half": 0.492,
+          "ci95_low": 1.124,
+          "ci95_high": 2.108,
+          "median": 1.637,
+          "iqr": [
+            0.267,
+            2.661
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 1.032,
+          "std": 1.525,
+          "ci95_half": 0.569,
+          "ci95_low": 0.462,
+          "ci95_high": 1.601,
+          "median": 0.017,
+          "iqr": [
+            0.0,
+            1.894
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 33.467,
+          "std": 5.526,
+          "ci95_half": 2.063,
+          "ci95_low": 31.403,
+          "ci95_high": 35.53,
+          "median": 33.0,
+          "iqr": [
+            29.25,
+            38.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.1,
+          "std": 0.305,
+          "ci95_half": 0.114,
+          "ci95_low": -0.014,
+          "ci95_high": 0.214,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 33.367,
+          "std": 5.512,
+          "ci95_half": 2.058,
+          "ci95_low": 31.309,
+          "ci95_high": 35.425,
+          "median": 33.0,
+          "iqr": [
+            29.25,
+            38.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -4.833,
+            "std": 5.843,
+            "ci95_half": 2.182,
+            "ci95_low": -7.015,
+            "ci95_high": -2.651,
+            "median": -4.5,
+            "iqr": [
+              -9.75,
+              0.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -4.933,
+            "std": 5.807,
+            "ci95_half": 2.168,
+            "ci95_low": -7.102,
+            "ci95_high": -2.765,
+            "median": -5.0,
+            "iqr": [
+              -9.75,
+              0.0
+            ]
+          }
+        }
+      }
+    ],
+    "medium": [
+      {
+        "condition": "human",
+        "penetration_pct": 0,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.367,
+          "std": 1.626,
+          "ci95_half": 0.607,
+          "ci95_low": 0.76,
+          "ci95_high": 1.974,
+          "median": 0.808,
+          "iqr": [
+            0.415,
+            1.582
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.367,
+          "std": 1.626,
+          "ci95_half": 0.607,
+          "ci95_low": 0.76,
+          "ci95_high": 1.974,
+          "median": 0.808,
+          "iqr": [
+            0.415,
+            1.582
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "mean": null,
+          "ci95_half": null,
+          "n": 0
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 278.3,
+          "std": 379.789,
+          "ci95_half": 141.816,
+          "ci95_low": 136.484,
+          "ci95_high": 420.116,
+          "median": 109.5,
+          "iqr": [
+            82.0,
+            180.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 153.567,
+          "std": 325.921,
+          "ci95_half": 121.701,
+          "ci95_low": 31.866,
+          "ci95_high": 275.268,
+          "median": 6.0,
+          "iqr": [
+            1.0,
+            18.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 124.733,
+          "std": 60.481,
+          "ci95_half": 22.584,
+          "ci95_low": 102.149,
+          "ci95_high": 147.317,
+          "median": 102.0,
+          "iqr": [
+            78.5,
+            148.0
+          ]
+        },
+        "paired_vs_human": {}
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 5,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.388,
+          "std": 0.709,
+          "ci95_half": 0.265,
+          "ci95_low": 1.123,
+          "ci95_high": 1.652,
+          "median": 1.548,
+          "iqr": [
+            0.826,
+            1.905
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.085,
+          "std": 0.707,
+          "ci95_half": 0.264,
+          "ci95_low": 0.821,
+          "ci95_high": 1.349,
+          "median": 0.93,
+          "iqr": [
+            0.452,
+            1.687
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 7.561,
+          "std": 7.308,
+          "ci95_half": 2.729,
+          "ci95_low": 4.832,
+          "ci95_high": 10.29,
+          "median": 6.457,
+          "iqr": [
+            2.098,
+            9.84
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 160.933,
+          "std": 115.786,
+          "ci95_half": 43.235,
+          "ci95_low": 117.698,
+          "ci95_high": 204.169,
+          "median": 105.0,
+          "iqr": [
+            88.75,
+            174.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 43.833,
+          "std": 99.05,
+          "ci95_half": 36.986,
+          "ci95_low": 6.847,
+          "ci95_high": 80.819,
+          "median": 1.0,
+          "iqr": [
+            0.0,
+            10.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 117.1,
+          "std": 47.37,
+          "ci95_half": 17.688,
+          "ci95_low": 99.412,
+          "ci95_high": 134.788,
+          "median": 103.0,
+          "iqr": [
+            86.5,
+            130.25
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -117.367,
+            "std": 329.121,
+            "ci95_half": 122.896,
+            "ci95_low": -240.262,
+            "ci95_high": 5.529,
+            "median": -3.5,
+            "iqr": [
+              -23.5,
+              9.75
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -7.633,
+            "std": 43.399,
+            "ci95_half": 16.205,
+            "ci95_low": -23.839,
+            "ci95_high": 8.572,
+            "median": 2.5,
+            "iqr": [
+              -22.75,
+              20.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 5,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.855,
+          "std": 0.607,
+          "ci95_half": 0.227,
+          "ci95_low": 0.628,
+          "ci95_high": 1.082,
+          "median": 0.736,
+          "iqr": [
+            0.329,
+            1.282
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.842,
+          "std": 0.644,
+          "ci95_half": 0.24,
+          "ci95_low": 0.602,
+          "ci95_high": 1.082,
+          "median": 0.557,
+          "iqr": [
+            0.292,
+            1.279
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 1.124,
+          "std": 1.653,
+          "ci95_half": 0.617,
+          "ci95_low": 0.507,
+          "ci95_high": 1.741,
+          "median": 0.095,
+          "iqr": [
+            0.0,
+            1.719
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 71.533,
+          "std": 7.118,
+          "ci95_half": 2.658,
+          "ci95_low": 68.875,
+          "ci95_high": 74.191,
+          "median": 72.0,
+          "iqr": [
+            66.25,
+            76.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.1,
+          "std": 0.305,
+          "ci95_half": 0.114,
+          "ci95_low": -0.014,
+          "ci95_high": 0.214,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 71.433,
+          "std": 7.171,
+          "ci95_half": 2.678,
+          "ci95_low": 68.756,
+          "ci95_high": 74.111,
+          "median": 72.0,
+          "iqr": [
+            66.0,
+            76.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -206.767,
+            "std": 379.787,
+            "ci95_half": 141.815,
+            "ci95_low": -348.581,
+            "ci95_high": -64.952,
+            "median": -31.0,
+            "iqr": [
+              -108.5,
+              -11.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -53.3,
+            "std": 61.352,
+            "ci95_half": 22.909,
+            "ci95_low": -76.209,
+            "ci95_high": -30.391,
+            "median": -25.0,
+            "iqr": [
+              -82.25,
+              -6.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 0.905,
+          "std": 0.637,
+          "ci95_half": 0.238,
+          "ci95_low": 0.667,
+          "ci95_high": 1.143,
+          "median": 0.844,
+          "iqr": [
+            0.363,
+            1.257
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 0.867,
+          "std": 0.677,
+          "ci95_half": 0.253,
+          "ci95_low": 0.614,
+          "ci95_high": 1.12,
+          "median": 0.625,
+          "iqr": [
+            0.335,
+            1.265
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 1.686,
+          "std": 2.208,
+          "ci95_half": 0.824,
+          "ci95_low": 0.861,
+          "ci95_high": 2.51,
+          "median": 0.458,
+          "iqr": [
+            0.0,
+            2.909
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 71.5,
+          "std": 6.982,
+          "ci95_half": 2.607,
+          "ci95_low": 68.893,
+          "ci95_high": 74.107,
+          "median": 71.0,
+          "iqr": [
+            64.75,
+            76.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.167,
+          "std": 0.461,
+          "ci95_half": 0.172,
+          "ci95_low": -0.006,
+          "ci95_high": 0.339,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 71.333,
+          "std": 6.87,
+          "ci95_half": 2.565,
+          "ci95_low": 68.768,
+          "ci95_high": 73.899,
+          "median": 70.5,
+          "iqr": [
+            64.75,
+            75.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -206.8,
+            "std": 379.222,
+            "ci95_half": 141.604,
+            "ci95_low": -348.404,
+            "ci95_high": -65.196,
+            "median": -39.0,
+            "iqr": [
+              -103.25,
+              -12.5
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -53.4,
+            "std": 60.873,
+            "ci95_half": 22.73,
+            "ci95_low": -76.13,
+            "ci95_high": -30.67,
+            "median": -33.0,
+            "iqr": [
+              -85.5,
+              -8.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.691,
+          "std": 1.212,
+          "ci95_half": 0.453,
+          "ci95_low": 1.239,
+          "ci95_high": 2.144,
+          "median": 1.432,
+          "iqr": [
+            0.816,
+            2.229
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.755,
+          "std": 1.273,
+          "ci95_half": 0.475,
+          "ci95_low": 1.28,
+          "ci95_high": 2.23,
+          "median": 1.502,
+          "iqr": [
+            0.857,
+            2.283
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.407,
+          "std": 0.759,
+          "ci95_half": 0.283,
+          "ci95_low": 0.124,
+          "ci95_high": 0.691,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.903
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 113.8,
+          "std": 87.202,
+          "ci95_half": 32.562,
+          "ci95_low": 81.238,
+          "ci95_high": 146.362,
+          "median": 80.0,
+          "iqr": [
+            69.25,
+            115.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 39.0,
+          "std": 83.689,
+          "ci95_half": 31.25,
+          "ci95_low": 7.75,
+          "ci95_high": 70.25,
+          "median": 2.0,
+          "iqr": [
+            0.0,
+            43.25
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 74.8,
+          "std": 26.026,
+          "ci95_half": 9.718,
+          "ci95_low": 65.082,
+          "ci95_high": 84.518,
+          "median": 69.5,
+          "iqr": [
+            59.75,
+            80.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -164.5,
+            "std": 393.638,
+            "ci95_half": 146.987,
+            "ci95_low": -311.487,
+            "ci95_high": -17.513,
+            "median": -16.5,
+            "iqr": [
+              -72.0,
+              -0.5
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -49.933,
+            "std": 64.51,
+            "ci95_half": 24.088,
+            "ci95_low": -74.022,
+            "ci95_high": -25.845,
+            "median": -26.0,
+            "iqr": [
+              -75.5,
+              -4.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 10,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 2.26,
+          "std": 1.057,
+          "ci95_half": 0.395,
+          "ci95_low": 1.865,
+          "ci95_high": 2.654,
+          "median": 2.283,
+          "iqr": [
+            1.461,
+            2.885
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.187,
+          "std": 0.962,
+          "ci95_half": 0.359,
+          "ci95_low": 0.827,
+          "ci95_high": 1.546,
+          "median": 0.891,
+          "iqr": [
+            0.495,
+            1.737
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 12.682,
+          "std": 7.568,
+          "ci95_half": 2.826,
+          "ci95_low": 9.856,
+          "ci95_high": 15.508,
+          "median": 12.625,
+          "iqr": [
+            6.418,
+            18.523
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 174.133,
+          "std": 225.578,
+          "ci95_half": 84.232,
+          "ci95_low": 89.901,
+          "ci95_high": 258.365,
+          "median": 102.5,
+          "iqr": [
+            81.25,
+            130.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 45.933,
+          "std": 150.16,
+          "ci95_half": 56.071,
+          "ci95_low": -10.137,
+          "ci95_high": 102.004,
+          "median": 0.5,
+          "iqr": [
+            0.0,
+            1.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 128.2,
+          "std": 83.212,
+          "ci95_half": 31.072,
+          "ci95_low": 97.128,
+          "ci95_high": 159.272,
+          "median": 101.5,
+          "iqr": [
+            81.0,
+            128.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -104.167,
+            "std": 375.629,
+            "ci95_half": 140.262,
+            "ci95_low": -244.429,
+            "ci95_high": 36.096,
+            "median": -8.0,
+            "iqr": [
+              -56.75,
+              10.5
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": 3.467,
+            "std": 68.098,
+            "ci95_half": 25.428,
+            "ci95_low": -21.961,
+            "ci95_high": 28.895,
+            "median": -0.5,
+            "iqr": [
+              -14.0,
+              18.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 10,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.153,
+          "std": 0.846,
+          "ci95_half": 0.316,
+          "ci95_low": 0.837,
+          "ci95_high": 1.469,
+          "median": 0.885,
+          "iqr": [
+            0.502,
+            1.678
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.189,
+          "std": 0.944,
+          "ci95_half": 0.352,
+          "ci95_low": 0.837,
+          "ci95_high": 1.542,
+          "median": 0.875,
+          "iqr": [
+            0.387,
+            1.823
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.8,
+          "std": 0.841,
+          "ci95_half": 0.314,
+          "ci95_low": 0.486,
+          "ci95_high": 1.114,
+          "median": 0.63,
+          "iqr": [
+            0.232,
+            1.138
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 61.4,
+          "std": 6.851,
+          "ci95_half": 2.558,
+          "ci95_low": 58.842,
+          "ci95_high": 63.958,
+          "median": 62.0,
+          "iqr": [
+            58.0,
+            64.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.067,
+          "std": 0.254,
+          "ci95_half": 0.095,
+          "ci95_low": -0.028,
+          "ci95_high": 0.161,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 61.333,
+          "std": 6.88,
+          "ci95_half": 2.569,
+          "ci95_low": 58.764,
+          "ci95_high": 63.902,
+          "median": 62.0,
+          "iqr": [
+            58.0,
+            64.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -216.9,
+            "std": 378.708,
+            "ci95_half": 141.412,
+            "ci95_low": -358.312,
+            "ci95_high": -75.488,
+            "median": -44.5,
+            "iqr": [
+              -116.0,
+              -22.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -63.4,
+            "std": 59.95,
+            "ci95_half": 22.386,
+            "ci95_low": -85.786,
+            "ci95_high": -41.014,
+            "median": -39.0,
+            "iqr": [
+              -83.0,
+              -21.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.191,
+          "std": 0.845,
+          "ci95_half": 0.316,
+          "ci95_low": 0.876,
+          "ci95_high": 1.507,
+          "median": 1.124,
+          "iqr": [
+            0.517,
+            1.668
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.194,
+          "std": 0.931,
+          "ci95_half": 0.348,
+          "ci95_low": 0.846,
+          "ci95_high": 1.541,
+          "median": 1.032,
+          "iqr": [
+            0.397,
+            1.705
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 1.166,
+          "std": 0.946,
+          "ci95_half": 0.353,
+          "ci95_low": 0.812,
+          "ci95_high": 1.519,
+          "median": 0.963,
+          "iqr": [
+            0.385,
+            1.637
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 61.333,
+          "std": 7.308,
+          "ci95_half": 2.729,
+          "ci95_low": 58.605,
+          "ci95_high": 64.062,
+          "median": 62.0,
+          "iqr": [
+            57.0,
+            66.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 0.2,
+          "std": 0.407,
+          "ci95_half": 0.152,
+          "ci95_low": 0.048,
+          "ci95_high": 0.352,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 61.133,
+          "std": 7.21,
+          "ci95_half": 2.692,
+          "ci95_low": 58.441,
+          "ci95_high": 63.826,
+          "median": 62.0,
+          "iqr": [
+            57.0,
+            65.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -216.967,
+            "std": 379.435,
+            "ci95_half": 141.683,
+            "ci95_low": -358.65,
+            "ci95_high": -75.283,
+            "median": -48.0,
+            "iqr": [
+              -112.5,
+              -20.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -63.6,
+            "std": 60.503,
+            "ci95_half": 22.592,
+            "ci95_low": -86.192,
+            "ci95_high": -41.008,
+            "median": -41.5,
+            "iqr": [
+              -86.25,
+              -20.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 2.42,
+          "std": 1.371,
+          "ci95_half": 0.512,
+          "ci95_low": 1.909,
+          "ci95_high": 2.932,
+          "median": 2.488,
+          "iqr": [
+            1.58,
+            3.376
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 2.667,
+          "std": 1.512,
+          "ci95_half": 0.565,
+          "ci95_low": 2.103,
+          "ci95_high": 3.232,
+          "median": 2.745,
+          "iqr": [
+            1.744,
+            3.727
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.041,
+          "std": 0.195,
+          "ci95_half": 0.073,
+          "ci95_low": -0.031,
+          "ci95_high": 0.114,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 67.3,
+          "std": 15.175,
+          "ci95_half": 5.667,
+          "ci95_low": 61.633,
+          "ci95_high": 72.967,
+          "median": 64.5,
+          "iqr": [
+            58.75,
+            71.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 5.967,
+          "std": 12.383,
+          "ci95_half": 4.624,
+          "ci95_low": 1.343,
+          "ci95_high": 10.591,
+          "median": 1.0,
+          "iqr": [
+            0.0,
+            4.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 61.333,
+          "std": 8.409,
+          "ci95_half": 3.14,
+          "ci95_low": 58.193,
+          "ci95_high": 64.473,
+          "median": 62.5,
+          "iqr": [
+            58.0,
+            66.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -211.0,
+            "std": 377.478,
+            "ci95_half": 140.952,
+            "ci95_low": -351.952,
+            "ci95_high": -70.048,
+            "median": -43.5,
+            "iqr": [
+              -112.25,
+              -19.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -63.4,
+            "std": 62.673,
+            "ci95_half": 23.402,
+            "ci95_low": -86.802,
+            "ci95_high": -39.998,
+            "median": -41.0,
+            "iqr": [
+              -86.0,
+              -17.75
+            ]
+          }
+        }
+      }
+    ],
+    "high": [
+      {
+        "condition": "human",
+        "penetration_pct": 0,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 3.925,
+          "std": 4.165,
+          "ci95_half": 1.555,
+          "ci95_low": 2.37,
+          "ci95_high": 5.48,
+          "median": 2.161,
+          "iqr": [
+            1.144,
+            5.316
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 3.925,
+          "std": 4.165,
+          "ci95_half": 1.555,
+          "ci95_low": 2.37,
+          "ci95_high": 5.48,
+          "median": 2.161,
+          "iqr": [
+            1.144,
+            5.316
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "mean": null,
+          "ci95_half": null,
+          "n": 0
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 678.033,
+          "std": 623.267,
+          "ci95_half": 232.732,
+          "ci95_low": 445.302,
+          "ci95_high": 910.765,
+          "median": 307.0,
+          "iqr": [
+            187.25,
+            996.75
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 492.5,
+          "std": 545.506,
+          "ci95_half": 203.695,
+          "ci95_low": 288.805,
+          "ci95_high": 696.195,
+          "median": 218.5,
+          "iqr": [
+            33.25,
+            839.25
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 185.533,
+          "std": 99.976,
+          "ci95_half": 37.332,
+          "ci95_low": 148.202,
+          "ci95_high": 222.865,
+          "median": 159.0,
+          "iqr": [
+            113.75,
+            249.25
+          ]
+        },
+        "paired_vs_human": {}
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 5,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 4.426,
+          "std": 3.471,
+          "ci95_half": 1.296,
+          "ci95_low": 3.13,
+          "ci95_high": 5.722,
+          "median": 3.429,
+          "iqr": [
+            1.675,
+            5.793
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 4.554,
+          "std": 3.638,
+          "ci95_half": 1.358,
+          "ci95_low": 3.196,
+          "ci95_high": 5.912,
+          "median": 3.48,
+          "iqr": [
+            1.689,
+            6.086
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 1.894,
+          "std": 2.092,
+          "ci95_half": 0.781,
+          "ci95_low": 1.113,
+          "ci95_high": 2.675,
+          "median": 0.819,
+          "iqr": [
+            0.056,
+            3.682
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 766.033,
+          "std": 533.387,
+          "ci95_half": 199.17,
+          "ci95_low": 566.863,
+          "ci95_high": 965.203,
+          "median": 686.0,
+          "iqr": [
+            303.75,
+            1171.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 532.567,
+          "std": 470.68,
+          "ci95_half": 175.755,
+          "ci95_low": 356.812,
+          "ci95_high": 708.321,
+          "median": 429.0,
+          "iqr": [
+            74.75,
+            876.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 233.467,
+          "std": 104.488,
+          "ci95_half": 39.016,
+          "ci95_low": 194.45,
+          "ci95_high": 272.483,
+          "median": 222.5,
+          "iqr": [
+            190.25,
+            284.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": 88.0,
+            "std": 570.053,
+            "ci95_half": 212.861,
+            "ci95_low": -124.861,
+            "ci95_high": 300.861,
+            "median": 61.5,
+            "iqr": [
+              -335.75,
+              286.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": 47.933,
+            "std": 95.954,
+            "ci95_half": 35.83,
+            "ci95_low": 12.104,
+            "ci95_high": 83.763,
+            "median": 45.0,
+            "iqr": [
+              -19.5,
+              118.75
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 5,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.757,
+          "std": 1.152,
+          "ci95_half": 0.43,
+          "ci95_low": 1.327,
+          "ci95_high": 2.187,
+          "median": 1.747,
+          "iqr": [
+            0.993,
+            2.272
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.826,
+          "std": 1.212,
+          "ci95_half": 0.453,
+          "ci95_low": 1.374,
+          "ci95_high": 2.279,
+          "median": 1.815,
+          "iqr": [
+            1.041,
+            2.383
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.34,
+          "std": 0.566,
+          "ci95_half": 0.211,
+          "ci95_low": 0.128,
+          "ci95_high": 0.551,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.586
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 78.967,
+          "std": 22.998,
+          "ci95_half": 8.588,
+          "ci95_low": 70.379,
+          "ci95_high": 87.554,
+          "median": 72.0,
+          "iqr": [
+            63.75,
+            87.25
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 10.833,
+          "std": 18.149,
+          "ci95_half": 6.777,
+          "ci95_low": 4.056,
+          "ci95_high": 17.61,
+          "median": 3.5,
+          "iqr": [
+            2.0,
+            9.75
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 68.133,
+          "std": 13.222,
+          "ci95_half": 4.937,
+          "ci95_low": 63.196,
+          "ci95_high": 73.07,
+          "median": 64.5,
+          "iqr": [
+            59.25,
+            75.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -599.067,
+            "std": 606.721,
+            "ci95_half": 226.553,
+            "ci95_low": -825.62,
+            "ci95_high": -372.513,
+            "median": -242.0,
+            "iqr": [
+              -909.0,
+              -115.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -117.4,
+            "std": 96.208,
+            "ci95_half": 35.925,
+            "ci95_low": -153.325,
+            "ci95_high": -81.475,
+            "median": -103.0,
+            "iqr": [
+              -179.25,
+              -46.0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.728,
+          "std": 1.064,
+          "ci95_half": 0.397,
+          "ci95_low": 1.331,
+          "ci95_high": 2.126,
+          "median": 1.659,
+          "iqr": [
+            1.23,
+            2.325
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.789,
+          "std": 1.126,
+          "ci95_half": 0.42,
+          "ci95_low": 1.369,
+          "ci95_high": 2.21,
+          "median": 1.74,
+          "iqr": [
+            1.202,
+            2.41
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.489,
+          "std": 0.746,
+          "ci95_half": 0.278,
+          "ci95_low": 0.21,
+          "ci95_high": 0.767,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.941
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 75.4,
+          "std": 19.849,
+          "ci95_half": 7.412,
+          "ci95_low": 67.988,
+          "ci95_high": 82.812,
+          "median": 69.5,
+          "iqr": [
+            63.0,
+            80.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 8.633,
+          "std": 17.494,
+          "ci95_half": 6.532,
+          "ci95_low": 2.101,
+          "ci95_high": 15.166,
+          "median": 3.0,
+          "iqr": [
+            1.0,
+            7.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 66.767,
+          "std": 9.035,
+          "ci95_half": 3.374,
+          "ci95_low": 63.393,
+          "ci95_high": 70.14,
+          "median": 66.0,
+          "iqr": [
+            59.25,
+            74.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -602.633,
+            "std": 614.101,
+            "ci95_half": 229.309,
+            "ci95_low": -831.942,
+            "ci95_high": -373.324,
+            "median": -240.5,
+            "iqr": [
+              -912.75,
+              -107.25
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -118.767,
+            "std": 98.029,
+            "ci95_half": 36.605,
+            "ci95_low": -155.371,
+            "ci95_high": -82.162,
+            "median": -104.0,
+            "iqr": [
+              -184.0,
+              -40.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 5,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 4.673,
+          "std": 4.116,
+          "ci95_half": 1.537,
+          "ci95_low": 3.136,
+          "ci95_high": 6.21,
+          "median": 2.603,
+          "iqr": [
+            1.826,
+            7.477
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 4.909,
+          "std": 4.324,
+          "ci95_half": 1.615,
+          "ci95_low": 3.294,
+          "ci95_high": 6.523,
+          "median": 2.734,
+          "iqr": [
+            1.919,
+            7.854
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.002,
+          "std": 0.01,
+          "ci95_half": 0.004,
+          "ci95_low": -0.002,
+          "ci95_high": 0.006,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 545.1,
+          "std": 486.059,
+          "ci95_half": 181.498,
+          "ci95_low": 363.602,
+          "ci95_high": 726.598,
+          "median": 308.5,
+          "iqr": [
+            118.75,
+            920.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 432.067,
+          "std": 449.874,
+          "ci95_half": 167.986,
+          "ci95_low": 264.081,
+          "ci95_high": 600.052,
+          "median": 230.5,
+          "iqr": [
+            32.75,
+            775.25
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 113.033,
+          "std": 62.523,
+          "ci95_half": 23.346,
+          "ci95_low": 89.687,
+          "ci95_high": 136.38,
+          "median": 95.5,
+          "iqr": [
+            64.25,
+            163.5
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -132.933,
+            "std": 554.852,
+            "ci95_half": 207.185,
+            "ci95_low": -340.119,
+            "ci95_high": 74.252,
+            "median": -81.0,
+            "iqr": [
+              -296.75,
+              116.5
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -72.5,
+            "std": 66.079,
+            "ci95_half": 24.674,
+            "ci95_low": -97.174,
+            "ci95_high": -47.826,
+            "median": -54.0,
+            "iqr": [
+              -110.0,
+              -18.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "follower_stopper",
+        "penetration_pct": 10,
+        "tau_cloud_s": null,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 5.512,
+          "std": 4.09,
+          "ci95_half": 1.527,
+          "ci95_low": 3.985,
+          "ci95_high": 7.04,
+          "median": 4.658,
+          "iqr": [
+            2.295,
+            8.124
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 5.692,
+          "std": 4.556,
+          "ci95_half": 1.701,
+          "ci95_low": 3.99,
+          "ci95_high": 7.393,
+          "median": 4.567,
+          "iqr": [
+            2.295,
+            8.551
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 3.818,
+          "std": 2.98,
+          "ci95_half": 1.113,
+          "ci95_low": 2.705,
+          "ci95_high": 4.931,
+          "median": 3.2,
+          "iqr": [
+            1.614,
+            6.48
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 957.667,
+          "std": 634.312,
+          "ci95_half": 236.856,
+          "ci95_low": 720.811,
+          "ci95_high": 1194.523,
+          "median": 871.0,
+          "iqr": [
+            331.0,
+            1504.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 641.133,
+          "std": 525.333,
+          "ci95_half": 196.162,
+          "ci95_low": 444.971,
+          "ci95_high": 837.296,
+          "median": 641.0,
+          "iqr": [
+            138.0,
+            1114.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 316.533,
+          "std": 138.938,
+          "ci95_half": 51.88,
+          "ci95_low": 264.653,
+          "ci95_high": 368.414,
+          "median": 282.5,
+          "iqr": [
+            206.25,
+            397.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": 279.633,
+            "std": 720.33,
+            "ci95_half": 268.976,
+            "ci95_low": 10.658,
+            "ci95_high": 548.609,
+            "median": 234.0,
+            "iqr": [
+              -60.75,
+              650.5
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": 131.0,
+            "std": 116.542,
+            "ci95_half": 43.517,
+            "ci95_low": 87.483,
+            "ci95_high": 174.517,
+            "median": 121.5,
+            "iqr": [
+              58.5,
+              211.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau0",
+        "penetration_pct": 10,
+        "tau_cloud_s": 0.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.544,
+          "std": 1.08,
+          "ci95_half": 0.403,
+          "ci95_low": 1.14,
+          "ci95_high": 1.947,
+          "median": 1.444,
+          "iqr": [
+            0.753,
+            2.132
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.67,
+          "std": 1.196,
+          "ci95_half": 0.447,
+          "ci95_low": 1.223,
+          "ci95_high": 2.117,
+          "median": 1.576,
+          "iqr": [
+            0.818,
+            2.331
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.279,
+          "std": 0.476,
+          "ci95_half": 0.178,
+          "ci95_low": 0.102,
+          "ci95_high": 0.457,
+          "median": 0.033,
+          "iqr": [
+            0.0,
+            0.287
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 96.567,
+          "std": 9.881,
+          "ci95_half": 3.69,
+          "ci95_low": 92.877,
+          "ci95_high": 100.256,
+          "median": 96.0,
+          "iqr": [
+            91.25,
+            100.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 1.2,
+          "std": 3.199,
+          "ci95_half": 1.195,
+          "ci95_low": 0.005,
+          "ci95_high": 2.395,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            1.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 95.367,
+          "std": 8.826,
+          "ci95_half": 3.296,
+          "ci95_low": 92.071,
+          "ci95_high": 98.662,
+          "median": 95.5,
+          "iqr": [
+            90.25,
+            99.75
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -581.467,
+            "std": 624.433,
+            "ci95_half": 233.167,
+            "ci95_low": -814.634,
+            "ci95_high": -348.3,
+            "median": -207.0,
+            "iqr": [
+              -884.5,
+              -94.0
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -90.167,
+            "std": 100.954,
+            "ci95_half": 37.697,
+            "ci95_low": -127.863,
+            "ci95_high": -52.47,
+            "median": -65.5,
+            "iqr": [
+              -146.25,
+              -18.25
+            ]
+          }
+        }
+      },
+      {
+        "condition": "cloud_lookahead_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 1.545,
+          "std": 1.068,
+          "ci95_half": 0.399,
+          "ci95_low": 1.146,
+          "ci95_high": 1.944,
+          "median": 1.533,
+          "iqr": [
+            0.806,
+            2.044
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 1.653,
+          "std": 1.184,
+          "ci95_half": 0.442,
+          "ci95_low": 1.211,
+          "ci95_high": 2.095,
+          "median": 1.584,
+          "iqr": [
+            0.824,
+            2.198
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.471,
+          "std": 0.605,
+          "ci95_half": 0.226,
+          "ci95_low": 0.245,
+          "ci95_high": 0.697,
+          "median": 0.293,
+          "iqr": [
+            0.044,
+            0.599
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 94.467,
+          "std": 9.776,
+          "ci95_half": 3.65,
+          "ci95_low": 90.816,
+          "ci95_high": 98.117,
+          "median": 95.0,
+          "iqr": [
+            87.25,
+            101.0
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 1.2,
+          "std": 2.413,
+          "ci95_half": 0.901,
+          "ci95_low": 0.299,
+          "ci95_high": 2.101,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            1.0
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 93.267,
+          "std": 9.917,
+          "ci95_half": 3.703,
+          "ci95_low": 89.564,
+          "ci95_high": 96.97,
+          "median": 94.5,
+          "iqr": [
+            87.25,
+            101.0
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -583.567,
+            "std": 625.445,
+            "ci95_half": 233.545,
+            "ci95_low": -817.112,
+            "ci95_high": -350.022,
+            "median": -215.0,
+            "iqr": [
+              -892.0,
+              -101.75
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -92.267,
+            "std": 101.13,
+            "ci95_half": 37.763,
+            "ci95_low": -130.029,
+            "ci95_high": -54.504,
+            "median": -69.0,
+            "iqr": [
+              -147.5,
+              -20.75
+            ]
+          }
+        }
+      },
+      {
+        "condition": "resilient_cloud_tau2",
+        "penetration_pct": 10,
+        "tau_cloud_s": 2.0,
+        "shield_override_rate_per_car_min": {
+          "n": 30,
+          "mean": 3.831,
+          "std": 2.594,
+          "ci95_half": 0.969,
+          "ci95_low": 2.862,
+          "ci95_high": 4.799,
+          "median": 3.157,
+          "iqr": [
+            2.117,
+            5.801
+          ]
+        },
+        "shield_override_rate_human_per_car_min": {
+          "n": 30,
+          "mean": 4.235,
+          "std": 2.87,
+          "ci95_half": 1.072,
+          "ci95_low": 3.163,
+          "ci95_high": 5.307,
+          "median": 3.49,
+          "iqr": [
+            2.339,
+            6.419
+          ]
+        },
+        "shield_override_rate_av_per_car_min": {
+          "n": 30,
+          "mean": 0.011,
+          "std": 0.052,
+          "ci95_half": 0.019,
+          "ci95_low": -0.009,
+          "ci95_high": 0.03,
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "hard_brake_events": {
+          "n": 30,
+          "mean": 315.2,
+          "std": 374.229,
+          "ci95_half": 139.739,
+          "ci95_low": 175.461,
+          "ci95_high": 454.939,
+          "median": 118.0,
+          "iqr": [
+            64.25,
+            525.5
+          ]
+        },
+        "hard_brake_events_shield": {
+          "n": 30,
+          "mean": 253.733,
+          "std": 359.394,
+          "ci95_half": 134.2,
+          "ci95_low": 119.533,
+          "ci95_high": 387.933,
+          "median": 42.5,
+          "iqr": [
+            12.75,
+            431.5
+          ]
+        },
+        "hard_brake_events_non_shield": {
+          "n": 30,
+          "mean": 61.467,
+          "std": 28.032,
+          "ci95_half": 10.467,
+          "ci95_low": 50.999,
+          "ci95_high": 71.934,
+          "median": 53.5,
+          "iqr": [
+            37.75,
+            72.25
+          ]
+        },
+        "paired_vs_human": {
+          "hard_brake_events": {
+            "n": 30,
+            "mean": -362.833,
+            "std": 617.498,
+            "ci95_half": 230.578,
+            "ci95_low": -593.411,
+            "ci95_high": -132.256,
+            "median": -167.0,
+            "iqr": [
+              -627.25,
+              -36.75
+            ]
+          },
+          "hard_brake_events_non_shield": {
+            "n": 30,
+            "mean": -124.067,
+            "std": 86.693,
+            "ci95_half": 32.372,
+            "ci95_low": -156.438,
+            "ci95_high": -91.695,
+            "median": -104.0,
+            "iqr": [
+              -147.0,
+              -68.25
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

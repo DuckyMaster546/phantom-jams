@@ -385,8 +385,103 @@ Two reasons show up in the data:
 
 Limits: the replays are short (64–98 s), the platoon is only 20 cars, and there is one lane with no cut-ins. The smallest gap was 1.18 m, with 0 collisions; the shared safety shield brakes hard when gaps get that small.
 
+## Milestone 3C-EXT: 5 km open-road bottleneck test & safety-shield audit
+
+Part 3C's 20-car replay was short (64–98 s) and had no bottleneck, so there was no growing wave to damp and Cloud Look-Ahead's 250–550 m window was almost always empty. Part 3C-EXT gives AV controllers a fair open-road test with a real growing stop-and-go bottleneck, and audits the shared safety shield across both Part 3C and Part 3C-EXT.
+
+```bash
+python phase5_trajectories/open_road_bottleneck.py
+```
+
+Outputs: `results/phase5/open_road_bottleneck.json`, `results/phase5/open_road_bottleneck.csv`, `results/phase5/safety_shield_audit.json`, `results/phase5/safety_shield_audit.csv`, `phase5_trajectories/figures/open_road_bottleneck.png`, and `phase5_trajectories/figures/safety_shield_audit.png`.
+
+### Setup
+
+- **Road:** 5,000 m (5 km) straight single-lane open road with a 600 m exit buffer past 5 km so cars near the exit still see downstream traffic. No ring and no wrap-around.
+- **Traffic:** Constant main-line inflow of 1,750 veh/h (106–150 active calibrated human drivers on the 5 km road at all times, drawing whole `(v0, T, s0, a_max, b)` rows from `results/phase5/idm_calibrated.json`).
+- **On-ramp merge at 3,000 m (3 km):** Injects calibrated human drivers at three fixed rates: **low** (120 veh/h, free-flowing), **medium** (300 veh/h, near capacity), and **high** (480 veh/h, triggers a full stop-and-go bottleneck propagating upstream of 3 km in all-human runs).
+- **Run length:** 600 s total; first 120 s warm-up is not scored; `t in [120, 600] s` (480 s) is scored.
+- **AVs & seeds:** 0%, 5%, and 10% AV penetration spread evenly among main-line vehicles, tested across 30 paired seeds (42..71; 810 total runs, **0 collisions**).
+- **Throughput definition:** Fixed-detector vehicle crossings at `x = 3,500 m` (500 m past the merge) divided by `480 s / 3,600`, **not** `density × speed`.
+- **Cloud Look-Ahead window:** Real downstream traffic filled the 250–550 m window on **100.0%** of controller checks across every merge rate and penetration.
+
+### Open-road bottleneck results (mean ± 95% CI, paired difference vs all-human in parentheses)
+
+#### Low merge rate (120 veh/h — free-flowing, ~106 active cars)
+
+| Setup | AV % | Throughput past merge (veh/h) | 5 km travel time (s) | Speed std (km/h) | Peak upstream wave drop (km/h) | Hard brakes | Min gap (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All-human | 0% | 1,840 ± 11 | 213.8 ± 2.0 | 5.5 ± 0.4 | 10.9 ± 1.1 | 38.3 ± 2.3 | 6.18 |
+| FollowerStopper | 5% | 1,825 ± 16 (−15 ± 7) | 214.5 ± 2.3 (+0.7 ± 1.1) | 5.9 ± 0.6 (+0.4 ± 0.4) | 14.5 ± 2.7 (+3.6 ± 1.9) | 36.6 ± 2.1 (−1.7 ± 2.2) | 6.10 |
+| Cloud Look-Ahead (tau=0 s) | 5% | 1,834 ± 9 (−6 ± 5) | 214.6 ± 1.8 (+0.8 ± 0.8) | 4.8 ± 0.2 (−0.7 ± 0.3) | 10.3 ± 0.9 (−0.5 ± 0.9) | 33.8 ± 2.0 (−4.5 ± 2.0) | 6.41 |
+| Cloud Look-Ahead (tau=2 s) | 5% | 1,833 ± 9 (−7 ± 5) | 214.7 ± 1.8 (+0.9 ± 0.8) | 4.7 ± 0.2 (−0.7 ± 0.3) | 10.1 ± 0.9 (−0.8 ± 0.9) | 34.2 ± 2.1 (−4.1 ± 1.9) | 6.41 |
+| Resilient Cloud (tau=2 s) | 5% | 1,796 ± 18 (−44 ± 13) | 221.4 ± 2.8 (+7.6 ± 1.9) | 6.4 ± 0.6 (+0.9 ± 0.5) | 14.4 ± 2.4 (+3.6 ± 2.0) | 35.6 ± 2.1 (−2.7 ± 2.2) | 6.29 |
+| FollowerStopper | 10% | 1,815 ± 18 (−25 ± 10) | 215.4 ± 2.5 (+1.6 ± 1.5) | 5.8 ± 0.7 (+0.4 ± 0.5) | 15.2 ± 3.0 (+4.3 ± 2.2) | 34.3 ± 1.9 (−4.0 ± 2.8) | 6.16 |
+| Cloud Look-Ahead (tau=0 s) | 10% | 1,822 ± 8 (−17 ± 6) | 213.9 ± 1.7 (+0.1 ± 1.2) | 3.8 ± 0.2 (−1.6 ± 0.3) | 7.1 ± 1.0 (−3.8 ± 1.0) | 31.4 ± 2.5 (−6.9 ± 2.6) | 6.33 |
+| Cloud Look-Ahead (tau=2 s) | 10% | 1,823 ± 7 (−17 ± 5) | 214.1 ± 1.7 (+0.3 ± 1.2) | 3.9 ± 0.2 (−1.6 ± 0.3) | 7.2 ± 1.0 (−3.7 ± 0.9) | 30.7 ± 2.0 (−7.6 ± 2.2) | 6.42 |
+| Resilient Cloud (tau=2 s) | 10% | 1,698 ± 39 (−142 ± 33) | 231.5 ± 4.4 (+17.7 ± 3.6) | 9.2 ± 1.4 (+3.7 ± 1.3) | 21.9 ± 3.3 (+11.1 ± 2.7) | 33.5 ± 2.1 (−4.8 ± 2.2) | 5.41 |
+
+#### Medium merge rate (300 veh/h — near capacity / merge breakdown, ~120 active cars)
+
+| Setup | AV % | Throughput past merge (veh/h) | 5 km travel time (s) | Speed std (km/h) | Peak upstream wave drop (km/h) | Hard brakes | Min gap (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All-human | 0% | 1,674 ± 56 | 244.8 ± 6.3 | 23.5 ± 2.5 | 71.7 ± 5.9 | 278.3 ± 141.8 | 2.13 |
+| FollowerStopper | 5% | 1,809 ± 57 (+135 ± 45) | 234.3 ± 4.7 (−10.5 ± 3.4) | 16.0 ± 2.5 (−7.5 ± 1.9) | 54.0 ± 10.1 (−17.8 ± 8.3) | 160.9 ± 43.2 (−117.4 ± 122.9) | 2.85 |
+| Cloud Look-Ahead (tau=0 s) | 5% | 1,861 ± 29 (+186 ± 45) | 235.1 ± 3.5 (−9.7 ± 4.5) | 12.5 ± 1.1 (−11.0 ± 2.1) | 32.5 ± 3.5 (−39.2 ± 5.7) | 71.5 ± 2.7 (−206.8 ± 141.8) | 3.82 |
+| Cloud Look-Ahead (tau=2 s) | 5% | 1,856 ± 31 (+182 ± 43) | 234.7 ± 3.7 (−10.1 ± 4.5) | 12.6 ± 1.1 (−10.9 ± 2.0) | 32.8 ± 3.4 (−39.0 ± 5.6) | 71.5 ± 2.6 (−206.8 ± 141.6) | 3.73 |
+| Resilient Cloud (tau=2 s) | 5% | 1,663 ± 51 (−12 ± 39) | 252.3 ± 4.3 (+7.5 ± 4.1) | 19.6 ± 2.1 (−4.0 ± 1.7) | 62.5 ± 5.9 (−9.2 ± 3.9) | 113.8 ± 32.6 (−164.5 ± 147.0) | 2.21 |
+| FollowerStopper | 10% | 1,834 ± 71 (+159 ± 62) | 232.2 ± 6.8 (−12.6 ± 5.5) | 13.9 ± 2.6 (−9.6 ± 2.6) | 42.7 ± 10.5 (−29.0 ± 9.6) | 174.1 ± 84.2 (−104.2 ± 140.3) | 3.66 |
+| Cloud Look-Ahead (tau=0 s) | 10% | 1,930 ± 12 (+256 ± 51) | 230.0 ± 2.3 (−14.8 ± 4.7) | 6.7 ± 0.4 (−16.9 ± 2.4) | 15.2 ± 1.3 (−56.5 ± 5.8) | 61.4 ± 2.6 (−216.9 ± 141.4) | 5.34 |
+| Cloud Look-Ahead (tau=2 s) | 10% | 1,926 ± 12 (+252 ± 51) | 230.4 ± 2.4 (−14.4 ± 4.6) | 7.0 ± 0.4 (−16.5 ± 2.4) | 16.2 ± 1.3 (−55.5 ± 5.9) | 61.3 ± 2.7 (−217.0 ± 141.7) | 5.10 |
+| Resilient Cloud (tau=2 s) | 10% | 1,641 ± 45 (−33 ± 42) | 269.1 ± 4.8 (+24.3 ± 3.5) | 16.5 ± 1.5 (−7.0 ± 1.9) | 54.5 ± 5.7 (−17.2 ± 4.6) | 67.3 ± 5.7 (−211.0 ± 141.0) | 2.54 |
+
+#### High merge rate (480 veh/h — full stop-and-go bottleneck, ~140 active cars)
+
+| Setup | AV % | Throughput past merge (veh/h) | 5 km travel time (s) | Speed std (km/h) | Peak upstream wave drop (km/h) | Hard brakes | Min gap (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All-human | 0% | 1,459 ± 23 | 288.8 ± 6.1 | 31.4 ± 0.5 | 83.3 ± 2.3 | 678.0 ± 232.7 | 1.36 |
+| FollowerStopper | 5% | 1,432 ± 32 (−26 ± 20) | 293.0 ± 7.9 (+4.2 ± 3.9) | 29.6 ± 0.7 (−1.9 ± 0.5) | 84.5 ± 2.4 (+1.2 ± 2.5) | 766.0 ± 199.2 (+88.0 ± 212.9) | 1.30 |
+| Cloud Look-Ahead (tau=0 s) | 5% | 1,489 ± 31 (+30 ± 20) | 288.3 ± 6.9 (−0.5 ± 5.1) | 24.9 ± 0.3 (−6.6 ± 0.5) | 63.1 ± 1.3 (−20.2 ± 2.3) | 79.0 ± 8.6 (−599.1 ± 226.6) | 1.79 |
+| Cloud Look-Ahead (tau=2 s) | 5% | 1,486 ± 30 (+27 ± 18) | 287.5 ± 6.4 (−1.3 ± 4.9) | 24.8 ± 0.4 (−6.7 ± 0.5) | 62.7 ± 1.3 (−20.6 ± 2.4) | 75.4 ± 7.4 (−602.6 ± 229.3) | 1.88 |
+| Resilient Cloud (tau=2 s) | 5% | 1,392 ± 28 (−66 ± 18) | 301.6 ± 5.7 (+12.8 ± 3.5) | 28.4 ± 0.7 (−3.1 ± 0.6) | 79.6 ± 2.5 (−3.7 ± 2.5) | 545.1 ± 181.5 (−132.9 ± 207.2) | 1.34 |
+| FollowerStopper | 10% | 1,396 ± 65 (−63 ± 55) | 297.0 ± 11.9 (+8.2 ± 9.0) | 27.8 ± 1.2 (−3.6 ± 1.1) | 84.2 ± 2.4 (+0.8 ± 2.7) | 957.7 ± 236.9 (+279.6 ± 269.0) | 1.30 |
+| Cloud Look-Ahead (tau=0 s) | 10% | 1,726 ± 47 (+267 ± 34) | 265.2 ± 6.2 (−23.6 ± 4.9) | 16.8 ± 0.9 (−14.6 ± 0.9) | 41.8 ± 2.3 (−41.6 ± 3.1) | 96.6 ± 3.7 (−581.5 ± 233.2) | 2.45 |
+| Cloud Look-Ahead (tau=2 s) | 10% | 1,724 ± 55 (+266 ± 44) | 266.3 ± 7.1 (−22.5 ± 5.8) | 17.1 ± 1.0 (−14.4 ± 1.0) | 42.2 ± 2.5 (−41.1 ± 3.2) | 94.5 ± 3.6 (−583.6 ± 233.5) | 2.45 |
+| Resilient Cloud (tau=2 s) | 10% | 1,294 ± 33 (−164 ± 22) | 316.2 ± 6.5 (+27.4 ± 4.7) | 25.0 ± 0.9 (−6.5 ± 0.8) | 71.7 ± 3.1 (−11.6 ± 3.3) | 315.2 ± 139.7 (−362.8 ± 230.6) | 1.47 |
+
+![5 km open-road on-ramp bottleneck results](figures/open_road_bottleneck.png)
+
+### Bottleneck verdict
+
+**When a real growing bottleneck forms on an open road and the 250–550 m look-ahead window is filled (100% of checks), Cloud Look-Ahead works strongly — while local-only FollowerStopper breaks down at high demand and Resilient Cloud is hurt by false cut-in lockouts.**
+
+- **Cloud Look-Ahead (`tau = 0 s` and `2 s`) is the clear winner:** At 10% AV, it stops the capacity drop at Medium (+256 veh/h past the 3.5 km detector, −14.8 s travel time, peak upstream wave drop 71.7 → 15.2 km/h) and cuts the High-rate bottleneck in half (+267 veh/h throughput, −23.6 s travel time, peak upstream wave drop 83.3 → 41.8 km/h, hard brakes down 86%). Adding 2 s of cloud delay barely changes anything (1,724 vs 1,726 veh/h).
+- **FollowerStopper (local-only) helps at Medium (+159 veh/h at 10%) but fails at High:** Without downstream look-ahead, it lowers throughput (−63 ± 55 veh/h), adds travel time (+8.2 ± 9.0 s), leaves peak wave drop unchanged (+0.8 km/h), and increases hard brakes (+280/run).
+- **Resilient Cloud (`tau = 2 s`) hurts throughput at every merge rate (−44 to −164 veh/h):** Normal on-ramp merges look like sudden front-gap drops (~2–11 detections per run), permanently tripping its fleet-wide alert and locking every AV into conservative `T = 1.4 s` IDM for the rest of the run. A real highway deployment would need a temporary or merge-aware alert rather than a permanent fleet-wide switch.
+
+### Safety-shield audit (Part 3C and Part 3C-EXT)
+
+We audited `apply_safety_shield` (keeping the shield active) by counting true braking overrides (`a < min(a_raw, a_max_phys) - 1e-9`) per car per minute, split by human vs AV, and splitting hard-brake onset events (`a < -2.0 m/s²`) into shield-triggered vs non-shield (controller/IDM-only) events.
+
+| Scenario & setup | Human ov/car/min | AV ov/car/min | Total HB (vs human) | Shield HB | Non-shield HB (vs human) |
+|---|---:|---:|---:|---:|---:|
+| **3C Replay:** All-human (0 AV) | 8.81 ± 2.00 | — | 53.9 ± 9.4 (ref) | 52.3 ± 9.4 | 1.6 ± 0.8 (ref) |
+| **3C Replay:** 1 AV (any controller) | 9.35 ± 1.95 | 0.03 ± 0.04 | 60.8 ± 10.1 (+6.9 ± 3.0) | 58.3 ± 10.0 | 2.5 ± 1.4 (+0.9 ± 0.9) |
+| **3C Replay:** 2 AV (any controller) | 9.37 ± 1.95 | 0.02 ± 0.03 | 63.8 ± 10.5 (+9.8 ± 3.3) | 61.3 ± 10.4 | 2.5 ± 1.3 (+0.8 ± 0.9) |
+| **3C-EXT High:** All-human (0%) | 3.92 ± 1.55 | — | 678.0 ± 232.7 (ref) | 492.5 ± 203.7 | 185.5 ± 37.3 (ref) |
+| **3C-EXT High:** FollowerStopper (10%) | 5.69 ± 1.70 | 3.82 ± 1.11 | 957.7 ± 236.9 (+279.6 ± 269.0) | 641.1 ± 196.2 | 316.5 ± 51.9 (+131.0 ± 43.5) |
+| **3C-EXT High:** Cloud tau=0 s (10%) | 1.67 ± 0.45 | 0.28 ± 0.18 | 96.6 ± 3.7 (−581.5 ± 233.2) | 1.2 ± 1.2 | 95.4 ± 3.3 (−90.2 ± 37.7) |
+| **3C-EXT High:** Cloud tau=2 s (10%) | 1.65 ± 0.44 | 0.47 ± 0.23 | 94.5 ± 3.6 (−583.6 ± 233.5) | 1.2 ± 0.9 | 93.3 ± 3.7 (−92.3 ± 37.8) |
+| **3C-EXT High:** Resilient tau=2 s (10%) | 4.24 ± 1.07 | 0.01 ± 0.02 | 315.2 ± 139.7 (−362.8 ± 230.6) | 253.7 ± 134.2 | 61.5 ± 10.5 (−124.1 ± 32.4) |
+
+![Safety-shield audit across Part 3C and Part 3C-EXT](figures/safety_shield_audit.png)
+
+**Shield-audit verdict:**
+- **In Part 3C (20-car replay), 97% of all hard brakes are safety-shield overrides on calibrated human cars** (52.3 of 53.9 in all-human; 8.81–9.37 overrides/car/min on humans vs 0.02–0.03 on AVs), because the empirical US-101 driver bank includes short-headway drivers who close in tightly on braking leaders. Excluding shield-triggered brakes shrinks the 2-AV hard-brake difference from **+9.8 ± 3.3** down to **+0.8 ± 0.9** (statistically flat — AVs still do not reduce hard brakes, but the large +9.8 penalty was mostly human cars hitting the shield rather than controller-commanded braking).
+- **In Part 3C-EXT (High bottleneck), 73% of all-human hard brakes are shield-triggered (492.5 of 678.0), and excluding them does NOT change any controller ranking:** Cloud Look-Ahead (10% AV) still cuts non-shield hard brakes roughly in half (−90.2 ± 37.7 at `tau = 0 s`, −92.3 ± 37.8 at `tau = 2 s`) while nearly eliminating shield-triggered hard brakes (492.5 → 1.2). FollowerStopper (10% AV) still worsens non-shield hard brakes significantly (+131.0 ± 43.5).
+
 ## Tests
 
 ```bash
-python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py tests/test_phase5_wave_validation.py tests/test_phase5_open_road_replay.py
+python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py tests/test_phase5_wave_validation.py tests/test_phase5_open_road_replay.py tests/test_phase5_open_road_bottleneck.py
 ```

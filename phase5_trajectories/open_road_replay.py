@@ -345,11 +345,25 @@ def simulate_platoon(
     hist_v = [np.r_[lv[0], v]]
     resilient = ResilientCloudController() if controller == "resilient_cloud" else None
 
+    av_mask = np.zeros(n, dtype=bool)
+    if len(av_idx) > 0 and controller != "human":
+        av_mask[av_idx] = True
+    human_mask = ~av_mask
+
     hard_brakes = 0
+    hard_brakes_shield = 0
+    hard_brakes_non_shield = 0
+    hard_brakes_human = 0
+    hard_brakes_av = 0
+    hard_brakes_human_non_shield = 0
+    hard_brakes_av_non_shield = 0
     was_hard = np.zeros(n, dtype=bool)
     min_gap = float("inf")
     collisions = 0
     shield_hits = 0
+    shield_overrides_human = 0
+    shield_overrides_av = 0
+    scored_steps = 0
     cloud_hits = 0
     cloud_checks = 0
     preroll_change = 0.0
@@ -407,9 +421,21 @@ def simulate_platoon(
         a_raw = a
         a = apply_safety_shield(a, v, gap, front_v, DT_S, A_EMERGENCY_MIN, A_MAX_PHYS)
         if scored:
+            scored_steps += 1
             shield_hits += int(np.sum(a < a_raw - 1e-9))
+            # True braking override by safety shield (excludes positive-accel cap at A_MAX_PHYS)
+            shield_override = a < np.minimum(a_raw, A_MAX_PHYS) - 1e-9
+            shield_overrides_human += int(np.sum(shield_override & human_mask))
+            shield_overrides_av += int(np.sum(shield_override & av_mask))
             is_hb = a < HARD_BRAKE_THRESHOLD
-            hard_brakes += int(np.sum(is_hb & ~was_hard))
+            hb_onset = is_hb & ~was_hard
+            hard_brakes += int(np.sum(hb_onset))
+            hard_brakes_shield += int(np.sum(hb_onset & shield_override))
+            hard_brakes_non_shield += int(np.sum(hb_onset & ~shield_override))
+            hard_brakes_human += int(np.sum(hb_onset & human_mask))
+            hard_brakes_av += int(np.sum(hb_onset & av_mask))
+            hard_brakes_human_non_shield += int(np.sum(hb_onset & ~shield_override & human_mask))
+            hard_brakes_av_non_shield += int(np.sum(hb_onset & ~shield_override & av_mask))
             was_hard = is_hb
 
         v_next = np.maximum(0.0, v + a * DT_S)
@@ -447,6 +473,24 @@ def simulate_platoon(
         "collisions": float(collisions),
         "min_gap_m": float(min_gap),
         "safety_shield_activations": float(shield_hits),
+        "shield_overrides_total": float(shield_overrides_human + shield_overrides_av),
+        "shield_overrides_human": float(shield_overrides_human),
+        "shield_overrides_av": float(shield_overrides_av),
+        "shield_override_rate_per_car_min": float(
+            (shield_overrides_human + shield_overrides_av) / max(n * scored_steps * DT_S / 60.0, 1e-9)
+        ),
+        "shield_override_rate_human_per_car_min": float(
+            shield_overrides_human / (int(np.sum(human_mask)) * scored_steps * DT_S / 60.0)
+        ) if int(np.sum(human_mask)) > 0 and scored_steps > 0 else float("nan"),
+        "shield_override_rate_av_per_car_min": float(
+            shield_overrides_av / (int(np.sum(av_mask)) * scored_steps * DT_S / 60.0)
+        ) if int(np.sum(av_mask)) > 0 and scored_steps > 0 else float("nan"),
+        "hard_brake_events_shield": float(hard_brakes_shield),
+        "hard_brake_events_non_shield": float(hard_brakes_non_shield),
+        "hard_brake_events_human": float(hard_brakes_human),
+        "hard_brake_events_av": float(hard_brakes_av),
+        "hard_brake_events_human_non_shield": float(hard_brakes_human_non_shield),
+        "hard_brake_events_av_non_shield": float(hard_brakes_av_non_shield),
         "cloud_window_hit_fraction": float(cloud_hits / cloud_checks) if cloud_checks else float("nan"),
         "resilient_cutin_detections": float(resilient.cutin_detections) if resilient is not None else 0.0,
         "scored_duration_s": float((len(vs) - 1) * DT_S),
