@@ -1,0 +1,1237 @@
+{
+  "milestone": "5E Part 2",
+  "n_seeds": 30,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "n_runs": 360,
+  "total_collisions": 0,
+  "elapsed_s": 77.87,
+  "aggregates": {
+    "human": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1458.75,
+        "std": 61.24,
+        "ci95": 22.867,
+        "ci95_low": 1435.883,
+        "ci95_high": 1481.617
+      },
+      "travel_time_s": {
+        "mean": 288.801,
+        "std": 16.257,
+        "ci95": 6.07,
+        "ci95_low": 282.73,
+        "ci95_high": 294.871
+      },
+      "speed_std_kmh": {
+        "mean": 31.433,
+        "std": 1.249,
+        "ci95": 0.466,
+        "ci95_low": 30.966,
+        "ci95_high": 31.899
+      },
+      "hard_brakes": {
+        "mean": 678.033,
+        "std": 623.267,
+        "ci95": 232.732,
+        "ci95_low": 445.302,
+        "ci95_high": 910.765
+      },
+      "hard_brakes_non_shield": {
+        "mean": 185.533,
+        "std": 99.976,
+        "ci95": 37.332,
+        "ci95_low": 148.202,
+        "ci95_high": 222.865
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 1.358,
+        "std": 0.296,
+        "ci95": 0.111,
+        "ci95_low": 1.248,
+        "ci95_high": 1.469
+      }
+    },
+    "cloud_lookahead": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "exact_map_pm100": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "offset_m200": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1473.25,
+        "std": 88.8,
+        "ci95": 33.158,
+        "ci95_low": 1440.092,
+        "ci95_high": 1506.408
+      },
+      "travel_time_s": {
+        "mean": 292.397,
+        "std": 18.246,
+        "ci95": 6.813,
+        "ci95_low": 285.584,
+        "ci95_high": 299.21
+      },
+      "speed_std_kmh": {
+        "mean": 20.071,
+        "std": 1.2,
+        "ci95": 0.448,
+        "ci95_low": 19.623,
+        "ci95_high": 20.519
+      },
+      "hard_brakes": {
+        "mean": 79.767,
+        "std": 13.093,
+        "ci95": 4.889,
+        "ci95_low": 74.878,
+        "ci95_high": 84.656
+      },
+      "hard_brakes_non_shield": {
+        "mean": 77.533,
+        "std": 12.706,
+        "ci95": 4.744,
+        "ci95_low": 72.789,
+        "ci95_high": 82.278
+      },
+      "false_alerts": {
+        "mean": 19.133,
+        "std": 3.803,
+        "ci95": 1.42,
+        "ci95_low": 17.713,
+        "ci95_high": 20.553
+      },
+      "ignored_merge_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 2.011,
+        "std": 0.32,
+        "ci95": 0.12,
+        "ci95_low": 1.891,
+        "ci95_high": 2.13
+      }
+    },
+    "offset_m100": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "offset_m50": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "offset_p50": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "offset_p100": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "offset_p200": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1473.25,
+        "std": 88.8,
+        "ci95": 33.158,
+        "ci95_low": 1440.092,
+        "ci95_high": 1506.408
+      },
+      "travel_time_s": {
+        "mean": 292.397,
+        "std": 18.246,
+        "ci95": 6.813,
+        "ci95_low": 285.584,
+        "ci95_high": 299.21
+      },
+      "speed_std_kmh": {
+        "mean": 20.071,
+        "std": 1.2,
+        "ci95": 0.448,
+        "ci95_low": 19.623,
+        "ci95_high": 20.519
+      },
+      "hard_brakes": {
+        "mean": 79.767,
+        "std": 13.093,
+        "ci95": 4.889,
+        "ci95_low": 74.878,
+        "ci95_high": 84.656
+      },
+      "hard_brakes_non_shield": {
+        "mean": 77.533,
+        "std": 12.706,
+        "ci95": 4.744,
+        "ci95_low": 72.789,
+        "ci95_high": 82.278
+      },
+      "false_alerts": {
+        "mean": 19.133,
+        "std": 3.803,
+        "ci95": 1.42,
+        "ci95_low": 17.713,
+        "ci95_high": 20.553
+      },
+      "ignored_merge_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 2.011,
+        "std": 0.32,
+        "ci95": 0.12,
+        "ci95_low": 1.891,
+        "ci95_high": 2.13
+      }
+    },
+    "width_pm50": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "width_pm200": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1724.25,
+        "std": 148.052,
+        "ci95": 55.284,
+        "ci95_low": 1668.966,
+        "ci95_high": 1779.534
+      },
+      "travel_time_s": {
+        "mean": 266.329,
+        "std": 19.146,
+        "ci95": 7.149,
+        "ci95_low": 259.179,
+        "ci95_high": 273.478
+      },
+      "speed_std_kmh": {
+        "mean": 17.055,
+        "std": 2.746,
+        "ci95": 1.025,
+        "ci95_low": 16.029,
+        "ci95_high": 18.08
+      },
+      "hard_brakes": {
+        "mean": 94.467,
+        "std": 9.776,
+        "ci95": 3.65,
+        "ci95_low": 90.816,
+        "ci95_high": 98.117
+      },
+      "hard_brakes_non_shield": {
+        "mean": 93.267,
+        "std": 9.917,
+        "ci95": 3.703,
+        "ci95_low": 89.564,
+        "ci95_high": 96.97
+      },
+      "false_alerts": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "ignored_merge_events": {
+        "mean": 25.7,
+        "std": 5.253,
+        "ci95": 1.962,
+        "ci95_low": 23.738,
+        "ci95_high": 27.662
+      },
+      "min_gap_m": {
+        "mean": 2.451,
+        "std": 0.745,
+        "ci95": 0.278,
+        "ci95_low": 2.173,
+        "ci95_high": 2.73
+      }
+    },
+    "no_merge_map_temp10s": {
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "mean": 1473.25,
+        "std": 88.8,
+        "ci95": 33.158,
+        "ci95_low": 1440.092,
+        "ci95_high": 1506.408
+      },
+      "travel_time_s": {
+        "mean": 292.397,
+        "std": 18.246,
+        "ci95": 6.813,
+        "ci95_low": 285.584,
+        "ci95_high": 299.21
+      },
+      "speed_std_kmh": {
+        "mean": 20.071,
+        "std": 1.2,
+        "ci95": 0.448,
+        "ci95_low": 19.623,
+        "ci95_high": 20.519
+      },
+      "hard_brakes": {
+        "mean": 79.767,
+        "std": 13.093,
+        "ci95": 4.889,
+        "ci95_low": 74.878,
+        "ci95_high": 84.656
+      },
+      "hard_brakes_non_shield": {
+        "mean": 77.533,
+        "std": 12.706,
+        "ci95": 4.744,
+        "ci95_low": 72.789,
+        "ci95_high": 82.278
+      },
+      "false_alerts": {
+        "mean": 19.133,
+        "std": 3.803,
+        "ci95": 1.42,
+        "ci95_low": 17.713,
+        "ci95_high": 20.553
+      },
+      "ignored_merge_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 2.011,
+        "std": 0.32,
+        "ci95": 0.12,
+        "ci95_low": 1.891,
+        "ci95_high": 2.13
+      }
+    }
+  },
+  "paired_vs_human": {
+    "cloud_lookahead": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "exact_map_pm100": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_m200": {
+      "throughput_veh_h": {
+        "mean_diff": 14.5,
+        "ci95": 21.667,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 3.596,
+        "ci95": 4.912,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": -598.267,
+        "ci95": 232.905,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    },
+    "offset_m100": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_m50": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p50": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p100": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p200": {
+      "throughput_veh_h": {
+        "mean_diff": 14.5,
+        "ci95": 21.667,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 3.596,
+        "ci95": 4.912,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": -598.267,
+        "ci95": 232.905,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    },
+    "width_pm50": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "width_pm200": {
+      "throughput_veh_h": {
+        "mean_diff": 265.5,
+        "ci95": 43.929,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": -22.472,
+        "ci95": 5.804,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -583.567,
+        "ci95": 233.545,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "no_merge_map_temp10s": {
+      "throughput_veh_h": {
+        "mean_diff": 14.5,
+        "ci95": 21.667,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 3.596,
+        "ci95": 4.912,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": -598.267,
+        "ci95": 232.905,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    }
+  },
+  "paired_vs_exact_map": {
+    "cloud_lookahead": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "exact_map_pm100": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_m200": {
+      "throughput_veh_h": {
+        "mean_diff": -251.0,
+        "ci95": 43.191,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": 26.068,
+        "ci95": 4.869,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -14.7,
+        "ci95": 4.804,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    },
+    "offset_m100": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_m50": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p50": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p100": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "offset_p200": {
+      "throughput_veh_h": {
+        "mean_diff": -251.0,
+        "ci95": 43.191,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": 26.068,
+        "ci95": 4.869,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -14.7,
+        "ci95": 4.804,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    },
+    "width_pm50": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "width_pm200": {
+      "throughput_veh_h": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "travel_time_s": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "hard_brakes": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      },
+      "false_alerts": {
+        "mean_diff": 0.0,
+        "ci95": 0.0,
+        "significant": false
+      }
+    },
+    "no_merge_map_temp10s": {
+      "throughput_veh_h": {
+        "mean_diff": -251.0,
+        "ci95": 43.191,
+        "significant": true
+      },
+      "travel_time_s": {
+        "mean_diff": 26.068,
+        "ci95": 4.869,
+        "significant": true
+      },
+      "hard_brakes": {
+        "mean_diff": -14.7,
+        "ci95": 4.804,
+        "significant": true
+      },
+      "false_alerts": {
+        "mean_diff": 19.133,
+        "ci95": 1.42,
+        "significant": true
+      }
+    }
+  }
+}
