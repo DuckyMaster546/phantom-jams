@@ -173,8 +173,73 @@ python phase3_adversarial/run_adversarial.py --driver-params calibrated --seeds 
 python phase4_multilane/run_benchmarks.py --driver-params calibrated --seeds 42 43
 ```
 
+---
+
+## Milestone 3A: Wave validation (Real US-101 vs Default Sim vs Calibrated Sim)
+
+```bash
+python phase5_trajectories/wave_validation.py
+```
+
+Writes `results/phase5/wave_validation.json`, `results/phase5/wave_validation.csv`, and `figures/wave_validation_spacetime.png`.
+
+### Method (one shared measurement function)
+
+Both real highway trajectories (smoothed at `T = 1.0 s`) and simulated 10 Hz trajectories are binned onto the **exact same** 2D space-time speed grid (`dt = 1.0 s`, `dx = 10.0 m`) and passed to the same `measure_waves()` function in `phase5_trajectories/wave_validation.py`:
+
+- **Backward wave propagation speed (km/h, negative = upstream)**: multi-lag spatial cross-correlation of detrended speed anomalies over lags `10, 15, 20, 25, 30 s`, searching `-35` to `-3 km/h` at `0.25 km/h` resolution via continuous linear interpolation (periodic wrap on the ring road; valid interior overlap on the open US-101 section).
+- **Oscillation period (s)**: dominant spectral peak of the spatially averaged Hann-windowed periodogram of per-station speed series in `[20 s, 300 s]`.
+- **Speed-drop amplitude (km/h)**: `p90 − p10` of the space-time speed grid, alongside mean speed, speed std, and jam fraction (`%` of cells `< 20 km/h`).
+- **Geometry caveat**: The simulator runs a `2,000 m` closed 1-lane loop with no merges or lane changes, whereas NGSIM US-101 is a `640 m` open 5-lane freeway section with active weaving and ramps. Open-road platoon replay (Part 3C) removes the ring geometry.
+- **I-24 MOTION status**: Blocked pending the repository owner creating an account and accepting the data-use agreement at `i24motion.org` (no account was created). `evaluate_open_corridor_dataframe()` is ready for I-24 trajectories to slot in later.
+
+### Real US-101 vs Simulator wave table (30 paired seeds 42–71, 600 s runs, final 400 s scored)
+
+| Source | Density (veh/km) | Mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) | Period (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Real US-101 Period 1 (7:50–8:05, 5 lanes) | 40.5 | 44.9 | 14.0 | 35.6 | 5.9% | 100.0% | −6.0 ± 3.4 | 158 |
+| Real US-101 Period 2 (8:05–8:20, 5 lanes) | 46.5 | 36.1 | 13.2 | 34.4 | 13.0% | 100.0% | **−15.5 ± 1.6** | 178 |
+| **Real US-101 Period 3 (8:20–8:35, 5 lanes)** | **50.4** | **31.3** | **11.7** | **30.6** | **18.2%** | **100.0%** | **−15.4 ± 1.5** | **183** |
+| Real US-101 All (15 lane-periods) | 45.8 | 37.4 | 13.0 | 33.5 | 12.4% | 100.0% | −12.3 ± 2.7 | 173 |
+| Real I-24 MOTION | — | — | — | — | — | — | *Blocked pending owner account / DUA (`i24motion.org`)* | — |
+| Sim — Old default (46 veh/km, US-101 avg) | 46.0 | 56.1 | 30.8 | 89.5 | 17.7% | 100.0% | −11.5 ± 0.2 | 200 |
+| Sim — Calibrated US-101 (46 veh/km, US-101 avg) | 46.0 | 37.7 | 10.3 | 27.9 | 5.3% | 96.7% | −14.8 ± 0.6 | 200 |
+| Sim — Old default (50 veh/km, Period 3 / benchmark) | 50.0 | 52.1 | 31.9 | 88.6 | 21.9% | 100.0% | −11.0 ± 0.1 | 200 |
+| **Sim — Calibrated US-101 (50 veh/km, Period 3 / benchmark)** | **50.0** | **33.6** | **11.2** | **30.5** | **10.3%** | **96.7%** | **−15.3 ± 0.6** | **200** |
+
+**Plain-English verdict:** Neither driver set reproduces real US-101 waves perfectly on a 1-lane closed loop, but **calibrated US-101 drivers reproduce real waves dramatically better than the old defaults**. At 50 veh/km (matching US-101 Period 3's 50.4 veh/km), calibrated drivers match real backward wave speed (−15.3 vs −15.4 km/h), speed drop (30.5 vs 30.6 km/h), and speed std (11.2 vs 11.7 km/h) closely, whereas the old defaults produce waves that move too slowly (−11.0 km/h) and swing nearly 3× too violently (88.6 km/h p90−p10). The main remaining gap is that on a clean 1-lane ring without merges or lane changes, calibrated drivers spend less time below 20 km/h (10.3% vs 18.2% in Period 3, and 5.3% vs 12.4% at 46 veh/km).
+
+![Real US-101 vs Default Sim vs Calibrated Sim space-time speed field](figures/wave_validation_spacetime.png)
+
+---
+
+## Milestone 3B: All-human density sweep (40–80 veh/km, 30 paired seeds)
+
+```bash
+python phase5_trajectories/density_sweep.py
+```
+
+Writes `results/phase5/density_sweep.json`, `results/phase5/density_sweep.csv`, and `figures/density_sweep.png`. All runs had **0 collisions**.
+
+| Driver set | Density (veh/km) | Mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Hard brakes / run | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Old default | 40 | 61.3 | 24.0 | 63.7 | 419.4 | 8.4% | 100.0% | −11.5 ± 0.9 |
+| Old default | 50 | 52.1 | 31.9 | 88.6 | 758.1 | 21.9% | 100.0% | −11.0 ± 0.1 |
+| Old default | 60 | 40.2 | 29.8 | 79.9 | 1,118.8 | 31.7% | 100.0% | −10.8 ± 0.1 |
+| Old default | 70 | 29.8 | 25.2 | 67.1 | 1,548.5 | 40.8% | 100.0% | −10.9 ± 0.1 |
+| Old default | 80 | 21.4 | 19.9 | 51.9 | 1,991.3 | 51.2% | 100.0% | −10.9 ± 0.0 |
+| Calibrated US-101 | 40 | 45.4 | 8.7 | 23.5 | 30.5 | 1.0% | 93.3% | −12.8 ± 0.8 |
+| Calibrated US-101 | 50 | 33.6 | 11.2 | 30.5 | 252.7 | 10.3% | 96.7% | −15.3 ± 0.6 |
+| **Calibrated US-101** | **60** | **25.5** | **13.3** | **37.0** | **1,434.8** | **36.0%** | **100.0%** | **−16.2 ± 0.4** |
+| Calibrated US-101 | 70 | 19.2 | 13.4 | 36.5 | 3,431.8 | 54.5% | 100.0% | −16.0 ± 0.5 |
+| Calibrated US-101 | 80 | 13.7 | 11.6 | 30.2 | 6,403.4 | 69.3% | 100.0% | −15.7 ± 0.4 |
+
+**Identified calibrated jam density for Part 3D benchmarks:** **60 veh/km** is the lowest tested density where calibrated US-101 drivers reliably form heavy stop-and-go jams across **100.0% (30/30)** of seeds (`36.0%` jam fraction, `13.3 km/h` speed std, `1,434.8` hard brakes/run, wave speed `−16.2 ± 0.4 km/h`).
+
+![Phase 5 density sweep 40-80 veh/km](figures/density_sweep.png)
+
 ## Tests
 
 ```bash
-python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py
+python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py tests/test_phase5_wave_validation.py
 ```
