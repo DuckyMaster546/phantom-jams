@@ -17,9 +17,16 @@ Method
    [-35.0, -3.0] km/h at 0.25 km/h resolution via continuous linear
    interpolation in x (periodic wrap for ring roads; valid interior overlap
    for open highway sections).
-3. Oscillation period (s): dominant spectral peak of the spatially averaged
-   Hann-windowed periodogram of per-station detrended speed series in
-   [20 s, min(300 s, 0.75 * T_total)].
+3. Oscillation period (s): detrended temporal autocorrelation of each
+   fixed-position speed series (linear detrend, unbiased normalization),
+   averaged across positions weighted by each position's variance. The
+   period is the lag of the first prominent positive autocorrelation peak
+   after the first zero-crossing, refined with parabolic interpolation, so
+   it does not snap to FFT bins. Alongside it we report
+   n_cycles = scored_window_s / period_s and flag estimates with fewer than
+   3 cycles as low-confidence. DIAGNOSTIC ONLY: on the 2,000 m closed ring
+   the period is set by the ring lap time L / |c| divided by the number of
+   jams on the ring, so it is never used to claim a real-vs-sim match.
 4. Speed-drop amplitude (km/h): p90 - p10 of the space-time speed field,
    alongside mean speed, speed std, and jam fraction (% cells < 20 km/h).
 
@@ -98,8 +105,19 @@ US101_PERIOD_NAMES = {
 }
 
 SIM_SEEDS = tuple(range(42, 72))  # 30 paired seeds matching Phases 2-4
-SIM_DURATION_S = 600.0
+# Long runs so the autocorrelation period estimator sees several cycles:
+# 3,600 s total minus 200 s warmup = 3,400 s scored window (a ~655 s ring
+# lap gives ~5 cycles). Wave metrics use this long window.
+SIM_DURATION_S = 3600.0
 SIM_WARMUP_S = 200.0
+# Canonical highway_env.py benchmark window (CorridorConfig defaults):
+# duration 420 s, warmup 200 s -> 220 s scored. Vehicle-weighted simulator
+# metrics (mean speed, speed std, hard brakes) are taken from this window so
+# they match PR #20 and the Phase 2-4 benchmarks exactly.
+CANONICAL_DURATION_S = 420.0
+CANONICAL_WARMUP_S = 200.0
+MIN_CONFIDENT_CYCLES = 3.0
+EARLY_WINDOW_S = 400.0  # PR #21 scored window (t in [200, 600] s)
 SIM_ROAD_LENGTH_M = 2000.0
 
 I24_MOTION_STATUS = {
@@ -124,7 +142,10 @@ class WaveMetrics:
     raw_wave_speed_kmh: float      # peak-correlation speed even if weak
     wave_corr_peak: float          # mean multi-lag Pearson r at peak speed
     wave_r2: float                 # max(0, wave_corr_peak)^2
-    oscillation_period_s: float    # dominant spectral period (s); NaN if flat
+    oscillation_period_s: float    # autocorrelation period (s); NaN if none; diagnostic only
+    period_cycles: float           # scored_window_s / oscillation_period_s
+    period_low_confidence: bool    # True if period_cycles < 3 (or no period found)
+    scored_duration_s: float       # length of the scored window (s)
     speed_drop_kmh: float          # p90 - p10 (km/h)
     mean_speed_kmh: float
     speed_std_kmh: float
@@ -198,6 +219,77 @@ def bin_trajectories_to_grid(
             row[nans] = np.interp(x_idx[nans], x_idx[~nans], row[~nans])
 
     return grid, coverage
+
+
+def estimate_oscillation_period_s(
+    speed_grid: np.ndarray,
+    dt_s: float = DEFAULT_DT_S,
+    min_period_s: float = 20.0,
+    max_period_fraction: float = 0.75,
+    min_peak_height: float = 0.05,
+) -> float:
+    """Continuous oscillation-period estimate from temporal autocorrelation.
+
+    Each fixed-position speed series is linearly detrended. Its
+    autocorrelation is computed with an FFT, normalized by the number of
+    overlapping samples (unbiased) and by its lag-0 value, and averaged
+    across positions with weights equal to each position's variance.
+
+    The period is the lag of the first prominent positive peak after the
+    first zero-crossing of the averaged autocorrelation, refined by
+    parabolic interpolation through the peak and its two neighbours. Unlike
+    an unpadded periodogram, this does not snap to coarse FFT bins.
+    Lags are searched from min_period_s up to max_period_fraction of the
+    window. Returns NaN when no positive peak is found.
+    """
+    grid = np.asarray(speed_grid, dtype=float)
+    nt, nx = grid.shape
+    cols = []
+    for j in range(nx):
+        col = grid[:, j]
+        good = np.isfinite(col)
+        if good.sum() < 4:
+            continue
+        if not good.all():
+            idx = np.arange(nt)
+            col = np.interp(idx, idx[good], col[good])
+        cols.append(col)
+    if not cols:
+        return float("nan")
+    a = np.asarray(cols).T
+    t = np.arange(nt, dtype=float)
+    # linear detrend per column
+    tc = t - t.mean()
+    slope = (tc[:, None] * (a - a.mean(axis=0))).sum(axis=0) / np.sum(tc * tc)
+    a = a - a.mean(axis=0) - tc[:, None] * slope
+    var = np.var(a, axis=0)
+    if float(var.sum()) <= 1e-12:
+        return float("nan")
+    nfft = 1 << int(np.ceil(np.log2(2 * nt)))
+    F = np.fft.rfft(a, n=nfft, axis=0)
+    ac = np.fft.irfft(np.abs(F) ** 2, n=nfft, axis=0)[:nt]
+    ac = ac / np.arange(nt, 0, -1)[:, None]
+    ac0 = np.where(ac[0] > 0, ac[0], 1.0)
+    ac = ac / ac0[None, :]
+    r = (ac * var).sum(axis=1) / var.sum()
+
+    max_lag = int(min(nt - 2, np.floor(max_period_fraction * nt)))
+    z = None
+    for k in range(1, max_lag + 1):
+        if r[k] <= 0.0:
+            z = k
+            break
+    if z is None:
+        return float("nan")
+    min_lag = max(2, int(np.ceil(min_period_s / dt_s)))
+    for k in range(max(z + 1, min_lag), max_lag + 1):
+        if r[k] > r[k - 1] and r[k] >= r[k + 1] and r[k] >= min_peak_height:
+            y0, y1, y2 = r[k - 1], r[k], r[k + 1]
+            denom = y0 - 2.0 * y1 + y2
+            off = 0.5 * (y0 - y2) / denom if denom != 0 else 0.0
+            off = float(np.clip(off, -1.0, 1.0))
+            return float((k + off) * dt_s)
+    return float("nan")
 
 
 def measure_waves(
@@ -291,19 +383,18 @@ def measure_waves(
     )
     wave_c = raw_c if wave_detected else float("nan")
 
-    a_t = np.nan_to_num(grid - np.nanmean(grid, axis=0, keepdims=True), nan=0.0)
-    win = np.hanning(nt)[:, None]
-    spec = np.abs(np.fft.rfft(a_t * win, axis=0)) ** 2
-    psd = np.mean(spec, axis=1)
-    freqs = np.fft.rfftfreq(nt, d=dt_s)
-    max_period = min(300.0, nt * dt_s * 0.75)
-    min_period = 20.0
-    band = (freqs >= 1.0 / max_period) & (freqs <= 1.0 / min_period)
-    if np.any(band) and float(np.max(psd[band])) > 1e-10 and std_v > 0.5:
-        f_dom = float(freqs[band][int(np.argmax(psd[band]))])
-        period_s = 1.0 / f_dom
+    scored_duration_s = float(nt * dt_s)
+    if std_v > 0.5:
+        period_s = estimate_oscillation_period_s(grid, dt_s=dt_s)
     else:
         period_s = float("nan")
+    if np.isfinite(period_s) and period_s > 0:
+        period_cycles = scored_duration_s / period_s
+    else:
+        period_cycles = float("nan")
+    period_low_confidence = bool(
+        (not np.isfinite(period_cycles)) or period_cycles < MIN_CONFIDENT_CYCLES
+    )
 
     return WaveMetrics(
         wave_detected=wave_detected,
@@ -312,6 +403,9 @@ def measure_waves(
         wave_corr_peak=corr_peak,
         wave_r2=wave_r2,
         oscillation_period_s=period_s,
+        period_cycles=period_cycles,
+        period_low_confidence=period_low_confidence,
+        scored_duration_s=scored_duration_s,
         speed_drop_kmh=amp,
         mean_speed_kmh=mean_v,
         speed_std_kmh=std_v,
@@ -439,6 +533,20 @@ def run_one_sim_wave(args: tuple[int, int, str, float, float, float]) -> dict:
         record_trajectories=True,
         record_stride=1,  # 10 Hz, identical to NGSIM US-101
     )
+    # Canonical vehicle-weighted simulator metrics from highway_env.py on the
+    # standard benchmark window (420 s run, scored t in [200, 420] s).
+    canon = run_simulation(
+        CorridorConfig(
+            n_cars=n_cars,
+            road_length_m=road_length_m,
+            duration_s=CANONICAL_DURATION_S,
+            warmup_s=CANONICAL_WARMUP_S,
+            seed=seed,
+            driver_params=driver_params,
+        ),
+        controller="human",
+        penetration_rate=0.0,
+    )
     mask = res.t_hist >= warmup_s
     t_flat = np.repeat(res.t_hist[mask], n_cars)
     x_flat = res.x_hist[mask].ravel()
@@ -455,17 +563,62 @@ def run_one_sim_wave(args: tuple[int, int, str, float, float, float]) -> dict:
         t_max=duration_s,
     )
     wm = measure_waves(grid, dt_s=DEFAULT_DT_S, dx_m=DEFAULT_DX_M, periodic=True, grid_coverage=cov)
-    return {
+    out = {
         "seed": seed,
         "n_cars": n_cars,
         "density_veh_per_km": round(n_cars / (road_length_m / 1000.0), 2),
         "driver_params": driver_params,
-        "hard_brake_events": float(res.metrics["hard_brake_events"]),
-        "collisions": float(res.metrics["collisions"]),
-        "sim_mean_speed_kmh": float(res.metrics["mean_speed_kmh"]),
-        "sim_speed_std_kmh": float(res.metrics["speed_std_kmh"]),
+        # Long-window (3,400 s) vehicle-weighted metrics, kept for reference.
+        "long_window_vehicle_mean_speed_kmh": float(res.metrics["mean_speed_kmh"]),
+        "long_window_hard_brake_events": float(res.metrics["hard_brake_events"]),
+        # Canonical vehicle-weighted SimResult metrics (220 s scored window).
+        "vehicle_mean_speed_kmh": float(canon.metrics["mean_speed_kmh"]),
+        "vehicle_speed_std_kmh": float(canon.metrics["speed_std_kmh"]),
+        "hard_brake_events": float(canon.metrics["hard_brake_events"]),
+        "collisions": float(max(res.metrics["collisions"], canon.metrics["collisions"])),
+        # Space-time grid mean speed (same method as real US-101).
+        "grid_mean_speed_kmh": float(wm.mean_speed_kmh),
         **asdict(wm),
     }
+    rec = out
+    # Early window [200, 600] s = the 400 s window scored in PR #21, kept so
+    # the old numbers stay visible next to the long-run numbers.
+    em = (res.t_hist >= warmup_s) & (res.t_hist < warmup_s + EARLY_WINDOW_S)
+    eg, ecov = bin_trajectories_to_grid(
+        np.repeat(res.t_hist[em], n_cars),
+        res.x_hist[em].ravel(),
+        res.v_hist[em].ravel(),
+        dt_s=DEFAULT_DT_S,
+        dx_m=DEFAULT_DX_M,
+        x_min=0.0,
+        x_max=road_length_m,
+        t_min=warmup_s,
+        t_max=warmup_s + EARLY_WINDOW_S,
+    )
+    ew = measure_waves(eg, dt_s=DEFAULT_DT_S, dx_m=DEFAULT_DX_M, periodic=True, grid_coverage=ecov)
+    rec.update({
+        "early_window_wave_detected": bool(ew.wave_detected),
+        "early_window_wave_speed_kmh": float(ew.wave_speed_kmh),
+        "early_window_speed_drop_kmh": float(ew.speed_drop_kmh),
+        "early_window_speed_std_kmh": float(ew.speed_std_kmh),
+        "early_window_jam_fraction": float(ew.jam_fraction),
+        "early_window_grid_mean_speed_kmh": float(ew.mean_speed_kmh),
+    })
+    c = wm.wave_speed_kmh if wm.wave_detected else wm.raw_wave_speed_kmh
+    if np.isfinite(c) and c != 0.0:
+        lap = road_length_m / (abs(c) / 3.6)
+        out_ring = {
+            "ring_lap_time_s": float(lap),
+            "ring_lap_over_period": (
+                float(lap / wm.oscillation_period_s)
+                if np.isfinite(wm.oscillation_period_s) and wm.oscillation_period_s > 0
+                else float("nan")
+            ),
+        }
+    else:
+        out_ring = {"ring_lap_time_s": float("nan"), "ring_lap_over_period": float("nan")}
+    rec.update(out_ring)
+    return rec
 
 
 def summarize_group(label: str, records: list[dict]) -> dict:
@@ -485,7 +638,48 @@ def summarize_group(label: str, records: list[dict]) -> dict:
         "wave_speed_kmh": summarize_ci(r["wave_speed_kmh"] for r in detected),
         "wave_corr_peak": summarize_ci(r["wave_corr_peak"] for r in records),
         "wave_r2": summarize_ci(r["wave_r2"] for r in records),
+        # Period is a diagnostic only (ring period = lap time / number of jams).
         "oscillation_period_s": summarize_ci(r["oscillation_period_s"] for r in detected),
+        "period_cycles": summarize_ci(r["period_cycles"] for r in detected),
+        "period_low_confidence_count": int(sum(1 for r in detected if r["period_low_confidence"])),
+        "period_low_confidence": bool(
+            len(detected) == 0
+            or sum(1 for r in detected if r["period_low_confidence"]) * 2 > len(detected)
+        ),
+        "scored_duration_s": summarize_ci(r["scored_duration_s"] for r in records),
+        "grid_mean_speed_kmh": summarize_ci(r["mean_speed_kmh"] for r in records),
+        "vehicle_mean_speed_kmh": (
+            summarize_ci(r["vehicle_mean_speed_kmh"] for r in records)
+            if records and "vehicle_mean_speed_kmh" in records[0]
+            else None
+        ),
+        "vehicle_speed_std_kmh": (
+            summarize_ci(r["vehicle_speed_std_kmh"] for r in records)
+            if records and "vehicle_speed_std_kmh" in records[0]
+            else None
+        ),
+        "early_window_400s": (
+            {
+                "window_s": [SIM_WARMUP_S, SIM_WARMUP_S + EARLY_WINDOW_S],
+                "wave_detected_pct": round(
+                    100.0 * sum(1 for r in records if r["early_window_wave_detected"]) / max(n_total, 1), 1
+                ),
+                "wave_speed_kmh": summarize_ci(
+                    r["early_window_wave_speed_kmh"] for r in records if r["early_window_wave_detected"]
+                ),
+                "speed_drop_kmh": summarize_ci(r["early_window_speed_drop_kmh"] for r in records),
+                "speed_std_kmh": summarize_ci(r["early_window_speed_std_kmh"] for r in records),
+                "jam_fraction": summarize_ci(r["early_window_jam_fraction"] for r in records),
+                "grid_mean_speed_kmh": summarize_ci(r["early_window_grid_mean_speed_kmh"] for r in records),
+            }
+            if records and "early_window_speed_drop_kmh" in records[0]
+            else None
+        ),
+        "ring_lap_time_s": (
+            summarize_ci(r["ring_lap_time_s"] for r in detected)
+            if detected and "ring_lap_time_s" in detected[0]
+            else None
+        ),
         "hard_brake_events": (
             summarize_ci(r["hard_brake_events"] for r in records)
             if records and "hard_brake_events" in records[0]
@@ -543,6 +737,10 @@ def make_spacetime_figure(
     """Create 3-panel space-time speed comparison on identical 400 s x 560 m scale."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     n_t_plot = min(400, real_grid.shape[0], def_grid_full.shape[0], cal_grid_full.shape[0])
+    # Show a developed-flow slice from the middle of the long simulated run
+    # (the metrics in each panel are computed over the full long window).
+    sim_off = max(0, (min(def_grid_full.shape[0], cal_grid_full.shape[0]) - n_t_plot) // 2)
+    sim_t0 = SIM_WARMUP_S + sim_off * DEFAULT_DT_S
     n_x_plot = real_grid.shape[1]  # 56 bins = 560 m
 
     t_start_real = max(0, (real_grid.shape[0] - n_t_plot) // 2)
@@ -553,13 +751,13 @@ def make_spacetime_figure(
             real_metrics,
         ),
         (
-            f"Sim - Old Default IDM\n(50 veh/km, 560 m slice, seed {def_seed})",
-            def_grid_full[:n_t_plot, :n_x_plot] * 3.6,
+            f"Sim - Old Default IDM\n(50 veh/km, 560 m slice, seed {def_seed}, t = {sim_t0:.0f}-{sim_t0 + n_t_plot:.0f} s)",
+            def_grid_full[sim_off : sim_off + n_t_plot, :n_x_plot] * 3.6,
             def_metrics,
         ),
         (
-            f"Sim - Calibrated US-101 IDM\n(50 veh/km, 560 m slice, seed {cal_seed})",
-            cal_grid_full[:n_t_plot, :n_x_plot] * 3.6,
+            f"Sim - Calibrated US-101 IDM\n(50 veh/km, 560 m slice, seed {cal_seed}, t = {sim_t0:.0f}-{sim_t0 + n_t_plot:.0f} s)",
+            cal_grid_full[sim_off : sim_off + n_t_plot, :n_x_plot] * 3.6,
             cal_metrics,
         ),
     ]
@@ -703,21 +901,31 @@ def run_wave_validation(
     p3 = by_period["period_3"]
     d50 = sim_summaries["sim_default_50"]
     c50 = sim_summaries["sim_calibrated_50"]
+    def _f(summary: dict, key: str) -> float:
+        return float(summary[key]["mean"])
+
+    def _rel(sim: float, real: float) -> float:
+        return abs(sim - real) / abs(real) if real else float("nan")
+
+    compare_keys = ("wave_speed_kmh", "speed_drop_kmh", "speed_std_kmh")
+    err_def = float(np.mean([_rel(_f(d50, k), _f(p3, k)) for k in compare_keys]))
+    err_cal = float(np.mean([_rel(_f(c50, k), _f(p3, k)) for k in compare_keys]))
+    better = "calibrated US-101 drivers" if err_cal < err_def else "old default drivers"
     verdict = (
-        "Neither driver set reproduces real US-101 stop-and-go waves perfectly on a 1-lane closed loop, "
-        "but calibrated US-101 drivers match real wave propagation speed and wave amplitude far more closely "
-        "than the old hand-picked defaults. At 50 veh/km (matching US-101 Period 3's "
-        f"{p3['density_veh_per_km']['mean']:.1f} veh/km), real US-101 waves travel backward at "
-        f"{p3['wave_speed_kmh']['mean']:.1f} km/h with {p3['speed_drop_kmh']['mean']:.1f} km/h p90-p10 "
-        f"speed drop (std {p3['speed_std_kmh']['mean']:.1f} km/h). Old default drivers produce waves that "
-        f"travel too slowly ({d50['wave_speed_kmh']['mean']:.1f} km/h) and are nearly 3x too violent "
-        f"(p90-p10 {d50['speed_drop_kmh']['mean']:.1f} km/h, std {d50['speed_std_kmh']['mean']:.1f} km/h). "
-        "Calibrated US-101 drivers match the real backward wave speed closely "
-        f"({c50['wave_speed_kmh']['mean']:.1f} km/h) and avoid the artificial 85+ km/h swings, "
-        "matching US-101 Period 3 amplitude and speed std closely at 50 veh/km, though on a closed 1-lane loop without merges or lane changes they produce a lower jam fraction at "
-        f"44-50 veh/km (p90-p10 {c50['speed_drop_kmh']['mean']:.1f} km/h, "
-        f"std {c50['speed_std_kmh']['mean']:.1f} km/h, "
-        f"jam fraction {c50['jam_fraction']['mean']*100:.1f}% vs {p3['jam_fraction']['mean']*100:.1f}% in US-101 Period 3)."
+        "Comparison uses only wave speed, speed-drop amplitude (p90-p10) and speed std, all from the "
+        "same space-time grid method on real and simulated data, scored over the long simulated window "
+        f"(t in [{SIM_WARMUP_S:.0f}, {SIM_DURATION_S:.0f}] s). Oscillation period is excluded because on the "
+        "closed ring it is set by the ring lap time. "
+        f"At 50 veh/km (US-101 Period 3: {p3['density_veh_per_km']['mean']:.1f} veh/km), real US-101 waves travel "
+        f"backward at {_f(p3, 'wave_speed_kmh'):.1f} km/h with a {_f(p3, 'speed_drop_kmh'):.1f} km/h speed drop and "
+        f"speed std {_f(p3, 'speed_std_kmh'):.1f} km/h. Old default drivers: {_f(d50, 'wave_speed_kmh'):.1f} km/h, "
+        f"{_f(d50, 'speed_drop_kmh'):.1f} km/h, std {_f(d50, 'speed_std_kmh'):.1f} km/h "
+        f"(mean relative error {err_def*100:.0f}%). Calibrated US-101 drivers: {_f(c50, 'wave_speed_kmh'):.1f} km/h, "
+        f"{_f(c50, 'speed_drop_kmh'):.1f} km/h, std {_f(c50, 'speed_std_kmh'):.1f} km/h "
+        f"(mean relative error {err_cal*100:.0f}%). The closer driver set is {better}. "
+        f"Jam fraction (cells < 20 km/h): real Period 3 {p3['jam_fraction']['mean']*100:.1f}%, "
+        f"calibrated {_f(c50, 'jam_fraction')*100:.1f}%, default {_f(d50, 'jam_fraction')*100:.1f}%. "
+        "Limitation: the simulator is a 2,000 m closed 1-lane loop; US-101 is a 640 m open 5-lane section."
     )
 
     payload = {
@@ -738,6 +946,31 @@ def run_wave_validation(
             "sim_duration_s": SIM_DURATION_S,
             "sim_warmup_s": SIM_WARMUP_S,
             "sim_road_length_m": SIM_ROAD_LENGTH_M,
+            "metric_families": {
+                "space_time_grid": (
+                    "mean_speed_kmh (grid_mean_speed_kmh), speed_std_kmh, speed_drop_kmh, "
+                    "jam_fraction and wave_speed_kmh come from the shared 1 s x 10 m space-time "
+                    "grid and are computed identically on real US-101 and the simulator. Use these "
+                    "for the real-vs-sim comparison."
+                ),
+                "vehicle_weighted_simulator": (
+                    "vehicle_mean_speed_kmh, vehicle_speed_std_kmh and hard_brake_events are "
+                    "SimResult metrics from highway_env.py on the canonical window (420 s run, "
+                    "scored t in [200, 420] s), the same definition as PR #20 and Phases 2-4. "
+                    "Sim-only."
+                ),
+            },
+            "period_note": (
+                "oscillation_period_s is a diagnostic only. On the 2,000 m closed ring the period "
+                "equals the ring lap time L / |c| divided by the number of jams on the ring, so it "
+                "reflects closed-loop geometry and says nothing about open-highway periodicity. "
+                "It is never used for real-vs-sim match claims. period_cycles = scored window / "
+                "period; estimates with fewer than 3 cycles are flagged low-confidence. Method: "
+                "detrended temporal autocorrelation, first prominent positive peak after the first "
+                "zero-crossing, parabolic interpolation."
+            ),
+            "canonical_duration_s": CANONICAL_DURATION_S,
+            "canonical_warmup_s": CANONICAL_WARMUP_S,
             "geometry_caveat": (
                 "The simulator runs a 2,000 m periodic single-lane closed loop without "
                 "on-ramps, off-ramps, or lane-changing disturbances, whereas NGSIM US-101 "
@@ -777,7 +1010,7 @@ def run_wave_validation(
             "label",
             "n_runs",
             "density_veh_per_km_mean",
-            "mean_speed_kmh_mean",
+            "grid_mean_speed_kmh_mean",
             "speed_std_kmh_mean",
             "speed_drop_kmh_mean",
             "jam_fraction_pct_mean",
@@ -785,9 +1018,18 @@ def run_wave_validation(
             "wave_speed_kmh_mean",
             "wave_speed_kmh_ci95_half",
             "wave_r2_mean",
-            "oscillation_period_s_mean",
+            "period_diagnostic_s_mean",
+            "period_diagnostic_s_ci95_half",
+            "period_cycles_mean",
+            "period_cycles_ci95_half",
+            "period_low_confidence",
+            "scored_duration_s_mean",
+            "vehicle_mean_speed_kmh_canonical_mean",
+            "canonical_hard_brakes_mean",
         ])
         for row in rows_for_csv:
+            veh = row.get("vehicle_mean_speed_kmh") or {}
+            hb = row.get("hard_brake_events") or {}
             writer.writerow([
                 row["label"],
                 row["n_runs"],
@@ -801,6 +1043,13 @@ def run_wave_validation(
                 row["wave_speed_kmh"]["ci95_half"],
                 row["wave_r2"]["mean"],
                 row["oscillation_period_s"]["mean"],
+                row["oscillation_period_s"]["ci95_half"],
+                row["period_cycles"]["mean"],
+                row["period_cycles"]["ci95_half"],
+                row["period_low_confidence"],
+                row["scored_duration_s"]["mean"],
+                veh.get("mean") if isinstance(veh, dict) else None,
+                hb.get("mean") if isinstance(hb, dict) else None,
             ])
 
     print(f"[wave_validation] Wrote {JSON_OUT}, {CSV_OUT}, and {FIG_OUT}")

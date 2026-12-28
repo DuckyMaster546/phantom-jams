@@ -1,9 +1,9 @@
-label,n_runs,density_veh_per_km_mean,mean_speed_kmh_mean,speed_std_kmh_mean,speed_drop_kmh_mean,jam_fraction_pct_mean,wave_detected_pct,wave_speed_kmh_mean,wave_speed_kmh_ci95_half,wave_r2_mean,oscillation_period_s_mean
-Period 1 (7:50-8:05 AM),5,40.456,44.935,13.97,35.555,5.9,100.0,-6.05,3.396,0.626,158.413
-Period 2 (8:05-8:20 AM),5,46.476,36.062,13.244,34.375,13.0,100.0,-15.5,1.598,0.707,177.673
-Period 3 (8:20-8:35 AM),5,50.398,31.344,11.721,30.577,18.2,100.0,-15.4,1.466,0.641,182.8
-Real US-101 (all 15 lane-periods),15,45.777,37.447,12.978,33.503,12.4,100.0,-12.317,2.716,0.658,172.962
-"Sim - Old Default (46 veh/km, US-101 avg)",30,46.0,56.105,30.765,89.46,17.7,100.0,-11.458,0.214,0.973,200.0
-"Sim - Calibrated US-101 (46 veh/km, US-101 avg)",30,46.0,37.709,10.286,27.89,5.3,96.7,-14.836,0.558,0.958,200.0
-"Sim - Old Default (50 veh/km, Period 3 / benchmark)",30,50.0,52.133,31.863,88.565,21.9,100.0,-10.992,0.146,0.976,200.0
-"Sim - Calibrated US-101 (50 veh/km, Period 3 / benchmark)",30,50.0,33.619,11.173,30.497,10.3,96.7,-15.328,0.561,0.952,200.0
+label,n_runs,density_veh_per_km_mean,grid_mean_speed_kmh_mean,speed_std_kmh_mean,speed_drop_kmh_mean,jam_fraction_pct_mean,wave_detected_pct,wave_speed_kmh_mean,wave_speed_kmh_ci95_half,wave_r2_mean,period_diagnostic_s_mean,period_diagnostic_s_ci95_half,period_cycles_mean,period_cycles_ci95_half,period_low_confidence,scored_duration_s_mean,vehicle_mean_speed_kmh_canonical_mean,canonical_hard_brakes_mean
+Period 1 (7:50-8:05 AM),5,40.456,44.935,13.97,35.555,5.9,100.0,-6.05,3.396,0.626,365.436,220.865,3.241,2.879,True,872.0,,
+Period 2 (8:05-8:20 AM),5,46.476,36.062,13.244,34.375,13.0,100.0,-15.5,1.598,0.707,365.542,16.195,2.517,0.112,True,919.0,,
+Period 3 (8:20-8:35 AM),5,50.398,31.344,11.721,30.577,18.2,100.0,-15.4,1.466,0.641,259.577,144.578,4.086,1.956,False,914.0,,
+Real US-101 (all 15 lane-periods),15,45.777,37.447,12.978,33.503,12.4,100.0,-12.317,2.716,0.658,330.185,69.241,3.281,0.908,True,901.667,,
+"Sim - Old Default (46 veh/km, US-101 avg)",30,46.0,57.667,33.731,92.576,20.8,100.0,-10.992,0.052,0.99,646.448,26.321,5.398,0.492,False,3400.0,34.224,405.833
+"Sim - Calibrated US-101 (46 veh/km, US-101 avg)",30,46.0,42.396,21.537,61.352,17.0,100.0,-16.008,0.454,0.97,431.038,17.839,8.013,0.451,False,3400.0,35.419,25.3
+"Sim - Old Default (50 veh/km, Period 3 / benchmark)",30,50.0,53.368,33.708,89.9,24.1,100.0,-10.917,0.051,0.991,613.651,44.955,5.928,0.77,False,3400.0,27.255,459.967
+"Sim - Calibrated US-101 (50 veh/km, Period 3 / benchmark)",30,50.0,39.508,22.902,65.187,22.0,100.0,-15.958,0.416,0.971,438.459,12.057,7.794,0.209,False,3400.0,30.917,58.567
