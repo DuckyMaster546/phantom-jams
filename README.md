@@ -1,5 +1,7 @@
 # Phantom Jams on the 405
 
+**[Live Interactive Visualizer](https://duckymaster546.github.io/phantom-jams-405/)** — open the 100-car highway loop in your browser. No install.
+
 Research project by Daksh Jain (UCLA Computer Science & Engineering, Class of 2030) on stop-and-go waves on I-405 through the Sepulveda Pass: where backward-moving waves appear in Caltrans PeMS loop-detector data, and what damps them.
 
 **Results so far (ring-road demo, 30 cars on a 400 m ring):**
@@ -709,6 +711,11 @@ phantom-jams-405/
 │   ├── results/                     # adversarial_benchmarks.csv, adversarial_summary.json
 │   ├── figures/                     # adversarial_attack_defense.png, adversarial_spacetime.png
 │   └── README.md                    # adversarial fake-alert stress test
+├── web/
+│   ├── index.html                   # interactive browser visualizer
+│   ├── sim.js                       # 100-car loop, controllers, cut-ins, spoofing
+│   ├── app.js                       # canvas animation, controls, and live metrics
+│   └── style.css
 └── bench_stats.py                   # 95% Student-t CI and paired-difference helpers
 ```
 
