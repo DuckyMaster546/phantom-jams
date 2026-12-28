@@ -1,0 +1,1516 @@
+{
+  "schema_version": 1,
+  "experiment": "phase5_milestone_3d_bottleneck_us101_sanity",
+  "config": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "dt_s": 1.0,
+    "dx_m": 10.0,
+    "congested_thresh_kmh": 40.0,
+    "jam_thresh_kmh": 20.0,
+    "matched_window_m": 560.0
+  },
+  "runtime_s": 42.51,
+  "real_us101": {
+    "camera_span_m": 560.0,
+    "ventura_onramp_lane7_y_m": [
+      112.2,
+      199.8
+    ],
+    "ventura_aux_lane6_y_m": [
+      187.6,
+      411.5
+    ],
+    "per_period": {
+      "period_1": {
+        "n_lanes": 5,
+        "wave_speed_kmh": {
+          "n": 5,
+          "mean": -6.05,
+          "std": 2.735,
+          "ci95_half": 3.396,
+          "ci95_low": -9.446,
+          "ci95_high": -2.654,
+          "median": -6.5,
+          "iqr": [
+            -8.0,
+            -3.25
+          ]
+        },
+        "wave_r2": {
+          "n": 5,
+          "mean": 0.626,
+          "std": 0.066,
+          "ci95_half": 0.081,
+          "ci95_low": 0.544,
+          "ci95_high": 0.707,
+          "median": 0.652,
+          "iqr": [
+            0.583,
+            0.677
+          ]
+        },
+        "speed_drop_kmh": {
+          "n": 5,
+          "mean": 35.515,
+          "std": 6.387,
+          "ci95_half": 7.931,
+          "ci95_low": 27.584,
+          "ci95_high": 43.446,
+          "median": 34.915,
+          "iqr": [
+            30.592,
+            38.595
+          ]
+        },
+        "speed_std_kmh": {
+          "n": 5,
+          "mean": 13.949,
+          "std": 1.778,
+          "ci95_half": 2.208,
+          "ci95_low": 11.742,
+          "ci95_high": 16.157,
+          "median": 13.796,
+          "iqr": [
+            12.501,
+            14.866
+          ]
+        },
+        "jam_fraction_pct": {
+          "n": 5,
+          "mean": 5.823,
+          "std": 4.023,
+          "ci95_half": 4.995,
+          "ci95_low": 0.828,
+          "ci95_high": 10.818,
+          "median": 4.927,
+          "iqr": [
+            3.283,
+            5.703
+          ]
+        },
+        "queue_growth_40_kmh": {
+          "n": 5,
+          "mean": 1.213,
+          "std": 0.07,
+          "ci95_half": 0.087,
+          "ci95_low": 1.127,
+          "ci95_high": 1.3,
+          "median": 1.223,
+          "iqr": [
+            1.18,
+            1.265
+          ]
+        },
+        "queue_growth_40_m_per_min": {
+          "n": 5,
+          "mean": 20.224,
+          "std": 1.166,
+          "ci95_half": 1.447,
+          "ci95_low": 18.777,
+          "ci95_high": 21.672,
+          "median": 20.385,
+          "iqr": [
+            19.667,
+            21.081
+          ]
+        },
+        "queue_growth_20_kmh": {
+          "n": 5,
+          "mean": 0.399,
+          "std": 0.084,
+          "ci95_half": 0.104,
+          "ci95_low": 0.295,
+          "ci95_high": 0.504,
+          "median": 0.377,
+          "iqr": [
+            0.372,
+            0.458
+          ]
+        },
+        "congested_len_40_start_m": {
+          "n": 5,
+          "mean": 56.667,
+          "std": 43.817,
+          "ci95_half": 54.406,
+          "ci95_low": 2.26,
+          "ci95_high": 111.073,
+          "median": 37.0,
+          "iqr": [
+            28.0,
+            74.333
+          ]
+        },
+        "congested_len_40_end_m": {
+          "n": 5,
+          "mean": 297.933,
+          "std": 48.638,
+          "ci95_half": 60.392,
+          "ci95_low": 237.542,
+          "ci95_high": 358.325,
+          "median": 288.333,
+          "iqr": [
+            271.0,
+            321.0
+          ]
+        },
+        "lane5_ventura_adjacent": {
+          "period": 1,
+          "lane": 5,
+          "wave_detected": true,
+          "wave_speed_kmh": -3.25,
+          "wave_r2": 0.5327866977128942,
+          "speed_drop_kmh": 28.795019276464174,
+          "speed_std_kmh": 12.119089690500662,
+          "jam_fraction_pct": 2.543414154652687,
+          "corridor_span_m": 560.0,
+          "congested_len_40_start_m": 18.666666666666668,
+          "congested_len_40_end_m": 288.3333333333333,
+          "congested_len_40_mean_m": 113.01605504587155,
+          "congested_len_40_max_m": 560.0,
+          "queue_growth_40_kmh": 1.180003807110871,
+          "queue_growth_40_m_per_min": 19.666730118514515,
+          "queue_growth_20_kmh": 0.2854903142907932,
+          "queue_growth_20_m_per_min": 4.758171904846553,
+          "tail_growth_40_kmh": 0.9876703250475645,
+          "tail_extent_40_end_m": 560.0,
+          "saturated_fraction_90pct": 0.04128440366972477
+        }
+      },
+      "period_2": {
+        "n_lanes": 5,
+        "wave_speed_kmh": {
+          "n": 5,
+          "mean": -15.4,
+          "std": 1.154,
+          "ci95_half": 1.433,
+          "ci95_low": -16.833,
+          "ci95_high": -13.967,
+          "median": -15.25,
+          "iqr": [
+            -16.5,
+            -15.0
+          ]
+        },
+        "wave_r2": {
+          "n": 5,
+          "mean": 0.706,
+          "std": 0.062,
+          "ci95_half": 0.077,
+          "ci95_low": 0.629,
+          "ci95_high": 0.783,
+          "median": 0.708,
+          "iqr": [
+            0.68,
+            0.73
+          ]
+        },
+        "speed_drop_kmh": {
+          "n": 5,
+          "mean": 34.304,
+          "std": 3.043,
+          "ci95_half": 3.779,
+          "ci95_low": 30.525,
+          "ci95_high": 38.083,
+          "median": 33.966,
+          "iqr": [
+            33.42,
+            35.695
+          ]
+        },
+        "speed_std_kmh": {
+          "n": 5,
+          "mean": 13.215,
+          "std": 1.04,
+          "ci95_half": 1.291,
+          "ci95_low": 11.924,
+          "ci95_high": 14.506,
+          "median": 12.877,
+          "iqr": [
+            12.824,
+            13.974
+          ]
+        },
+        "jam_fraction_pct": {
+          "n": 5,
+          "mean": 12.891,
+          "std": 2.776,
+          "ci95_half": 3.447,
+          "ci95_low": 9.443,
+          "ci95_high": 16.338,
+          "median": 13.489,
+          "iqr": [
+            10.396,
+            13.711
+          ]
+        },
+        "queue_growth_40_kmh": {
+          "n": 5,
+          "mean": 0.83,
+          "std": 0.293,
+          "ci95_half": 0.364,
+          "ci95_low": 0.466,
+          "ci95_high": 1.194,
+          "median": 0.916,
+          "iqr": [
+            0.629,
+            1.072
+          ]
+        },
+        "queue_growth_40_m_per_min": {
+          "n": 5,
+          "mean": 13.835,
+          "std": 4.884,
+          "ci95_half": 6.064,
+          "ci95_low": 7.771,
+          "ci95_high": 19.9,
+          "median": 15.265,
+          "iqr": [
+            10.483,
+            17.875
+          ]
+        },
+        "queue_growth_20_kmh": {
+          "n": 5,
+          "mean": 0.189,
+          "std": 0.178,
+          "ci95_half": 0.22,
+          "ci95_low": -0.032,
+          "ci95_high": 0.409,
+          "median": 0.181,
+          "iqr": [
+            0.079,
+            0.341
+          ]
+        },
+        "congested_len_40_start_m": {
+          "n": 5,
+          "mean": 263.133,
+          "std": 30.5,
+          "ci95_half": 37.871,
+          "ci95_low": 225.262,
+          "ci95_high": 301.004,
+          "median": 265.667,
+          "iqr": [
+            243.0,
+            271.0
+          ]
+        },
+        "congested_len_40_end_m": {
+          "n": 5,
+          "mean": 408.333,
+          "std": 85.517,
+          "ci95_half": 106.184,
+          "ci95_low": 302.149,
+          "ci95_high": 514.517,
+          "median": 383.0,
+          "iqr": [
+            337.333,
+            480.667
+          ]
+        },
+        "lane5_ventura_adjacent": {
+          "period": 2,
+          "lane": 5,
+          "wave_detected": true,
+          "wave_speed_kmh": -13.75,
+          "wave_r2": 0.6224424521917244,
+          "speed_drop_kmh": 33.96590884790882,
+          "speed_std_kmh": 12.876794811332706,
+          "jam_fraction_pct": 10.038084874863982,
+          "corridor_span_m": 560.0,
+          "congested_len_40_start_m": 265.6666666666667,
+          "congested_len_40_end_m": 325.3333333333333,
+          "congested_len_40_mean_m": 283.25353645266597,
+          "congested_len_40_max_m": 560.0,
+          "queue_growth_40_kmh": 0.9159160546462984,
+          "queue_growth_40_m_per_min": 15.265267577438307,
+          "queue_growth_20_kmh": 0.3834318966740788,
+          "queue_growth_20_m_per_min": 6.390531611234646,
+          "tail_growth_40_kmh": 0.47275672155601184,
+          "tail_extent_40_end_m": 560.0,
+          "saturated_fraction_90pct": 0.12187159956474429
+        }
+      },
+      "period_3": {
+        "n_lanes": 5,
+        "wave_speed_kmh": {
+          "n": 5,
+          "mean": -15.4,
+          "std": 1.181,
+          "ci95_half": 1.466,
+          "ci95_low": -16.866,
+          "ci95_high": -13.934,
+          "median": -15.5,
+          "iqr": [
+            -16.25,
+            -15.25
+          ]
+        },
+        "wave_r2": {
+          "n": 5,
+          "mean": 0.64,
+          "std": 0.063,
+          "ci95_half": 0.078,
+          "ci95_low": 0.562,
+          "ci95_high": 0.718,
+          "median": 0.664,
+          "iqr": [
+            0.626,
+            0.668
+          ]
+        },
+        "speed_drop_kmh": {
+          "n": 5,
+          "mean": 30.471,
+          "std": 1.563,
+          "ci95_half": 1.94,
+          "ci95_low": 28.53,
+          "ci95_high": 32.411,
+          "median": 30.649,
+          "iqr": [
+            29.026,
+            31.718
+          ]
+        },
+        "speed_std_kmh": {
+          "n": 5,
+          "mean": 11.69,
+          "std": 0.614,
+          "ci95_half": 0.762,
+          "ci95_low": 10.928,
+          "ci95_high": 12.453,
+          "median": 11.71,
+          "iqr": [
+            11.275,
+            12.125
+          ]
+        },
+        "jam_fraction_pct": {
+          "n": 5,
+          "mean": 17.99,
+          "std": 3.863,
+          "ci95_half": 4.796,
+          "ci95_low": 13.194,
+          "ci95_high": 22.786,
+          "median": 18.162,
+          "iqr": [
+            17.459,
+            19.49
+          ]
+        },
+        "queue_growth_40_kmh": {
+          "n": 5,
+          "mean": 0.194,
+          "std": 0.201,
+          "ci95_half": 0.249,
+          "ci95_low": -0.055,
+          "ci95_high": 0.444,
+          "median": 0.267,
+          "iqr": [
+            0.252,
+            0.279
+          ]
+        },
+        "queue_growth_40_m_per_min": {
+          "n": 5,
+          "mean": 3.235,
+          "std": 3.348,
+          "ci95_half": 4.157,
+          "ci95_low": -0.921,
+          "ci95_high": 7.392,
+          "median": 4.446,
+          "iqr": [
+            4.206,
+            4.651
+          ]
+        },
+        "queue_growth_20_kmh": {
+          "n": 5,
+          "mean": -0.03,
+          "std": 0.175,
+          "ci95_half": 0.217,
+          "ci95_low": -0.247,
+          "ci95_high": 0.188,
+          "median": -0.06,
+          "iqr": [
+            -0.134,
+            0.107
+          ]
+        },
+        "congested_len_40_start_m": {
+          "n": 5,
+          "mean": 351.4,
+          "std": 65.567,
+          "ci95_half": 81.412,
+          "ci95_low": 269.988,
+          "ci95_high": 432.812,
+          "median": 377.667,
+          "iqr": [
+            326.667,
+            380.667
+          ]
+        },
+        "congested_len_40_end_m": {
+          "n": 5,
+          "mean": 502.2,
+          "std": 77.503,
+          "ci95_half": 96.233,
+          "ci95_low": 405.967,
+          "ci95_high": 598.433,
+          "median": 545.667,
+          "iqr": [
+            496.333,
+            545.667
+          ]
+        },
+        "lane5_ventura_adjacent": {
+          "period": 3,
+          "lane": 5,
+          "wave_detected": true,
+          "wave_speed_kmh": -13.5,
+          "wave_r2": 0.5397408637165546,
+          "speed_drop_kmh": 28.734206476510483,
+          "speed_std_kmh": 10.914398713641752,
+          "jam_fraction_pct": 12.10534542044389,
+          "corridor_span_m": 560.0,
+          "congested_len_40_start_m": 326.6666666666667,
+          "congested_len_40_end_m": 369.6666666666667,
+          "congested_len_40_mean_m": 375.79868708971554,
+          "congested_len_40_max_m": 560.0,
+          "queue_growth_40_kmh": -0.16099029294741343,
+          "queue_growth_40_m_per_min": -2.683171549123557,
+          "queue_growth_20_kmh": -0.2452820893974826,
+          "queue_growth_20_m_per_min": -4.088034823291377,
+          "tail_growth_40_kmh": 0.010742134680901176,
+          "tail_extent_40_end_m": 560.0,
+          "saturated_fraction_90pct": 0.1487964989059081
+        }
+      }
+    },
+    "all_15_lane_periods": {
+      "wave_speed_kmh": {
+        "n": 15,
+        "mean": -12.283,
+        "std": 4.871,
+        "ci95_half": 2.698,
+        "ci95_low": -14.981,
+        "ci95_high": -9.586,
+        "median": -15.0,
+        "iqr": [
+          -15.875,
+          -8.625
+        ]
+      },
+      "queue_growth_40_kmh": {
+        "n": 15,
+        "mean": 0.746,
+        "std": 0.476,
+        "ci95_half": 0.264,
+        "ci95_low": 0.482,
+        "ci95_high": 1.01,
+        "median": 0.916,
+        "iqr": [
+          0.306,
+          1.146
+        ]
+      },
+      "queue_growth_40_m_per_min": {
+        "n": 15,
+        "mean": 12.432,
+        "std": 7.937,
+        "ci95_half": 4.396,
+        "ci95_low": 8.036,
+        "ci95_high": 16.827,
+        "median": 15.265,
+        "iqr": [
+          5.104,
+          19.101
+        ]
+      },
+      "queue_growth_20_kmh": {
+        "n": 15,
+        "mean": 0.186,
+        "std": 0.229,
+        "ci95_half": 0.127,
+        "ci95_low": 0.059,
+        "ci95_high": 0.313,
+        "median": 0.183,
+        "iqr": [
+          0.019,
+          0.375
+        ]
+      }
+    },
+    "full_45min_buildup_by_lane": {
+      "queue_growth_40_kmh": {
+        "n": 5,
+        "mean": 0.515,
+        "std": 0.086,
+        "ci95_half": 0.107,
+        "ci95_low": 0.408,
+        "ci95_high": 0.622,
+        "median": 0.534,
+        "iqr": [
+          0.496,
+          0.561
+        ]
+      },
+      "queue_growth_40_m_per_min": {
+        "n": 5,
+        "mean": 8.586,
+        "std": 1.438,
+        "ci95_half": 1.785,
+        "ci95_low": 6.8,
+        "ci95_high": 10.371,
+        "median": 8.893,
+        "iqr": [
+          8.266,
+          9.344
+        ]
+      },
+      "queue_growth_20_kmh": {
+        "n": 5,
+        "mean": 0.141,
+        "std": 0.028,
+        "ci95_half": 0.035,
+        "ci95_low": 0.106,
+        "ci95_high": 0.176,
+        "median": 0.135,
+        "iqr": [
+          0.125,
+          0.153
+        ]
+      },
+      "congested_len_40_start_m": {
+        "n": 5,
+        "mean": 56.667,
+        "std": 43.817,
+        "ci95_half": 54.406,
+        "ci95_low": 2.26,
+        "ci95_high": 111.073,
+        "median": 37.0,
+        "iqr": [
+          28.0,
+          74.333
+        ]
+      },
+      "congested_len_40_end_m": {
+        "n": 5,
+        "mean": 503.933,
+        "std": 78.298,
+        "ci95_half": 97.219,
+        "ci95_low": 406.714,
+        "ci95_high": 601.153,
+        "median": 545.667,
+        "iqr": [
+          505.667,
+          546.667
+        ]
+      }
+    },
+    "pr22_wave_validation_reference": {}
+  },
+  "sim_all_human_bottleneck": {
+    "low": {
+      "ramp_inflow_veh_h": 120.0,
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "n": 30,
+        "mean": 1839.75,
+        "std": 28.211,
+        "ci95_half": 10.534,
+        "ci95_low": 1829.216,
+        "ci95_high": 1850.284,
+        "median": 1841.25,
+        "iqr": [
+          1816.875,
+          1865.625
+        ]
+      },
+      "full_wave_detected": {
+        "n": 30,
+        "mean": 0.933,
+        "std": 0.254,
+        "ci95_half": 0.095,
+        "ci95_low": 0.839,
+        "ci95_high": 1.028,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "full_wave_speed_kmh": {
+        "n": 28,
+        "mean": -3.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": -3.0,
+        "ci95_high": -3.0,
+        "median": -3.0,
+        "iqr": [
+          -3.0,
+          -3.0
+        ]
+      },
+      "full_raw_wave_speed_kmh": {
+        "n": 30,
+        "mean": -3.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": -3.0,
+        "ci95_high": -3.0,
+        "median": -3.0,
+        "iqr": [
+          -3.0,
+          -3.0
+        ]
+      },
+      "full_wave_r2": {
+        "n": 30,
+        "mean": 0.535,
+        "std": 0.15,
+        "ci95_half": 0.056,
+        "ci95_low": 0.479,
+        "ci95_high": 0.591,
+        "median": 0.541,
+        "iqr": [
+          0.451,
+          0.626
+        ]
+      },
+      "full_speed_drop_kmh": {
+        "n": 30,
+        "mean": 11.019,
+        "std": 2.77,
+        "ci95_half": 1.034,
+        "ci95_low": 9.985,
+        "ci95_high": 12.053,
+        "median": 10.086,
+        "iqr": [
+          9.091,
+          13.039
+        ]
+      },
+      "full_speed_std_kmh": {
+        "n": 30,
+        "mean": 4.609,
+        "std": 0.999,
+        "ci95_half": 0.373,
+        "ci95_low": 4.236,
+        "ci95_high": 4.982,
+        "median": 4.405,
+        "iqr": [
+          3.934,
+          5.276
+        ]
+      },
+      "full_jam_fraction_pct": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_tail_growth_40_kmh": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_tail_extent_40_end_m": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "match_wave_detected": {
+        "n": 30,
+        "mean": 0.833,
+        "std": 0.379,
+        "ci95_half": 0.142,
+        "ci95_low": 0.692,
+        "ci95_high": 0.975,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "match_wave_speed_kmh": {
+        "n": 25,
+        "mean": -3.15,
+        "std": 0.65,
+        "ci95_half": 0.268,
+        "ci95_low": -3.418,
+        "ci95_high": -2.882,
+        "median": -3.0,
+        "iqr": [
+          -3.0,
+          -3.0
+        ]
+      },
+      "match_wave_r2": {
+        "n": 30,
+        "mean": 0.73,
+        "std": 0.094,
+        "ci95_half": 0.035,
+        "ci95_low": 0.695,
+        "ci95_high": 0.765,
+        "median": 0.735,
+        "iqr": [
+          0.662,
+          0.777
+        ]
+      },
+      "match_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "match_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "match_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "match_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      },
+      "match_saturated_fraction_90pct": {
+        "n": 30,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "medium": {
+      "ramp_inflow_veh_h": 300.0,
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "n": 30,
+        "mean": 1674.5,
+        "std": 150.812,
+        "ci95_half": 56.314,
+        "ci95_low": 1618.186,
+        "ci95_high": 1730.814,
+        "median": 1642.5,
+        "iqr": [
+          1554.375,
+          1785.0
+        ]
+      },
+      "full_wave_detected": {
+        "n": 30,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "full_wave_speed_kmh": {
+        "n": 30,
+        "mean": -8.683,
+        "std": 3.754,
+        "ci95_half": 1.402,
+        "ci95_low": -10.085,
+        "ci95_high": -7.282,
+        "median": -9.75,
+        "iqr": [
+          -11.25,
+          -4.938
+        ]
+      },
+      "full_raw_wave_speed_kmh": {
+        "n": 30,
+        "mean": -8.683,
+        "std": 3.754,
+        "ci95_half": 1.402,
+        "ci95_low": -10.085,
+        "ci95_high": -7.282,
+        "median": -9.75,
+        "iqr": [
+          -11.25,
+          -4.938
+        ]
+      },
+      "full_wave_r2": {
+        "n": 30,
+        "mean": 0.932,
+        "std": 0.077,
+        "ci95_half": 0.029,
+        "ci95_low": 0.903,
+        "ci95_high": 0.96,
+        "median": 0.966,
+        "iqr": [
+          0.922,
+          0.972
+        ]
+      },
+      "full_speed_drop_kmh": {
+        "n": 30,
+        "mean": 48.255,
+        "std": 23.19,
+        "ci95_half": 8.659,
+        "ci95_low": 39.596,
+        "ci95_high": 56.915,
+        "median": 56.836,
+        "iqr": [
+          24.114,
+          68.477
+        ]
+      },
+      "full_speed_std_kmh": {
+        "n": 30,
+        "mean": 19.606,
+        "std": 6.559,
+        "ci95_half": 2.449,
+        "ci95_low": 17.157,
+        "ci95_high": 22.055,
+        "median": 21.005,
+        "iqr": [
+          14.819,
+          24.187
+        ]
+      },
+      "full_jam_fraction_pct": {
+        "n": 30,
+        "mean": 5.18,
+        "std": 3.644,
+        "ci95_half": 1.361,
+        "ci95_low": 3.819,
+        "ci95_high": 6.54,
+        "median": 4.997,
+        "iqr": [
+          1.715,
+          7.778
+        ]
+      },
+      "full_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 6.91,
+        "std": 3.497,
+        "ci95_half": 1.306,
+        "ci95_low": 5.604,
+        "ci95_high": 8.215,
+        "median": 8.004,
+        "iqr": [
+          4.041,
+          9.432
+        ]
+      },
+      "full_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 115.161,
+        "std": 58.281,
+        "ci95_half": 21.762,
+        "ci95_low": 93.399,
+        "ci95_high": 136.924,
+        "median": 133.407,
+        "iqr": [
+          67.348,
+          157.201
+        ]
+      },
+      "full_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 3.662,
+        "std": 2.198,
+        "ci95_half": 0.821,
+        "ci95_low": 2.841,
+        "ci95_high": 4.483,
+        "median": 4.129,
+        "iqr": [
+          1.641,
+          5.362
+        ]
+      },
+      "full_tail_growth_40_kmh": {
+        "n": 30,
+        "mean": 7.229,
+        "std": 3.903,
+        "ci95_half": 1.457,
+        "ci95_low": 5.772,
+        "ci95_high": 8.687,
+        "median": 8.004,
+        "iqr": [
+          4.041,
+          9.598
+        ]
+      },
+      "full_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 832.778,
+        "std": 375.157,
+        "ci95_half": 140.086,
+        "ci95_low": 692.692,
+        "ci95_high": 972.864,
+        "median": 945.667,
+        "iqr": [
+          549.167,
+          1094.0
+        ]
+      },
+      "full_tail_extent_40_end_m": {
+        "n": 30,
+        "mean": 882.411,
+        "std": 439.82,
+        "ci95_half": 164.231,
+        "ci95_low": 718.18,
+        "ci95_high": 1046.642,
+        "median": 945.667,
+        "iqr": [
+          549.167,
+          1101.0
+        ]
+      },
+      "match_wave_detected": {
+        "n": 30,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "match_wave_speed_kmh": {
+        "n": 30,
+        "mean": -9.033,
+        "std": 2.663,
+        "ci95_half": 0.994,
+        "ci95_low": -10.028,
+        "ci95_high": -8.039,
+        "median": -9.375,
+        "iqr": [
+          -10.5,
+          -8.0
+        ]
+      },
+      "match_wave_r2": {
+        "n": 30,
+        "mean": 0.967,
+        "std": 0.021,
+        "ci95_half": 0.008,
+        "ci95_low": 0.959,
+        "ci95_high": 0.975,
+        "median": 0.975,
+        "iqr": [
+          0.963,
+          0.981
+        ]
+      },
+      "match_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 4.413,
+        "std": 1.82,
+        "ci95_half": 0.68,
+        "ci95_low": 3.733,
+        "ci95_high": 5.092,
+        "median": 5.282,
+        "iqr": [
+          3.132,
+          5.771
+        ]
+      },
+      "match_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 73.544,
+        "std": 30.333,
+        "ci95_half": 11.326,
+        "ci95_low": 62.218,
+        "ci95_high": 84.871,
+        "median": 88.041,
+        "iqr": [
+          52.206,
+          96.176
+        ]
+      },
+      "match_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 2.409,
+        "std": 1.363,
+        "ci95_half": 0.509,
+        "ci95_low": 1.9,
+        "ci95_high": 2.918,
+        "median": 2.569,
+        "iqr": [
+          1.327,
+          3.153
+        ]
+      },
+      "match_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 485.2,
+        "std": 143.895,
+        "ci95_half": 53.731,
+        "ci95_low": 431.469,
+        "ci95_high": 538.931,
+        "median": 560.0,
+        "iqr": [
+          499.167,
+          560.0
+        ]
+      },
+      "match_saturated_fraction_90pct": {
+        "n": 30,
+        "mean": 0.261,
+        "std": 0.189,
+        "ci95_half": 0.071,
+        "ci95_low": 0.191,
+        "ci95_high": 0.332,
+        "median": 0.278,
+        "iqr": [
+          0.057,
+          0.403
+        ]
+      }
+    },
+    "high": {
+      "ramp_inflow_veh_h": 480.0,
+      "n_seeds": 30,
+      "throughput_veh_h": {
+        "n": 30,
+        "mean": 1458.75,
+        "std": 61.24,
+        "ci95_half": 22.867,
+        "ci95_low": 1435.883,
+        "ci95_high": 1481.617,
+        "median": 1455.0,
+        "iqr": [
+          1411.875,
+          1505.625
+        ]
+      },
+      "full_wave_detected": {
+        "n": 30,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "full_wave_speed_kmh": {
+        "n": 30,
+        "mean": -12.425,
+        "std": 1.659,
+        "ci95_half": 0.619,
+        "ci95_low": -13.044,
+        "ci95_high": -11.806,
+        "median": -12.25,
+        "iqr": [
+          -13.5,
+          -11.25
+        ]
+      },
+      "full_raw_wave_speed_kmh": {
+        "n": 30,
+        "mean": -12.425,
+        "std": 1.659,
+        "ci95_half": 0.619,
+        "ci95_low": -13.044,
+        "ci95_high": -11.806,
+        "median": -12.25,
+        "iqr": [
+          -13.5,
+          -11.25
+        ]
+      },
+      "full_wave_r2": {
+        "n": 30,
+        "mean": 0.977,
+        "std": 0.006,
+        "ci95_half": 0.002,
+        "ci95_low": 0.975,
+        "ci95_high": 0.98,
+        "median": 0.978,
+        "iqr": [
+          0.974,
+          0.981
+        ]
+      },
+      "full_speed_drop_kmh": {
+        "n": 30,
+        "mean": 73.547,
+        "std": 2.245,
+        "ci95_half": 0.838,
+        "ci95_low": 72.709,
+        "ci95_high": 74.386,
+        "median": 73.484,
+        "iqr": [
+          72.06,
+          74.769
+        ]
+      },
+      "full_speed_std_kmh": {
+        "n": 30,
+        "mean": 28.963,
+        "std": 1.539,
+        "ci95_half": 0.575,
+        "ci95_low": 28.389,
+        "ci95_high": 29.538,
+        "median": 29.058,
+        "iqr": [
+          27.876,
+          30.082
+        ]
+      },
+      "full_jam_fraction_pct": {
+        "n": 30,
+        "mean": 13.231,
+        "std": 2.912,
+        "ci95_half": 1.087,
+        "ci95_low": 12.144,
+        "ci95_high": 14.319,
+        "median": 12.986,
+        "iqr": [
+          11.012,
+          15.266
+        ]
+      },
+      "full_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 10.441,
+        "std": 1.069,
+        "ci95_half": 0.399,
+        "ci95_low": 10.042,
+        "ci95_high": 10.84,
+        "median": 10.278,
+        "iqr": [
+          9.674,
+          10.839
+        ]
+      },
+      "full_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 174.02,
+        "std": 17.814,
+        "ci95_half": 6.652,
+        "ci95_low": 167.368,
+        "ci95_high": 180.672,
+        "median": 171.303,
+        "iqr": [
+          161.235,
+          180.653
+        ]
+      },
+      "full_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 6.02,
+        "std": 1.064,
+        "ci95_half": 0.397,
+        "ci95_low": 5.623,
+        "ci95_high": 6.417,
+        "median": 6.218,
+        "iqr": [
+          5.452,
+          6.756
+        ]
+      },
+      "full_tail_growth_40_kmh": {
+        "n": 30,
+        "mean": 11.447,
+        "std": 1.837,
+        "ci95_half": 0.686,
+        "ci95_low": 10.761,
+        "ci95_high": 12.134,
+        "median": 11.045,
+        "iqr": [
+          9.937,
+          12.717
+        ]
+      },
+      "full_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 1400.2,
+        "std": 168.25,
+        "ci95_half": 62.826,
+        "ci95_low": 1337.374,
+        "ci95_high": 1463.026,
+        "median": 1412.833,
+        "iqr": [
+          1289.25,
+          1503.0
+        ]
+      },
+      "full_tail_extent_40_end_m": {
+        "n": 30,
+        "mean": 1542.589,
+        "std": 252.048,
+        "ci95_half": 94.116,
+        "ci95_low": 1448.472,
+        "ci95_high": 1636.705,
+        "median": 1498.0,
+        "iqr": [
+          1358.0,
+          1718.333
+        ]
+      },
+      "match_wave_detected": {
+        "n": 30,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95_half": 0.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "median": 1.0,
+        "iqr": [
+          1.0,
+          1.0
+        ]
+      },
+      "match_wave_speed_kmh": {
+        "n": 30,
+        "mean": -11.708,
+        "std": 1.77,
+        "ci95_half": 0.661,
+        "ci95_low": -12.369,
+        "ci95_high": -11.047,
+        "median": -12.0,
+        "iqr": [
+          -12.75,
+          -10.5
+        ]
+      },
+      "match_wave_r2": {
+        "n": 30,
+        "mean": 0.946,
+        "std": 0.029,
+        "ci95_half": 0.011,
+        "ci95_low": 0.935,
+        "ci95_high": 0.957,
+        "median": 0.951,
+        "iqr": [
+          0.937,
+          0.963
+        ]
+      },
+      "match_queue_growth_40_kmh": {
+        "n": 30,
+        "mean": 2.936,
+        "std": 1.162,
+        "ci95_half": 0.434,
+        "ci95_low": 2.502,
+        "ci95_high": 3.37,
+        "median": 2.963,
+        "iqr": [
+          2.241,
+          3.932
+        ]
+      },
+      "match_queue_growth_40_m_per_min": {
+        "n": 30,
+        "mean": 48.932,
+        "std": 19.367,
+        "ci95_half": 7.232,
+        "ci95_low": 41.701,
+        "ci95_high": 56.164,
+        "median": 49.377,
+        "iqr": [
+          37.355,
+          65.541
+        ]
+      },
+      "match_queue_growth_20_kmh": {
+        "n": 30,
+        "mean": 2.223,
+        "std": 1.1,
+        "ci95_half": 0.411,
+        "ci95_low": 1.812,
+        "ci95_high": 2.633,
+        "median": 2.49,
+        "iqr": [
+          1.832,
+          2.882
+        ]
+      },
+      "match_congested_len_40_end_m": {
+        "n": 30,
+        "mean": 545.578,
+        "std": 37.818,
+        "ci95_half": 14.121,
+        "ci95_low": 531.456,
+        "ci95_high": 559.699,
+        "median": 560.0,
+        "iqr": [
+          559.75,
+          560.0
+        ]
+      },
+      "match_saturated_fraction_90pct": {
+        "n": 30,
+        "mean": 0.594,
+        "std": 0.113,
+        "ci95_half": 0.042,
+        "ci95_low": 0.551,
+        "ci95_high": 0.636,
+        "median": 0.609,
+        "iqr": [
+          0.522,
+          0.657
+        ]
+      }
+    }
+  }
+}
