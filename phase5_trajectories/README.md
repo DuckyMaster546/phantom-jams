@@ -263,8 +263,130 @@ No density-sweep period is low-confidence (all have at least 3 cycles on average
 
 ![Phase 5 density sweep 40-80 veh/km](figures/density_sweep.png)
 
+
+---
+
+## Milestone 3C: Open-road platoon replay
+
+```bash
+python phase5_trajectories/open_road_replay.py
+```
+
+Writes `results/phase5/open_road_replay.json`, `results/phase5/open_road_replay.csv`, and `figures/open_road_replay.png`.
+
+**Question:** on a straight open road (no ring, no wrap-around), do 1 or 2 self-driving cars calm down the stop-and-go waves made by a real US-101 leader?
+
+### Setup
+
+- **Leader (car 0):** a real NGSIM US-101 passenger car, replayed exactly from its smoothed trajectory (sEMA, T = 1.0 s, from `loader.py`) at 10 Hz. The leader is not simulated.
+- **Followers (cars 1–20):** 20 simulated cars behind the leader. Human followers use the same zero-delay IDM as `phase2_sim/highway_env.py`, with whole per-driver `(v0, T, s0, a_max, b)` rows drawn from the calibrated bank `results/phase5/idm_calibrated.json` (`v0` = 30 m/s), the same small acceleration noise (0.08 m/s²), and the same safety shield. Gaps are plain front-to-back distances; nothing wraps around, and there is no traffic ahead of the leader.
+- **Start (pre-roll):** before `t = 0`, the leader drives for 10 s at its constant starting speed. All 20 followers, including the cars that later become AVs, drive as calibrated humans and start at each driver's IDM equilibrium gap for that speed. With noise off, the pre-roll stays exactly at equilibrium. With noise on, follower speeds at `t = 0` are within 0.28 m/s of the starting speed. AV controllers switch on at `t = 0`, and only `t >= 0` is scored.
+- **AV placement:** 1 AV (5%) sits in slot 5, so 15 followers are behind it. 2 AVs (10%) sit in slots 5 and 12, so 8 followers are behind the last AV. Slot 1 is the car directly behind the leader.
+- **Controllers:** FollowerStopper, Cloud Look-Ahead (no delay, `tau = 0 s`, and the Phase 3 default delay, `tau = 2 s`), and Resilient Cloud (`tau = 2 s`). They call the same controller code as `phase2_sim/controllers.py` and `phase3_resilient/controllers.py`, with the same 25 s local reference-speed EMA and the same 250–550 m look-ahead window. On the open road the reference-speed clip uses the desired speed of 30 m/s instead of a ring equilibrium speed, and it never binds here.
+- **Runs:** 10 leaders × 10 paired driver draws = 100 replays per condition, 900 replays in total. The same seed gives the same 20 drivers in every condition.
+
+### Leader selection rule
+
+Passenger cars (`v_Class` = 2) only. Each trajectory is split into runs that stay in one mainline lane (1–5) with consecutive 0.1 s frames, so there are no lane changes and no time gaps. A run is eligible if it is in period 2 or 3, lasts at least 50 s, drops below 15 km/h, has a speed swing (max − min) of at least 35 km/h, has no NaNs, and has smoothed acceleration within ±4 m/s². For each of the 10 (period, lane) pairs, the eligible run with the largest speed swing is chosen (ties: longer run, then lower vehicle id, then earlier start). A vehicle is used at most once. There were 1,934 eligible runs.
+
+| Period | Vehicle | Lane | Duration (s) | Min speed (km/h) | Max speed (km/h) | Speed swing (km/h) | Speed std (km/h) | Min accel (m/s²) | Max accel (m/s²) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 5 | 1 | 84.5 | 0.0 | 70.8 | 70.8 | 21.1 | −1.96 | 2.02 |
+| 2 | 4 | 2 | 65.0 | 7.3 | 70.4 | 63.1 | 19.5 | −1.25 | 1.23 |
+| 2 | 961 | 3 | 64.2 | 1.1 | 63.7 | 62.6 | 18.8 | −2.75 | 1.85 |
+| 2 | 1824 | 4 | 97.6 | 0.0 | 59.1 | 59.1 | 14.6 | −1.37 | 1.86 |
+| 2 | 958 | 5 | 66.1 | 2.0 | 69.1 | 67.0 | 16.8 | −1.01 | 1.67 |
+| 3 | 357 | 1 | 94.4 | 0.0 | 68.2 | 68.2 | 16.9 | −2.53 | 1.69 |
+| 3 | 313 | 2 | 76.8 | 0.0 | 63.7 | 63.7 | 17.8 | −2.77 | 1.90 |
+| 3 | 378 | 3 | 84.7 | 0.8 | 63.5 | 62.7 | 15.1 | −1.36 | 1.15 |
+| 3 | 448 | 4 | 81.7 | 3.9 | 63.0 | 59.1 | 18.4 | −1.41 | 1.34 |
+| 3 | 278 | 5 | 88.4 | 1.2 | 66.4 | 65.2 | 15.4 | −1.36 | 1.73 |
+
+All 10 leaders have realistic speeds and accelerations and no NaNs.
+
+### Metrics
+
+- **Oscillation reaching the tail:** speed std of the last 5 cars (cars 16–20) divided by the leader's speed std. Also reported: last car only (car 20).
+- **Speed-drop ratio:** speed drop (p90 − p10, same definition as wave validation) of car 20 divided by the leader's speed drop.
+- **Platoon mean speed std:** average speed std over the 20 followers.
+- **Hard brakes:** counted the same way as `highway_env.py`, one event each time a follower's acceleration drops below −2.0 m/s².
+- **Collisions** and **minimum gap** are safety checks.
+
+Means and 95% CIs are across the 10 leaders, after averaging the 10 paired draws within each leader.
+
+### Results (100 replays per row)
+
+| Condition | Tail oscillation ratio (last 5 cars) | Tail oscillation ratio (car 20) | Speed-drop ratio (car 20) | Car 20 speed std (km/h) | Platoon mean speed std (km/h) | Hard brakes / replay | Collisions | Smallest gap (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| All-human (0 AV) | 0.606 ± 0.093 | 0.581 ± 0.106 | 0.568 ± 0.123 | 9.9 ± 1.2 | 12.50 ± 1.00 | 53.9 ± 27.8 | 0 | 1.18 |
+| 1 AV FollowerStopper | 0.632 ± 0.093 | 0.605 ± 0.106 | 0.589 ± 0.122 | 10.3 ± 1.2 | 13.00 ± 0.95 | 60.8 ± 28.8 | 0 | 1.18 |
+| 1 AV Cloud Look-Ahead (tau = 0 s) | 0.632 ± 0.093 | 0.605 ± 0.106 | 0.589 ± 0.122 | 10.3 ± 1.2 | 13.00 ± 0.95 | 60.8 ± 28.8 | 0 | 1.18 |
+| 1 AV Cloud Look-Ahead (tau = 2 s) | 0.632 ± 0.093 | 0.605 ± 0.106 | 0.589 ± 0.122 | 10.3 ± 1.2 | 13.00 ± 0.95 | 60.8 ± 28.8 | 0 | 1.18 |
+| 1 AV Resilient Cloud (tau = 2 s) | 0.632 ± 0.093 | 0.605 ± 0.106 | 0.589 ± 0.122 | 10.3 ± 1.2 | 13.00 ± 0.95 | 60.8 ± 28.8 | 0 | 1.18 |
+| 2 AV FollowerStopper | 0.663 ± 0.089 | 0.633 ± 0.103 | 0.620 ± 0.119 | 10.8 ± 1.1 | 13.27 ± 1.02 | 63.7 ± 29.3 | 0 | 1.18 |
+| 2 AV Cloud Look-Ahead (tau = 0 s) | 0.661 ± 0.088 | 0.631 ± 0.102 | 0.616 ± 0.118 | 10.8 ± 1.1 | 13.26 ± 1.02 | 63.8 ± 29.3 | 0 | 1.18 |
+| 2 AV Cloud Look-Ahead (tau = 2 s) | 0.663 ± 0.089 | 0.633 ± 0.104 | 0.620 ± 0.119 | 10.8 ± 1.2 | 13.27 ± 1.02 | 63.8 ± 29.3 | 0 | 1.18 |
+| 2 AV Resilient Cloud (tau = 2 s) | 0.663 ± 0.089 | 0.633 ± 0.104 | 0.620 ± 0.119 | 10.8 ± 1.2 | 13.27 ± 1.02 | 63.8 ± 29.3 | 0 | 1.18 |
+
+Paired difference against all-human, same leader and same drivers:
+
+- **1 AV (any controller):** tail oscillation ratio +0.026 (95% CI [+0.016, +0.036], about +4%); hard brakes +6.9 per replay ([+3.4, +10.3], about +13%).
+- **2 AV FollowerStopper:** tail oscillation ratio +0.057 ([+0.041, +0.073], about +9%); hard brakes +9.8 ([+5.7, +13.9], about +18%).
+- **2 AV Cloud Look-Ahead and Resilient Cloud:** almost the same as 2 AV FollowerStopper (+0.055 to +0.056 on the tail ratio, +9.9 hard brakes).
+
+![Open-road platoon replay behind real US-101 leaders](figures/open_road_replay.png)
+
+### Why the ring overshoots wave amplitude: real followers vs calibrated vs old default drivers
+
+PR #22 found that on the 3,600 s ring, calibrated drivers match the real backward wave speed but overshoot wave amplitude by about 2× (speed drop 65.2 vs 30.6 km/h, speed std 22.9 vs 11.7 km/h). To see whether that comes from the driver model or from the ring, the same open-road replay was also run with **old default drivers** (all-human, same 10 leaders, same paired seeds), and compared with the **real US-101 followers** behind those same leaders.
+
+**Real follower chain rule:** behind each leader, follow the NGSIM `preceding` links backward. The next car is the vehicle whose `preceding` field is the current car, in the same lane and period, inside the leader's time window. The chain stops if there is no such car, if the next car is not a passenger car, or if the longest unbroken 0.1 s window shared by the leader and all chain cars would drop below 30 s. At each depth `c`, cars 0..c are measured on the window shared by cars 0..c, and the simulated platoons are measured on that same window.
+
+| Leader | Real followers k | Shared window at depth k (s) | Why the chain stopped |
+|---|---:|---:|---|
+| P2, vehicle 5, lane 1 | 10 | 35.3 | next car would shorten the shared window below 30 s |
+| P2, vehicle 4, lane 2 | 9 | 33.7 | next car would shorten the shared window below 30 s |
+| P2, vehicle 961, lane 3 | 2 | 30.2 | next car would shorten the shared window below 30 s |
+| P2, vehicle 1824, lane 4 | 13 | 62.0 | next car would shorten the shared window below 30 s |
+| P2, vehicle 958, lane 5 | 0 | — | the next vehicle behind is a truck |
+| P3, vehicle 357, lane 1 | 8 | 42.2 | next car would shorten the shared window below 30 s |
+| P3, vehicle 313, lane 2 | 10 | 47.1 | next car would shorten the shared window below 30 s |
+| P3, vehicle 378, lane 3 | 6 | 47.5 | the next vehicle behind is a truck |
+| P3, vehicle 448, lane 4 | 10 | 47.0 | next car would shorten the shared window below 30 s |
+| P3, vehicle 278, lane 5 | 6 | 39.7 | next car would shorten the shared window below 30 s |
+
+Nine leaders have at least one real passenger-car follower. The comparison below uses each of those 9 leaders at its deepest real follower (k = 2 to 13).
+
+| At the deepest real follower | Real US-101 followers | Calibrated IDM | Old default IDM | Calibrated / real | Old default / real |
+|---|---:|---:|---:|---:|---:|
+| Speed drop p90 − p10 (km/h) | 24.5 | 27.6 | 32.4 | 1.13 | 1.32 |
+| Speed std (km/h) | 8.9 | 10.4 | 12.1 | 1.17 | 1.37 |
+| Speed swing max − min (km/h) | 30.9 | 32.3 | 37.1 | 1.04 | 1.20 |
+| Speed drop ÷ leader speed drop | 0.63 | 0.71 | 0.84 | | |
+
+The ratios are pooled (sum over leaders of the follower amplitude divided by sum over leaders of the real amplitude). Across the 9 leaders, the per-leader calibrated/real speed-drop ratio averages 1.22 (95% CI [0.86, 1.58]), and the old default/real ratio averages 1.45 ([0.95, 1.96]). Pooled over every depth from 1 to k, calibrated followers are 1.04× real on speed drop and old defaults are 1.11× real.
+
+On the full leader window, at the simulated car 20, the speed std is 9.9 km/h for calibrated followers and 12.0 km/h for old default followers (old default / calibrated = 1.22). Both still swing less than the leader: car 20 speed std ÷ leader speed std is 0.57 for calibrated and 0.69 for old default.
+
+Old default all-human platoon, full window: tail oscillation ratio (last 5 cars) 0.757 ± 0.096, platoon mean speed std 14.75 ± 1.42 km/h, hard brakes 8.0 ± 10.1 per replay, 0 collisions, smallest gap 1.30 m. Old default followers swing more than calibrated followers, but they brake hard less often, because their accelerations are smaller (a_max about 0.65 m/s²).
+
+**Amplitude verdict:** On the open straight road, at the deepest real follower behind each leader, calibrated IDM followers have 1.13× the speed-drop amplitude of the real US-101 followers (27.6 vs 24.5 km/h) and 1.17× their speed std (10.4 vs 8.9 km/h). Old default followers have 1.32× the real speed-drop amplitude and 1.37× the real speed std. On the 3,600 s ring the calibrated speed drop was 2.13× the real one (65.2 vs 30.6 km/h). The 2× amplitude overshoot is mostly a ring-geometry effect: on the open road it shrinks to a modest overshoot. A smaller driver-model part remains, because calibrated followers still swing somewhat more than real followers, and old default followers swing more than calibrated ones. On the ring, waves keep going around and passing through the same cars again, so small extra swings can build up over time.
+
+Limits of this diagnosis: real chains are short (2–13 cars) and their shared windows are 30–62 s, the real followers include their own lane-keeping and the effect of vehicles around them, and the ring numbers are space-time grid metrics over a much longer run. So this shows that the large overshoot does not appear on the open road; it does not by itself prove the exact ring mechanism.
+
+### Verdict
+
+**On this open straight road, the AVs did not damp the real US-101 waves. They made the tail swing slightly more, and they caused more hard braking.** The effect is small but consistent: every AV condition is worse than all-human on the paired comparison, and 2 AVs are worse than 1 AV.
+
+Two reasons show up in the data:
+
+1. **The calibrated human followers already smooth the leader's wave.** In the all-human platoon, the speed swing gets smaller from car to car, and the last cars swing only about 60% as much as the leader (ratio 0.61). So there is no growing wave here for an AV to absorb. This is different from the ring, where waves keep circling and growing.
+2. **Cloud Look-Ahead has almost nothing to look at.** Its window is 250–550 m ahead, but a 20-car platoon is short, and there is no traffic in front of the real leader. With 1 AV at slot 5, the window held another car on only about 0.4–1% of checks. With 2 AVs, the car in slot 12 sometimes sees far enough ahead, and the window was filled on about 13–16% of checks. When the window is empty, Cloud Look-Ahead falls back to its local reference speed and acts like FollowerStopper. Resilient Cloud only changes behavior after a cut-in, and there are no lane changes on this straight road, so it matched Cloud Look-Ahead exactly (0 cut-ins detected).
+
+Limits: the replays are short (64–98 s), the platoon is only 20 cars, and there is one lane with no cut-ins. The smallest gap was 1.18 m, with 0 collisions; the shared safety shield brakes hard when gaps get that small.
+
 ## Tests
 
 ```bash
-python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py tests/test_phase5_wave_validation.py
+python -m pytest -q tests/test_phase5_loader.py tests/test_phase5_calibration.py tests/test_phase5_wave_validation.py tests/test_phase5_open_road_replay.py
 ```
