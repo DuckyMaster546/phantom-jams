@@ -11,6 +11,8 @@
 - **Technical Write-Up (4-page PDF):** [`paper/phantom_jams_405.pdf`](paper/phantom_jams_405.pdf)
 - **Container Package:** `docker pull ghcr.io/duckymaster546/phantom-jams-405:latest`
 
+> **Phase 5E stress-test caveats (weakening earlier single-lane claims):** When we matched the real US-101 upstream queue growth rate (**+0.80 ± 0.42 km/h** vs. real **+0.52 to +1.21 km/h**) using a **2-lane MOBIL bottleneck** (1,650 veh/h/lane + 480 veh/h right-lane ramp, 30 paired seeds, 0 collisions), **10% Cloud Look-Ahead's gain shrank from +265.5 ± 43.9 veh/h (1-lane stress test) to +74.5 ± 48.5 veh/h total (+37.2 ± 24.2 veh/h per lane)**, and 5% AV was flat (**−24.8 ± 59.5 veh/h**). **Fixed Resilient Cloud's 10 s temporary alert does not fix multi-lane weaving churn**: it still churns on **2/10 seeds** at 10% AV on the Phase 4 3-lane ring and drops 2-lane bottleneck flow by **−118.0 ± 54.5** (5% AV) and **−52.8 ± 51.9 veh/h** (10% AV) because natural lane changes outside the ramp zone continuously re-arm the 10 s timer. On the 1-lane High bottleneck, merge-awareness tolerates **±100 m** map errors (0 false alerts), but **±200 m** errors or removing the merge map drop flow from **1,724.2** to **1,473.2 ± 33.2 veh/h** (**+14.5 ± 21.7** vs. all-human, n.s.). Finally, a **1.85 s** free-flow headway cap removes the **−17.0** Low-merge dip (**+8.5 ± 6.1 veh/h**) but cuts High-merge gain by **−78.0 ± 45.5 veh/h** and nearly doubles hard brakes (**94.5 → 183.5**), so the original Cloud Look-Ahead controller remains the default. See [`RESULTS.md`](RESULTS.md#9-phase-5e--stress-testing-the-pr-25-fixes-cut-ins-merge-map-ablation-realistic-2-lane-bottleneck-and-free-flow-tweak).
+
 ---
 
 ## Headline Findings

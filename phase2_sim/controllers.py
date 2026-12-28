@@ -56,6 +56,8 @@ class ControllerConfig:
     cloud_lookahead_max_m: float = 550.0   # end of downstream sensing window (m)
     cloud_alpha: float = 0.70              # weight on downstream advisory vs local U
     cloud_anticipation_gain: float = 0.30  # proactive deceleration gain when v > v_down
+    freeflow_headway_cap_s: float | None = None  # optional free-flow headway cap (s)
+    freeflow_vdown_min_mps: float = 18.0   # downstream speed threshold for free flow (m/s)
 
 
 def follower_stopper_accel(
@@ -154,4 +156,17 @@ def cloud_lookahead_accel(
     speed_excess = np.maximum(v - v_downstream, 0.0)
     a_anticipate = -cfg.cloud_anticipation_gain * speed_excess
     a = np.where(speed_excess > 0.4, np.minimum(a_base, 0.45 * a_base + 0.55 * a_anticipate), a_base)
+
+    if cfg.freeflow_headway_cap_s is not None:
+        headway_s = gap_front / np.maximum(v, 1.0)
+        in_freeflow = (
+            (v_downstream >= cfg.freeflow_vdown_min_mps)
+            & (v_lead >= 10.0)
+            & (headway_s > cfg.freeflow_headway_cap_s)
+        )
+        if np.any(in_freeflow):
+            v_close = np.minimum(v_lead + 1.5, u_target * 1.05)
+            a_close = 0.35 * (v_close - v)
+            a = np.where(in_freeflow & (a_close > a), a_close, a)
+
     return np.clip(a, cfg.a_min_comfort, cfg.a_max_comfort)
