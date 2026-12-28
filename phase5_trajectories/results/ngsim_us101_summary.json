@@ -1,0 +1,135 @@
+{
+  "dataset": "NGSIM US-101 (data.transportation.gov 8ect-6jqj, location = 'us-101')",
+  "rows": {
+    "rows_downloaded": 4802933,
+    "exact_duplicate_rows_dropped": 704000,
+    "rows_after_dropping_exact_duplicates": 4098933,
+    "period_frame_clock_origins_ms": [
+      1118846978900,
+      1118847842000,
+      1118848757000
+    ]
+  },
+  "unique_vehicle_ids_across_periods": 2847,
+  "vehicle_trajectories_period_and_id": 6101,
+  "note_vehicle_ids": "Vehicle IDs restart in each of the three recording periods and repeats are not the same vehicle, so trajectories are counted by (period, vehicle_id).",
+  "recording_periods": {
+    "1": {
+      "start_local": "2005-06-15 07:49:39 PDT",
+      "end_local": "2005-06-15 08:05:32 PDT",
+      "rows": 1180598,
+      "vehicle_ids": 2169
+    },
+    "2": {
+      "start_local": "2005-06-15 08:04:03 PDT",
+      "end_local": "2005-06-15 08:20:42 PDT",
+      "rows": 1403095,
+      "vehicle_ids": 2017
+    },
+    "3": {
+      "start_local": "2005-06-15 08:19:17 PDT",
+      "end_local": "2005-06-15 08:35:52 PDT",
+      "rows": 1515240,
+      "vehicle_ids": 1915
+    }
+  },
+  "rows_by_lane": {
+    "1": 839562,
+    "2": 854480,
+    "3": 805971,
+    "4": 797100,
+    "5": 731675,
+    "6": 52135,
+    "7": 12779,
+    "8": 5231
+  },
+  "lane_note": "Lanes 1-5 are the mainline lanes (1 = farthest left). Lane 6 is the auxiliary lane, lane 7 the Ventura Blvd on-ramp, lane 8 the Cahuenga Blvd off-ramp.",
+  "rows_by_vehicle_class": {
+    "1": 22062,
+    "2": 3990400,
+    "3": 86471
+  },
+  "vehicle_class_note": "v_Class: 1 = motorcycle, 2 = auto, 3 = truck.",
+  "smoothing": {
+    "method": "symmetric exponential moving average (Thiemann, Treiber and Kesting 2008) on longitudinal position, odd-reflection padding at trajectory ends, then central differences",
+    "T_s": 1.0,
+    "dt_s": 0.1
+  },
+  "acceleration_mps2": {
+    "raw_from_position": {
+      "max_abs": 522.9453599999998,
+      "p99_9_abs": 15.27047999999986,
+      "p99_abs": 6.6141600000008784,
+      "std": 2.1740881418720526,
+      "fraction_abs_above_4": 0.07656626736762957
+    },
+    "smoothed": {
+      "max_abs": 9.155168233723996,
+      "p99_9_abs": 2.2504025021767307,
+      "p99_abs": 1.586680520681064,
+      "std": 0.36024849556080035,
+      "fraction_abs_above_4": 3.8058685028518394e-05
+    },
+    "published_v_acc_column": {
+      "max_abs": 3.41376,
+      "p99_9_abs": 3.41376,
+      "p99_abs": 3.41376,
+      "std": 1.090149803422493,
+      "fraction_abs_above_4": 0.0
+    },
+    "published_v_acc_note": "The published v_Acc column is bounded; raw_from_position is the second central difference of the unsmoothed Local_Y."
+  },
+  "jerk_mps3": {
+    "raw_from_position": {
+      "max_abs": 4595.926799999971,
+      "p99_9_abs": 95.09759999999898,
+      "p99_abs": 44.80560000000312,
+      "std": 12.75523705566562,
+      "fraction_abs_above_4": 0.46243097478155526
+    },
+    "smoothed": {
+      "max_abs": 27.682390903294156,
+      "p99_9_abs": 2.6980442170909678,
+      "p99_abs": 1.3920870813734658,
+      "std": 0.3307214731745721,
+      "fraction_abs_above_4": 0.00037242480603690334
+    }
+  },
+  "leader_follower_pairs": {
+    "definition": "Same mainline lane (1-5), same leader (NGSIM preceding field), consecutive 0.1 s frames, no lane change by follower or leader, positive bumper gap, both vehicles passenger cars (v_Class 2), at least 150 frames.",
+    "min_frames": 150,
+    "count": 7043,
+    "by_period": {
+      "1": 2235,
+      "2": 2421,
+      "3": 2387
+    },
+    "by_lane": {
+      "1": 1241,
+      "2": 1510,
+      "3": 1325,
+      "4": 1425,
+      "5": 1542
+    },
+    "median_duration_s": 45.9,
+    "unique_followers": 5605
+  },
+  "figure_vehicles": [
+    {
+      "period": 1,
+      "vehicle_id": 1259
+    },
+    {
+      "period": 2,
+      "vehicle_id": 406
+    },
+    {
+      "period": 3,
+      "vehicle_id": 771
+    },
+    {
+      "period": 1,
+      "vehicle_id": 2732
+    }
+  ]
+}
