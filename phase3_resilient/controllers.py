@@ -40,6 +40,9 @@ class ResilientConfig:
     idm_decel: float = 1.6           # b of the post-alert IDM regime (m/s^2)
     a_min: float = -3.0
     a_max: float = 1.5
+    alert_duration_s: Optional[float] = None  # None = permanent latch; else expire after N s without detection
+    merge_ignore_x_m: Optional[float] = None  # if set, ignore ramp-merge gap drops near this x (m)
+    merge_ignore_half_width_m: float = 100.0  # half-width around merge_ignore_x_m (m)
 
 
 class ResilientCloudController:
@@ -51,25 +54,61 @@ class ResilientCloudController:
         self.cfg = cfg or ResilientConfig()
         self.prev_gap: Dict[int, float] = {}
         self.switched_ids: set[int] = set()
+        self.last_detect_t: Dict[int, float] = {}
         self.fleet_alerted = False
         self.cutin_detections = 0
+        self.ignored_merge_events = 0
         self.first_alert_t: Optional[float] = None
+        self.last_alert_t: Optional[float] = None
+
+    def _is_ignored_ramp_merge(self, obs: AVObservation, k: int) -> bool:
+        c = self.cfg
+        if c.merge_ignore_x_m is None or obs.leader_x is None:
+            return False
+        in_zone = abs(float(obs.leader_x[k]) - c.merge_ignore_x_m) <= c.merge_ignore_half_width_m
+        if not in_zone:
+            return False
+        if obs.leader_is_ramp is not None:
+            return bool(obs.leader_is_ramp[k])
+        return True
 
     def _update_detections(self, obs: AVObservation) -> np.ndarray:
         """Return a boolean mask of AVs that are in the cut-in-resilient regime."""
         c = self.cfg
+        if (
+            c.alert_duration_s is not None
+            and self.fleet_alerted
+            and self.last_alert_t is not None
+            and (obs.t - self.last_alert_t) >= c.alert_duration_s - 1e-9
+        ):
+            self.fleet_alerted = False
+
         active = np.zeros(len(obs.ids), dtype=bool)
         for k, raw_id in enumerate(obs.ids):
             vid = int(raw_id)
             prev = self.prev_gap.get(vid)
             if prev is not None and prev - obs.gap_front[k] > c.cutin_drop_m:
-                self.cutin_detections += 1
-                self.switched_ids.add(vid)
-                if not self.fleet_alerted:
-                    self.fleet_alerted = True
-                    self.first_alert_t = obs.t
+                if self._is_ignored_ramp_merge(obs, k):
+                    self.ignored_merge_events += 1
+                else:
+                    self.cutin_detections += 1
+                    self.switched_ids.add(vid)
+                    self.last_detect_t[vid] = obs.t
+                    self.last_alert_t = obs.t
+                    if not self.fleet_alerted:
+                        self.fleet_alerted = True
+                        if self.first_alert_t is None:
+                            self.first_alert_t = obs.t
             self.prev_gap[vid] = float(obs.gap_front[k])
-            active[k] = self.fleet_alerted if c.fleet_alert else (vid in self.switched_ids)
+            if c.fleet_alert:
+                active[k] = self.fleet_alerted
+            elif c.alert_duration_s is None:
+                active[k] = vid in self.switched_ids
+            else:
+                dt_last = self.last_detect_t.get(vid)
+                active[k] = dt_last is not None and (obs.t - dt_last) < c.alert_duration_s - 1e-9
+        if c.fleet_alert and self.fleet_alerted:
+            active[:] = True
         return active
 
     def __call__(self, obs: AVObservation) -> np.ndarray:
