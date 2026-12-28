@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phantom Jams on the 405 — Live Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <p class="eyebrow">Phantom Jams on the 405</p>
+    <h1>Live highway-loop visualizer</h1>
+    <p class="lede">Watch 100 cars on a 2 km loop. A small brake can grow into a stop-and-go wave that travels backward. A few self-driving cars can damp that wave — unless drivers cut into their gaps, or someone lies to the cloud.</p>
+  </header>
+
+  <section class="controls" aria-label="Simulation controls">
+    <label>
+      Controller
+      <select id="controller">
+        <option value="human">All Human</option>
+        <option value="cloud_lookahead" selected>Cloud Look-Ahead</option>
+        <option value="resilient_cloud">Resilient Cloud</option>
+      </select>
+    </label>
+
+    <label class="slider">
+      <span>% AV <strong id="avLabel">5%</strong></span>
+      <input id="penetration" type="range" min="0" max="20" step="1" value="5">
+    </label>
+
+    <label class="toggle">
+      <input id="cutins" type="checkbox">
+      Impatient Cut-Ins
+    </label>
+
+    <label class="slider">
+      <span>Cloud Latency <strong id="latLabel">2.0 s</strong></span>
+      <input id="latency" type="range" min="0" max="10" step="0.5" value="2">
+    </label>
+
+    <label class="toggle">
+      <input id="spoofer" type="checkbox">
+      Adversarial Spoofer
+    </label>
+
+    <div class="buttons">
+      <button id="brake" type="button">Trigger Brake Tap</button>
+      <button id="play" type="button">Pause</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Live metrics">
+    <article><span>Throughput</span><strong id="kpiThru">—</strong><small>veh/hr, last 60 s</small></article>
+    <article><span>Speed std. dev.</span><strong id="kpiStd">—</strong><small>km/h, last 60 s</small></article>
+    <article><span>Hard brakes</span><strong id="kpiHard">—</strong><small>since reset</small></article>
+    <article><span>Cut-ins</span><strong id="kpiCut">—</strong><small>since reset</small></article>
+    <article><span>Sim time</span><strong id="kpiTime">—</strong><small id="kpiState">starting</small></article>
+  </section>
+
+  <main class="stage">
+    <figure>
+      <figcaption>Highway loop <span>color = speed</span></figcaption>
+      <canvas id="road" width="720" height="720" aria-label="Animated 100-car highway loop"></canvas>
+    </figure>
+    <figure>
+      <figcaption>Space-time diagram <span>newest at the bottom</span></figcaption>
+      <canvas id="space" width="720" height="720" aria-label="Scrolling space-time diagram"></canvas>
+    </figure>
+  </main>
+
+  <section class="legend" aria-label="What you are watching">
+    <h2>What you are watching</h2>
+    <div class="legend-grid">
+      <div>
+        <h3>The loop</h3>
+        <p>Each dot is one car driving around a closed 2 km road, like the circular track in the 2008 Sugiyama experiment. There is no crash and no exit ramp. If the dots turn red in a band that slides backward, that band is a phantom jam.</p>
+        <ul class="swatches">
+          <li><i class="slow"></i> Red: braking or stopped</li>
+          <li><i class="mid"></i> Yellow: slow traffic</li>
+          <li><i class="fast"></i> Green: free flow</li>
+          <li><i class="av"></i> Blue ring: self-driving car</li>
+          <li><i class="spoof"></i> Purple mark: car sending a fake slow speed</li>
+        </ul>
+      </div>
+      <div>
+        <h3>The space-time diagram</h3>
+        <p>The horizontal axis is position on the loop. Time runs downward, and the newest moment is at the bottom. A red stripe that leans backward (up and to the left as time goes down) is a jam moving upstream.</p>
+      </div>
+      <div>
+        <h3>The controls</h3>
+        <p><strong>All Human</strong> means every car follows ordinary driver behavior. <strong>Cloud Look-Ahead</strong> lets a few self-driving cars see the average speed 250–550 m ahead, after the cloud delay you set. <strong>Resilient Cloud</strong> starts the same way, then switches to a shorter following gap after it detects a cut-in.</p>
+        <p><strong>% AV</strong> is how many of the 100 cars are self-driving, from 0 to 20. Self-driving control turns on at 120 seconds, after human traffic has had time to form waves.</p>
+        <p><strong>Impatient Cut-Ins</strong> lets a human jump into a large gap in front of a self-driving car. <strong>Adversarial Spoofer</strong> makes two human cars report a fake speed of 0 to the cloud, which can trick look-ahead cars into slowing down. <strong>Trigger Brake Tap</strong> makes one human brake for 3 seconds, so you can start a wave yourself.</p>
+      </div>
+      <div>
+        <h3>The numbers</h3>
+        <p>Throughput is how many cars pass a point in an hour. On this closed loop it rises and falls with average speed. Speed std. dev. is how uneven the speeds are: a high value means stop-and-go, a low value means smoother flow. Hard brakes count moments when a car’s braking becomes stronger than 2 m/s². Cut-ins count the impatient merges.</p>
+        <p>This page runs the same rules as the Python simulator in this repository, but it uses its own random draws. Treat the live numbers as a demonstration, not as the published benchmark table.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Open source, no libraries. Runs in the browser. <a href="https://github.com/DuckyMaster546/phantom-jams-405">DuckyMaster546/phantom-jams-405</a></p>
+  </footer>
+
+  <script src="sim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
