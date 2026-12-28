@@ -36,7 +36,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench_stats import mean_ci95, paired_diff_ci95
-from phase2_sim.highway_env import CorridorConfig, SimResult, run_simulation
+from phase2_sim.highway_env import DRIVER_PARAM_MODES, CorridorConfig, SimResult, run_simulation
 
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent.parent / "results" / "phase2_sim"
 DEFAULT_SEEDS = tuple(range(42, 72))  # 30 paired seeds
@@ -77,14 +77,15 @@ METRIC_COLS = [
 ]
 
 
-def _run_one_job(job: Tuple[str, float, float, bool, int, float, float, float]) -> Dict[str, object]:
-    controller, pen, tau, cutins, seed, duration_s, activate_s, warmup_s = job
+def _run_one_job(job: Tuple[str, float, float, bool, int, float, float, float, str]) -> Dict[str, object]:
+    controller, pen, tau, cutins, seed, duration_s, activate_s, warmup_s, driver_params = job
     cfg = CorridorConfig(
         duration_s=duration_s,
         av_activate_s=activate_s,
         warmup_s=warmup_s,
         cutins_enabled=cutins,
         seed=seed,
+        driver_params=driver_params,
     )
     res = run_simulation(
         cfg,
@@ -394,6 +395,7 @@ def run_all_experiments(
     activate_s: float = 120.0,
     warmup_s: float = 200.0,
     workers: int = 0,
+    driver_params: str = "default",
 ) -> Dict[str, pd.DataFrame]:
     """Execute Experiments A, B, C, save CSVs and PNGs, and return summary DataFrames."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -403,7 +405,7 @@ def run_all_experiments(
     jobs_set = set()
     # Human baseline (0% AV, no cut-ins)
     for seed in seeds:
-        jobs_set.add(("human", 0.0, 0.0, False, seed, duration_s, activate_s, warmup_s))
+        jobs_set.add(("human", 0.0, 0.0, False, seed, duration_s, activate_s, warmup_s, driver_params))
 
     # Experiment A & C: penetration sweep (with and without cut-ins)
     for ctrl in AV_CONTROLLERS:
@@ -411,12 +413,12 @@ def run_all_experiments(
         for pen in PENETRATION_RATES:
             for cutins in (False, True):
                 for seed in seeds:
-                    jobs_set.add((ctrl, pen, tau, cutins, seed, duration_s, activate_s, warmup_s))
+                    jobs_set.add((ctrl, pen, tau, cutins, seed, duration_s, activate_s, warmup_s, driver_params))
 
     # Experiment B: cloud latency sweep at 5% AV, no cut-ins
     for tau in LATENCIES_S:
         for seed in seeds:
-            jobs_set.add(("cloud_lookahead", 0.05, tau, False, seed, duration_s, activate_s, warmup_s))
+            jobs_set.add(("cloud_lookahead", 0.05, tau, False, seed, duration_s, activate_s, warmup_s, driver_params))
 
     jobs = sorted(jobs_set)
     n_workers = workers if workers > 0 else max(1, min(os.cpu_count() or 1, 8))
@@ -472,6 +474,7 @@ def run_all_experiments(
         warmup_s=warmup_s,
         cutins_enabled=False,
         seed=seeds[0],
+        driver_params=driver_params,
     )
     st_results = [
         ("Human Baseline (0% AV)", run_simulation(st_cfg, "human", 0.0, 0.0, record_trajectories=True, record_stride=5)),
@@ -501,6 +504,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR, help="Output directory for CSVs and PNGs.")
     parser.add_argument("--fast", action="store_true", help="Quick 2-seed smoke run for CI or fast verification.")
     parser.add_argument("--workers", type=int, default=0, help="Parallel worker processes (0 = auto).")
+    parser.add_argument(
+        "--driver-params",
+        choices=DRIVER_PARAM_MODES,
+        default="default",
+        help="Human IDM parameter set: 'default' (hand-picked) or 'calibrated' (NGSIM US-101).",
+    )
     args = parser.parse_args()
 
     if args.fast:
@@ -511,9 +520,10 @@ def main() -> None:
             activate_s=80.0,
             warmup_s=140.0,
             workers=args.workers,
+            driver_params=args.driver_params,
         )
     else:
-        run_all_experiments(out_dir=args.out, workers=args.workers)
+        run_all_experiments(out_dir=args.out, workers=args.workers, driver_params=args.driver_params)
 
 
 if __name__ == "__main__":

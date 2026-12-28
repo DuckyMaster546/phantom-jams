@@ -37,7 +37,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench_stats import mean_ci95, paired_diff_ci95  # noqa: E402
-from phase2_sim.highway_env import CorridorConfig  # noqa: E402
+from phase2_sim.highway_env import DRIVER_PARAM_MODES, CorridorConfig  # noqa: E402
 from phase3_adversarial.corridor import AttackConfig, DefenseConfig, run_adversarial_corridor  # noqa: E402
 from phase3_resilient.controllers import make_controller  # noqa: E402
 
@@ -63,11 +63,11 @@ METRIC_COLS = [
 ]
 PAIRED_METRICS = ("throughput_vph", "mean_speed_kmh", "speed_std_kmh", "hard_brake_events")
 
-# (experiment, controller, penetration, cutins, attack_mode, brake_check, n_attackers, aggregation, k, seed)
-Job = Tuple[str, str, float, bool, str, bool, int, str, int, int]
+# (experiment, controller, penetration, cutins, attack_mode, brake_check, n_attackers, aggregation, k, seed, driver_params)
+Job = Tuple[str, str, float, bool, str, bool, int, str, int, int, str]
 
 
-def build_jobs(seeds: Tuple[int, ...]) -> List[Job]:
+def build_jobs(seeds: Tuple[int, ...], driver_params: str = "default") -> List[Job]:
     jobs: List[Job] = []
     for exp, mode, brake, cutins, pens, ctrls in (
         ("spoof", "constant", False, False, PENETRATIONS, CONTROLLERS),
@@ -80,17 +80,17 @@ def build_jobs(seeds: Tuple[int, ...]) -> List[Job]:
                 for agg in AGGREGATIONS:
                     for na in ATTACKERS:
                         for seed in seeds:
-                            jobs.append((exp, ctrl, pen, cutins, mode, brake, na, agg, DEFAULT_K, seed))
+                            jobs.append((exp, ctrl, pen, cutins, mode, brake, na, agg, DEFAULT_K, seed, driver_params))
     for k in K_VALUES:
         for na in ATTACKERS:
             for seed in seeds:
-                jobs.append(("k_sweep", "cloud_lookahead", 0.05, False, "constant", False, na, "consensus", k, seed))
+                jobs.append(("k_sweep", "cloud_lookahead", 0.05, False, "constant", False, na, "consensus", k, seed, driver_params))
     return jobs
 
 
 def run_job(job: Job) -> Dict[str, object]:
-    exp, ctrl, pen, cutins, mode, brake, na, agg, k, seed = job
-    cfg = CorridorConfig(cutins_enabled=cutins, seed=seed)
+    exp, ctrl, pen, cutins, mode, brake, na, agg, k, seed, driver_params = job
+    cfg = CorridorConfig(cutins_enabled=cutins, seed=seed, driver_params=driver_params)
     attack = AttackConfig(n_attackers=na, mode=mode, brake_check=brake)
     res = run_adversarial_corridor(
         cfg, controller=ctrl, penetration_rate=pen, tau_cloud_s=2.0, attack=attack,
@@ -178,9 +178,14 @@ def paired_comparisons(df: pd.DataFrame) -> List[Dict[str, object]]:
     return rows
 
 
-def run_benchmarks(out_dir: Path = RESULTS_DIR, seeds: Tuple[int, ...] = SEEDS, workers: int = 0) -> Dict[str, object]:
+def run_benchmarks(
+    out_dir: Path = RESULTS_DIR,
+    seeds: Tuple[int, ...] = SEEDS,
+    workers: int = 0,
+    driver_params: str = "default",
+) -> Dict[str, object]:
     t0 = time.time()
-    jobs = build_jobs(seeds)
+    jobs = build_jobs(seeds, driver_params=driver_params)
     n_workers = workers if workers > 0 else max(1, min(os.cpu_count() or 1, 8))
     if n_workers > 1:
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
@@ -225,8 +230,19 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=0, help="Parallel worker processes (0 = auto).")
     parser.add_argument("--seeds", type=int, default=len(SEEDS),
                         help="Number of paired seeds, starting at 42 (default 30).")
+    parser.add_argument(
+        "--driver-params",
+        choices=DRIVER_PARAM_MODES,
+        default="default",
+        help="Human IDM parameter set: 'default' (hand-picked) or 'calibrated' (NGSIM US-101).",
+    )
     args = parser.parse_args()
-    run_benchmarks(out_dir=args.out, seeds=tuple(range(42, 42 + args.seeds)), workers=args.workers)
+    run_benchmarks(
+        out_dir=args.out,
+        seeds=tuple(range(42, 42 + args.seeds)),
+        workers=args.workers,
+        driver_params=args.driver_params,
+    )
 
 
 if __name__ == "__main__":

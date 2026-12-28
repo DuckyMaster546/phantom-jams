@@ -35,7 +35,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench_stats import mean_ci95, paired_diff_ci95
-from phase2_sim.highway_env import CorridorConfig
+from phase2_sim.highway_env import DRIVER_PARAM_MODES, CorridorConfig
 from phase3_resilient.controllers import make_controller
 from phase3_resilient.corridor import run_corridor
 
@@ -59,33 +59,38 @@ METRIC_COLS = [
 ]
 PAIRED_METRICS = ("throughput_vph", "mean_speed_kmh", "speed_std_kmh", "hard_brake_events", "cutin_events")
 
-# (experiment, controller, penetration, cutins, tau, threshold, seed)
-Job = Tuple[str, str, float, bool, float, float, int]
+# (experiment, controller, penetration, cutins, tau, threshold, seed, driver_params)
+Job = Tuple[str, str, float, bool, float, float, int, str]
 
 
-def build_jobs(seeds: Tuple[int, ...]) -> List[Job]:
+def build_jobs(seeds: Tuple[int, ...], driver_params: str = "default") -> List[Job]:
     jobs: List[Job] = []
     for cutins in (False, True):
         for seed in seeds:  # human baseline has no AVs, so it is run once per cut-in setting
-            jobs.append(("main", "human", 0.0, cutins, 2.0, 28.0, seed))
+            jobs.append(("main", "human", 0.0, cutins, 2.0, 28.0, seed, driver_params))
         for pen in PENETRATIONS:
             for ctrl in MAIN_CONTROLLERS[1:]:
                 for seed in seeds:
-                    jobs.append(("main", ctrl, pen, cutins, 2.0, 28.0, seed))
+                    jobs.append(("main", ctrl, pen, cutins, 2.0, 28.0, seed, driver_params))
     for thr in THRESHOLDS_M:
         for ctrl in SWEEP_CONTROLLERS:
             for seed in seeds:
-                jobs.append(("threshold_sweep", ctrl, 0.05, True, 2.0, thr, seed))
+                jobs.append(("threshold_sweep", ctrl, 0.05, True, 2.0, thr, seed, driver_params))
     for tau in LATENCIES_S:
         for ctrl in SWEEP_CONTROLLERS:
             for seed in seeds:
-                jobs.append(("latency_sweep", ctrl, 0.05, True, tau, 28.0, seed))
+                jobs.append(("latency_sweep", ctrl, 0.05, True, tau, 28.0, seed, driver_params))
     return jobs
 
 
 def run_job(job: Job) -> Dict[str, object]:
-    experiment, ctrl, pen, cutins, tau, thr, seed = job
-    cfg = CorridorConfig(cutins_enabled=cutins, cutin_gap_threshold_m=thr, seed=seed)
+    experiment, ctrl, pen, cutins, tau, thr, seed, driver_params = job
+    cfg = CorridorConfig(
+        cutins_enabled=cutins,
+        cutin_gap_threshold_m=thr,
+        seed=seed,
+        driver_params=driver_params,
+    )
     av = make_controller(ctrl)
     pen_eff = 0.0 if ctrl == "human" else pen
     res = run_corridor(cfg, controller=ctrl, penetration_rate=pen_eff, tau_cloud_s=tau, av_controller=av)
@@ -170,9 +175,14 @@ def paired_comparisons(df: pd.DataFrame) -> List[Dict[str, object]]:
     return rows
 
 
-def run_benchmarks(out_dir: Path = RESULTS_DIR, seeds: Tuple[int, ...] = SEEDS, workers: int = 0) -> Dict[str, object]:
+def run_benchmarks(
+    out_dir: Path = RESULTS_DIR,
+    seeds: Tuple[int, ...] = SEEDS,
+    workers: int = 0,
+    driver_params: str = "default",
+) -> Dict[str, object]:
     t0 = time.time()
-    jobs = build_jobs(seeds)
+    jobs = build_jobs(seeds, driver_params=driver_params)
     n_workers = workers if workers > 0 else max(1, min(os.cpu_count() or 1, 8))
     if n_workers > 1:
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
@@ -211,8 +221,19 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=0, help="Parallel worker processes (0 = auto).")
     parser.add_argument("--seeds", type=int, default=len(SEEDS),
                         help="Number of paired seeds, starting at 42 (default 30).")
+    parser.add_argument(
+        "--driver-params",
+        choices=DRIVER_PARAM_MODES,
+        default="default",
+        help="Human IDM parameter set: 'default' (hand-picked) or 'calibrated' (NGSIM US-101).",
+    )
     args = parser.parse_args()
-    run_benchmarks(out_dir=args.out, seeds=tuple(range(42, 42 + args.seeds)), workers=args.workers)
+    run_benchmarks(
+        out_dir=args.out,
+        seeds=tuple(range(42, 42 + args.seeds)),
+        workers=args.workers,
+        driver_params=args.driver_params,
+    )
 
 
 if __name__ == "__main__":

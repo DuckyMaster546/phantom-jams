@@ -18,7 +18,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from phase2_sim.highway_env import apply_safety_shield
+from phase2_sim.highway_env import DRIVER_PARAM_MODES, apply_safety_shield, load_calibrated_driver_bank
 
 from .mobil import MobilParams, mobil_incentive, mobil_is_safe, mobil_wants_change
 
@@ -69,6 +69,8 @@ class MultiLaneConfig:
     a_emergency_min: float = -6.0
     a_max_phys: float = 2.5
     av_activate_s: float = 0.0
+    driver_params: str = "default"
+    calibrated_params_path: Optional[str] = None
 
 
 @dataclass
@@ -141,11 +143,23 @@ class MultiLaneSim:
         self.is_av = np.zeros(n, dtype=bool)
         self.on_ramp = np.zeros(n, dtype=bool)
 
-        self.v0 = np.clip(self.rng.normal(cfg.idm_v0_mean, cfg.idm_v0_std, n), 24.0, 36.0)
-        self.T = np.clip(self.rng.normal(cfg.idm_T_mean, cfg.idm_T_std, n), 0.72, 1.40)
-        self.s0 = np.full(n, cfg.idm_s0, dtype=float)
-        self.a_max = np.clip(self.rng.normal(cfg.idm_a_mean, cfg.idm_a_std, n), 0.48, 0.95)
-        self.b = np.clip(self.rng.normal(cfg.idm_b_mean, cfg.idm_b_std, n), 1.20, 2.20)
+        if cfg.driver_params == "default":
+            self.v0 = np.clip(self.rng.normal(cfg.idm_v0_mean, cfg.idm_v0_std, n), 24.0, 36.0)
+            self.T = np.clip(self.rng.normal(cfg.idm_T_mean, cfg.idm_T_std, n), 0.72, 1.40)
+            self.s0 = np.full(n, cfg.idm_s0, dtype=float)
+            self.a_max = np.clip(self.rng.normal(cfg.idm_a_mean, cfg.idm_a_std, n), 0.48, 0.95)
+            self.b = np.clip(self.rng.normal(cfg.idm_b_mean, cfg.idm_b_std, n), 1.20, 2.20)
+        elif cfg.driver_params == "calibrated":
+            bank = load_calibrated_driver_bank(cfg.calibrated_params_path)
+            idx = self.rng.integers(0, len(bank), size=n)
+            drawn = bank[idx]
+            self.v0 = drawn[:, 0].copy()
+            self.T = drawn[:, 1].copy()
+            self.s0 = drawn[:, 2].copy()
+            self.a_max = drawn[:, 3].copy()
+            self.b = drawn[:, 4].copy()
+        else:
+            raise ValueError(f"Unknown driver_params {cfg.driver_params!r}; expected one of {DRIVER_PARAM_MODES}")
 
         self.politeness = np.clip(
             self.rng.normal(cfg.politeness_mean, cfg.politeness_std, n), 0.0, 1.0
