@@ -101,6 +101,7 @@ def simulate_bottleneck_2lane(
     ctrl_cfg: Optional[ControllerConfig] = None,
     resilient_cfg: Optional[ResilientConfig] = None,
     record_upstream_grid: bool = False,
+    cloud_drop_rate: float = 0.0,
 ) -> Bottleneck2LaneResult:
     """Run one 5 km 2-lane MOBIL open-road bottleneck simulation with paired RNG."""
     if bank is None:
@@ -194,6 +195,14 @@ def simulate_bottleneck_2lane(
         resilient = ResilientCloudController(r_cfg)
     else:
         resilient = None
+
+    if not (0.0 <= cloud_drop_rate < 1.0):
+        raise ValueError(f"cloud_drop_rate must be in [0, 1), got {cloud_drop_rate}")
+    rng_drop = np.random.default_rng(seed * 1000 + 14) if cloud_drop_rate > 0.0 else None
+    last_cloud_vdown: Dict[int, float] = {}
+    cloud_dropped_this_tick: Dict[int, bool] = {}
+    cloud_update_ticks = 0
+    cloud_update_drops = 0
 
     # Scored accumulators
     det_crossings = 0
@@ -440,17 +449,37 @@ def simulate_bottleneck_2lane(
                 v_down = np.empty(len(av_idx), dtype=float)
                 lo_m = ctrl_cfg.cloud_lookahead_min_m
                 hi_m = ctrl_cfg.cloud_lookahead_max_m
+                is_broadcast_tick = (step % 10 == 0)
                 for k, ai in enumerate(av_idx):
                     dx = x_del - x[ai]
                     m_same = (lane_del == lane[ai]) & (dx >= lo_m) & (dx <= hi_m)
                     if scored and in_corridor[ai]:
                         cloud_checks += 1
                     if np.any(m_same):
-                        v_down[k] = float(np.mean(v_del[m_same]))
+                        fresh_v = float(np.mean(v_del[m_same]))
                         if scored and in_corridor[ai]:
                             cloud_hits += 1
                     else:
-                        v_down[k] = float(u_ema[ai])
+                        fresh_v = float(u_ema[ai])
+
+                    if rng_drop is not None:
+                        av_id = int(vid[ai])
+                        if is_broadcast_tick or av_id not in cloud_dropped_this_tick:
+                            dropped = bool(rng_drop.random() < cloud_drop_rate)
+                            cloud_dropped_this_tick[av_id] = dropped
+                            if scored and in_corridor[ai]:
+                                cloud_update_ticks += 1
+                                if dropped:
+                                    cloud_update_drops += 1
+                            if not dropped:
+                                last_cloud_vdown[av_id] = fresh_v
+                        if cloud_dropped_this_tick[av_id]:
+                            v_down[k] = last_cloud_vdown.get(av_id, float(u_ema[ai]))
+                        else:
+                            v_down[k] = fresh_v
+                            last_cloud_vdown[av_id] = fresh_v
+                    else:
+                        v_down[k] = fresh_v
                 if controller == "cloud_lookahead":
                     a[av_idx] = cloud_lookahead_accel(
                         v[av_idx], gap[av_idx], v_lead[av_idx], u_ema[av_idx], v_down, ctrl_cfg
@@ -567,6 +596,11 @@ def simulate_bottleneck_2lane(
         "collisions": float(collisions),
         "min_gap_m": float(min_gap),
         "cloud_window_hit_fraction": float(cloud_hits / cloud_checks) if cloud_checks > 0 else float("nan"),
+        "cloud_updates_dropped_fraction": (
+            float(cloud_update_drops / cloud_update_ticks)
+            if cloud_update_ticks > 0
+            else (0.0 if cloud_drop_rate == 0.0 else float("nan"))
+        ),
         "resilient_cutin_detections": float(resilient.cutin_detections) if resilient is not None else 0.0,
         "resilient_ignored_merge_events": float(resilient.ignored_merge_events) if resilient is not None else 0.0,
     }

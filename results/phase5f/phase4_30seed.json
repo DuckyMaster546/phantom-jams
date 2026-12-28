@@ -1,0 +1,587 @@
+{
+  "config": {
+    "n_seeds": 30,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "alert_duration_s": 10.0,
+    "churn_hard_brake_thresh": 25.0,
+    "churn_cutin_thresh": 30.0,
+    "driver_params": "default"
+  },
+  "total_collisions": 0,
+  "summary": {
+    "human_0pct": {
+      "n_seeds": 30,
+      "churn_seeds": 0,
+      "churn_seed_ids": [],
+      "throughput_vph": {
+        "mean": 7281.036,
+        "std": 41.997,
+        "ci95": 15.682,
+        "ci95_low": 7265.354,
+        "ci95_high": 7296.718
+      },
+      "mean_speed_kmh": {
+        "mean": 69.343,
+        "std": 0.4,
+        "ci95": 0.149,
+        "ci95_low": 69.194,
+        "ci95_high": 69.493
+      },
+      "speed_std_kmh": {
+        "mean": 1.835,
+        "std": 0.347,
+        "ci95": 0.129,
+        "ci95_low": 1.706,
+        "ci95_high": 1.965
+      },
+      "hard_brake_events": {
+        "mean": 5.9,
+        "std": 4.887,
+        "ci95": 1.825,
+        "ci95_low": 4.075,
+        "ci95_high": 7.725
+      },
+      "natural_cutins": {
+        "mean": 7.233,
+        "std": 5.728,
+        "ci95": 2.139,
+        "ci95_low": 5.095,
+        "ci95_high": 9.372
+      },
+      "natural_cutins_ahead_of_av": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "lane_changes": {
+        "mean": 7.233,
+        "std": 5.728,
+        "ci95": 2.139,
+        "ci95_low": 5.095,
+        "ci95_high": 9.372
+      },
+      "cutin_detections": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 4.825,
+        "std": 4.171,
+        "ci95": 1.557,
+        "ci95_low": 3.268,
+        "ci95_high": 6.383
+      },
+      "collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "cloud_lookahead_5pct": {
+      "n_seeds": 30,
+      "churn_seeds": 0,
+      "churn_seed_ids": [],
+      "throughput_vph": {
+        "mean": 7412.129,
+        "std": 44.153,
+        "ci95": 16.487,
+        "ci95_low": 7395.642,
+        "ci95_high": 7428.616
+      },
+      "mean_speed_kmh": {
+        "mean": 70.592,
+        "std": 0.421,
+        "ci95": 0.157,
+        "ci95_low": 70.435,
+        "ci95_high": 70.749
+      },
+      "speed_std_kmh": {
+        "mean": 1.382,
+        "std": 0.224,
+        "ci95": 0.084,
+        "ci95_low": 1.299,
+        "ci95_high": 1.466
+      },
+      "hard_brake_events": {
+        "mean": 3.0,
+        "std": 2.573,
+        "ci95": 0.961,
+        "ci95_low": 2.039,
+        "ci95_high": 3.961
+      },
+      "natural_cutins": {
+        "mean": 3.8,
+        "std": 3.68,
+        "ci95": 1.374,
+        "ci95_low": 2.426,
+        "ci95_high": 5.174
+      },
+      "natural_cutins_ahead_of_av": {
+        "mean": 0.067,
+        "std": 0.254,
+        "ci95": 0.095,
+        "ci95_low": -0.028,
+        "ci95_high": 0.161
+      },
+      "lane_changes": {
+        "mean": 3.8,
+        "std": 3.68,
+        "ci95": 1.374,
+        "ci95_low": 2.426,
+        "ci95_high": 5.174
+      },
+      "cutin_detections": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 2.599,
+        "std": 0.184,
+        "ci95": 0.069,
+        "ci95_low": 2.531,
+        "ci95_high": 2.668
+      },
+      "collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "cloud_lookahead_10pct": {
+      "n_seeds": 30,
+      "churn_seeds": 0,
+      "churn_seed_ids": [],
+      "throughput_vph": {
+        "mean": 7557.75,
+        "std": 51.175,
+        "ci95": 19.109,
+        "ci95_low": 7538.64,
+        "ci95_high": 7576.859
+      },
+      "mean_speed_kmh": {
+        "mean": 71.979,
+        "std": 0.487,
+        "ci95": 0.182,
+        "ci95_low": 71.797,
+        "ci95_high": 72.161
+      },
+      "speed_std_kmh": {
+        "mean": 0.652,
+        "std": 0.228,
+        "ci95": 0.085,
+        "ci95_low": 0.567,
+        "ci95_high": 0.738
+      },
+      "hard_brake_events": {
+        "mean": 0.067,
+        "std": 0.254,
+        "ci95": 0.095,
+        "ci95_low": -0.028,
+        "ci95_high": 0.161
+      },
+      "natural_cutins": {
+        "mean": 0.167,
+        "std": 0.461,
+        "ci95": 0.172,
+        "ci95_low": -0.006,
+        "ci95_high": 0.339
+      },
+      "natural_cutins_ahead_of_av": {
+        "mean": 0.067,
+        "std": 0.254,
+        "ci95": 0.095,
+        "ci95_low": -0.028,
+        "ci95_high": 0.161
+      },
+      "lane_changes": {
+        "mean": 0.167,
+        "std": 0.461,
+        "ci95": 0.172,
+        "ci95_low": -0.006,
+        "ci95_high": 0.339
+      },
+      "cutin_detections": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "min_gap_m": {
+        "mean": 3.504,
+        "std": 2.035,
+        "ci95": 0.76,
+        "ci95_low": 2.744,
+        "ci95_high": 4.264
+      },
+      "collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "resilient_cloud_fixed_5pct": {
+      "n_seeds": 30,
+      "churn_seeds": 2,
+      "churn_seed_ids": [
+        48,
+        69
+      ],
+      "throughput_vph": {
+        "mean": 7402.991,
+        "std": 54.936,
+        "ci95": 20.514,
+        "ci95_low": 7382.477,
+        "ci95_high": 7423.504
+      },
+      "mean_speed_kmh": {
+        "mean": 70.505,
+        "std": 0.523,
+        "ci95": 0.195,
+        "ci95_low": 70.309,
+        "ci95_high": 70.7
+      },
+      "speed_std_kmh": {
+        "mean": 1.535,
+        "std": 0.571,
+        "ci95": 0.213,
+        "ci95_low": 1.321,
+        "ci95_high": 1.748
+      },
+      "hard_brake_events": {
+        "mean": 5.8,
+        "std": 10.159,
+        "ci95": 3.793,
+        "ci95_low": 2.007,
+        "ci95_high": 9.593
+      },
+      "natural_cutins": {
+        "mean": 6.867,
+        "std": 12.32,
+        "ci95": 4.6,
+        "ci95_low": 2.266,
+        "ci95_high": 11.467
+      },
+      "natural_cutins_ahead_of_av": {
+        "mean": 0.867,
+        "std": 3.55,
+        "ci95": 1.326,
+        "ci95_low": -0.459,
+        "ci95_high": 2.192
+      },
+      "lane_changes": {
+        "mean": 6.867,
+        "std": 12.32,
+        "ci95": 4.6,
+        "ci95_low": 2.266,
+        "ci95_high": 11.467
+      },
+      "cutin_detections": {
+        "mean": 0.933,
+        "std": 3.542,
+        "ci95": 1.323,
+        "ci95_low": -0.389,
+        "ci95_high": 2.256
+      },
+      "min_gap_m": {
+        "mean": 2.594,
+        "std": 0.186,
+        "ci95": 0.069,
+        "ci95_low": 2.524,
+        "ci95_high": 2.663
+      },
+      "collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "resilient_cloud_fixed_10pct": {
+      "n_seeds": 30,
+      "churn_seeds": 4,
+      "churn_seed_ids": [
+        43,
+        46,
+        65,
+        67
+      ],
+      "throughput_vph": {
+        "mean": 7436.837,
+        "std": 323.225,
+        "ci95": 120.694,
+        "ci95_low": 7316.142,
+        "ci95_high": 7557.531
+      },
+      "mean_speed_kmh": {
+        "mean": 70.827,
+        "std": 3.078,
+        "ci95": 1.149,
+        "ci95_low": 69.678,
+        "ci95_high": 71.976
+      },
+      "speed_std_kmh": {
+        "mean": 1.151,
+        "std": 1.366,
+        "ci95": 0.51,
+        "ci95_low": 0.641,
+        "ci95_high": 1.661
+      },
+      "hard_brake_events": {
+        "mean": 24.967,
+        "std": 65.147,
+        "ci95": 24.326,
+        "ci95_low": 0.64,
+        "ci95_high": 49.293
+      },
+      "natural_cutins": {
+        "mean": 55.667,
+        "std": 145.34,
+        "ci95": 54.271,
+        "ci95_low": 1.396,
+        "ci95_high": 109.938
+      },
+      "natural_cutins_ahead_of_av": {
+        "mean": 38.1,
+        "std": 99.382,
+        "ci95": 37.11,
+        "ci95_low": 0.99,
+        "ci95_high": 75.21
+      },
+      "lane_changes": {
+        "mean": 55.667,
+        "std": 145.34,
+        "ci95": 54.271,
+        "ci95_low": 1.396,
+        "ci95_high": 109.938
+      },
+      "cutin_detections": {
+        "mean": 41.067,
+        "std": 108.372,
+        "ci95": 40.467,
+        "ci95_low": 0.6,
+        "ci95_high": 81.533
+      },
+      "min_gap_m": {
+        "mean": 3.495,
+        "std": 2.04,
+        "ci95": 0.762,
+        "ci95_low": 2.733,
+        "ci95_high": 4.257
+      },
+      "collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    }
+  },
+  "paired_vs_human": {
+    "cloud_lookahead_5pct": {
+      "throughput_vph": {
+        "mean_diff": 131.093,
+        "ci95": 6.517,
+        "ci95_low": 124.575,
+        "ci95_high": 137.61
+      },
+      "hard_brake_events": {
+        "mean_diff": -2.9,
+        "ci95": 2.171,
+        "ci95_low": -5.071,
+        "ci95_high": -0.729
+      },
+      "natural_cutins": {
+        "mean_diff": -3.433,
+        "ci95": 2.603,
+        "ci95_low": -6.036,
+        "ci95_high": -0.83
+      },
+      "speed_std_kmh": {
+        "mean_diff": -0.453,
+        "ci95": 0.096,
+        "ci95_low": -0.549,
+        "ci95_high": -0.357
+      }
+    },
+    "resilient_cloud_fixed_5pct": {
+      "throughput_vph": {
+        "mean_diff": 121.954,
+        "ci95": 17.063,
+        "ci95_low": 104.891,
+        "ci95_high": 139.018
+      },
+      "hard_brake_events": {
+        "mean_diff": -0.1,
+        "ci95": 4.078,
+        "ci95_low": -4.178,
+        "ci95_high": 3.978
+      },
+      "natural_cutins": {
+        "mean_diff": -0.367,
+        "ci95": 5.038,
+        "ci95_low": -5.405,
+        "ci95_high": 4.671
+      },
+      "speed_std_kmh": {
+        "mean_diff": -0.301,
+        "ci95": 0.234,
+        "ci95_low": -0.535,
+        "ci95_high": -0.066
+      }
+    },
+    "cloud_lookahead_10pct": {
+      "throughput_vph": {
+        "mean_diff": 276.713,
+        "ci95": 10.262,
+        "ci95_low": 266.451,
+        "ci95_high": 286.975
+      },
+      "hard_brake_events": {
+        "mean_diff": -5.833,
+        "ci95": 1.856,
+        "ci95_low": -7.689,
+        "ci95_high": -3.978
+      },
+      "natural_cutins": {
+        "mean_diff": -7.067,
+        "ci95": 2.159,
+        "ci95_low": -9.226,
+        "ci95_high": -4.907
+      },
+      "speed_std_kmh": {
+        "mean_diff": -1.183,
+        "ci95": 0.166,
+        "ci95_low": -1.349,
+        "ci95_high": -1.017
+      }
+    },
+    "resilient_cloud_fixed_10pct": {
+      "throughput_vph": {
+        "mean_diff": 155.8,
+        "ci95": 120.533,
+        "ci95_low": 35.268,
+        "ci95_high": 276.333
+      },
+      "hard_brake_events": {
+        "mean_diff": 19.067,
+        "ci95": 23.471,
+        "ci95_low": -4.404,
+        "ci95_high": 42.537
+      },
+      "natural_cutins": {
+        "mean_diff": 48.433,
+        "ci95": 53.084,
+        "ci95_low": -4.651,
+        "ci95_high": 101.517
+      },
+      "speed_std_kmh": {
+        "mean_diff": -0.685,
+        "ci95": 0.534,
+        "ci95_low": -1.219,
+        "ci95_high": -0.151
+      }
+    }
+  },
+  "paired_resilient_vs_cloud": {
+    "5pct": {
+      "throughput_vph": {
+        "mean_diff": -9.138,
+        "ci95": 14.993,
+        "ci95_low": -24.131,
+        "ci95_high": 5.855
+      },
+      "hard_brake_events": {
+        "mean_diff": 2.8,
+        "ci95": 3.623,
+        "ci95_low": -0.823,
+        "ci95_high": 6.423
+      },
+      "natural_cutins": {
+        "mean_diff": 3.067,
+        "ci95": 4.341,
+        "ci95_low": -1.275,
+        "ci95_high": 7.408
+      },
+      "speed_std_kmh": {
+        "mean_diff": 0.152,
+        "ci95": 0.21,
+        "ci95_low": -0.058,
+        "ci95_high": 0.363
+      }
+    },
+    "10pct": {
+      "throughput_vph": {
+        "mean_diff": -120.913,
+        "ci95": 118.38,
+        "ci95_low": -239.293,
+        "ci95_high": -2.533
+      },
+      "hard_brake_events": {
+        "mean_diff": 24.9,
+        "ci95": 24.336,
+        "ci95_low": 0.564,
+        "ci95_high": 49.236
+      },
+      "natural_cutins": {
+        "mean_diff": 55.5,
+        "ci95": 54.193,
+        "ci95_low": 1.307,
+        "ci95_high": 109.693
+      },
+      "speed_std_kmh": {
+        "mean_diff": 0.498,
+        "ci95": 0.483,
+        "ci95_low": 0.015,
+        "ci95_high": 0.982
+      }
+    }
+  }
+}
