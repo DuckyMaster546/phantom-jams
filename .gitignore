@@ -43,3 +43,5 @@ phase1_pems/outputs/
 !results/phase1_multicorridor/*.csv
 # Versioned Phase 4 multi-lane benchmark summaries
 !phase4_multilane/results/*.csv
+# Versioned Phase 3 adversarial stress-test summaries
+!phase3_adversarial/results/*.csv

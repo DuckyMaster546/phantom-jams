@@ -30,7 +30,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 
 * **Real detector-data pipeline.** The Phase 1 loader reads both classic PeMS Clearinghouse daily files and the live public District 7 5-minute snapshots plus `vds_config.xml`, covering **21 northbound and 23 southbound** mainline stations across the Sepulveda Pass (Abs PM 53.0–63.5).
 * **Direction-aware wave detection.** Backward waves are reported as negative in both directions, and stationary bottlenecks and downstream-moving slowdowns are rejected.
-* **Tested.** 93 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests and 10 multi-corridor audit tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests), and the rigor checks (9 tests for 95% confidence intervals, paired seeds, the closed-loop throughput identity, and the pure Horn ring-road comparison).
+* **Tested.** 146 unit tests pass across Phase 1 (16 synthetic PeMS/wave-detector tests and 10 multi-corridor audit tests), Phase 2 (17 corridor simulator, controller, latency, cut-in, and safety-shield tests), Phase 3 (41 cut-in resilience, parity, detection, and reproducibility tests), the rigor checks (9 tests for 95% confidence intervals, paired seeds, the closed-loop throughput identity, and the pure Horn ring-road comparison), the Phase 4 multi-lane tests (20 tests), and the adversarial stress-test checks (33 tests).
 
 ## Roadmap
 
@@ -41,7 +41,7 @@ This project asks two questions about the I-405 through the Sepulveda Pass:
 | Phase 2 | [`phase2_sim/`](phase2_sim/) | 100-car heterogeneous IDM highway corridor comparing FollowerStopper, Bilateral, and delayed Cloud Look-Ahead AVs under penetration sweeps, latency, and lane cut-ins | ✅ Built & verified (870 runs over 30 paired seeds, 0 collisions) |
 | Phase 3 | [`phase3_resilient/`](phase3_resilient/) | Cut-in-resilient Cloud Look-Ahead: keep jam damping when there are no cut-ins, and recover throughput and cut hard braking when impatient drivers cut into AV gaps | ✅ Built & verified (960 runs over 30 paired seeds, 0 collisions) |
 | Phase 4 | [`phase4_multilane/`](phase4_multilane/) | 3-lane ring road where human drivers change lanes with MOBIL; benchmark human, Cloud Look-Ahead, and Resilient Cloud with natural cut-ins | ✅ Core built · ✅ Benchmark built & verified (25 runs over 5 paired seeds, 0 collisions) |
-| Later | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | 🗓️ Planned |
+| Later | [`phase3_adversarial/`](phase3_adversarial/) | Stress-test the fixes against adversarial / non-cooperative drivers | ✅ Built & verified (7,020 runs over 30 paired seeds, 0 collisions) |
 
 ## Architecture
 
@@ -82,8 +82,8 @@ flowchart LR
         P2 --> P3R
     end
 
-    subgraph NEXT["Planned"]
-        P3["Later · adversarial /<br/>non-cooperative drivers"]
+    subgraph NEXT["Adversarial stress test (built)"]
+        P3["phase3_adversarial<br/>fake slowdown alerts + consensus defense<br/>30 paired seeds, 95% CIs"]
     end
 
     OUT -. "motivates" .-> P2
@@ -537,14 +537,44 @@ On the seeds where Resilient Cloud never detects a cut-in, it behaves exactly li
 
 Full per-run CSV and summary JSON: [phase4_multilane/results/](phase4_multilane/results/).
 
-## Planned work
+## Adversarial fake-alert stress test
 
-### Later: Adversarial / non-cooperative drivers (planned)
+This test asks whether a few cars can slow traffic on purpose by lying to the cloud. 1 to 5 connected cars send a fake "stopped" speed (0 m/s) instead of their real speed. It uses the Phase 3 single-lane loop (100 cars, 2.0 km, 2 s cloud delay), Cloud Look-Ahead and Resilient Cloud at 5% and 10% self-driving cars, and **30 paired seeds (42–71)**, for 7,020 runs in total.
 
-- Add one or a few cars that send false slowdown alerts (for the look-ahead and app setups) or behave erratically (for bilateral control).
-- Ask whether one bad car can create a jam on purpose, how many honest equipped cars cancel it out, and which method is most robust.
+The undefended cloud averages the speed reports from cars 250–550 m ahead. The defense is a k-of-n consensus check: a report more than 3 m/s slower than the middle report in that window is flagged, and flagged reports are dropped unless at least k = 3 reports agree. A median of the reports is also tested.
 
-See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results yet.
+### Verified results (30 paired seeds, mean ± 95% CI, τ_cloud = 2 s)
+
+Cloud Look-Ahead at 5% self-driving cars. With cut-ins off, Resilient Cloud gives exactly the same numbers.
+
+| Attack | Attacking cars | Undefended throughput (veh/hr) | Consensus defense throughput (veh/hr) | Undefended hard brakes / run | Consensus hard brakes / run |
+| --- | --- | --- | --- | --- | --- |
+| None | 0 | 1,866.2 ± 31.6 | 1,856.3 ± 34.6 | 0.0 | 0.0 |
+| Fake slowdown alerts | 1 | 1,817.2 ± 23.0 | 1,866.6 ± 32.0 | 0.0 | 0.0 |
+| Fake slowdown alerts | 3 | 1,646.4 ± 13.6 | 1,866.6 ± 31.2 | 0.0 | 0.0 |
+| Fake slowdown alerts | 5 | 1,502.7 ± 10.1 | 1,876.9 ± 28.3 | 0.0 | 0.0 |
+| Fake alerts + brake-checks | 1 | 1,162.9 ± 73.6 | 1,144.5 ± 60.5 | 106.2 ± 16.2 | 117.8 ± 15.0 |
+| Fake alerts + brake-checks | 5 | 1,012.6 ± 22.7 | 1,004.6 ± 15.7 | 142.5 ± 16.4 | 164.3 ± 17.7 |
+
+All-human traffic on the same loop moves 1,362.8 veh/hr with 460.0 hard brakes per run. No run had a collision; the smallest gap anywhere was 1.20 m.
+
+**Paired comparisons (same seed, 30 pairs):**
+
+| Comparison | Mean paired throughput difference (veh/hr) | 95% CI | CI excludes 0? |
+| --- | --- | --- | --- |
+| Undefended, 1 fake-alert car − no attack | −48.9 | [−61.0, −36.8] | Yes |
+| Undefended, 5 fake-alert cars − no attack | −363.5 | [−387.6, −339.3] | Yes |
+| Consensus defense, 1 fake-alert car − undefended, no attack | +0.5 | [−2.1, +3.1] | **No** |
+| Consensus defense, 5 fake-alert cars − undefended, no attack | +10.8 | [+6.3, +15.3] | Yes |
+| Brake-check, 1 attacker: consensus − undefended | −18.4 | [−39.3, +2.5] | **No** |
+
+> **In plain English:** Yes, a few lying cars can slow traffic, but in this test they could not cause a jam by lying alone. With no defense, one car sending a fake "stopped" alert cut throughput by about 49 veh/hr (2.6%), and five such cars cut it by about 363 veh/hr (19.5%), with no hard brakes. Even then, traffic still moved better than with all-human drivers. The consensus check fixed the lying: with it on, throughput stayed at the no-attack level for 1 to 5 fake-alert cars. The catch is brake-checks. When the lying cars also braked for real, throughput fell to about 1,000–1,160 veh/hr, below all-human traffic, and hard brakes jumped above 100 per run. The consensus check did not help there, because a brake-check is a real slowdown, not just a false report.
+
+Other checks: fake alerts sent in bursts (10 s on, 20 s off) did less damage than constant ones (undefended 1,792.5 veh/hr with 5 attackers). With cut-ins on, fake alerts did not lower throughput. A plain median worked about as well as consensus against fake alerts and gave slightly higher throughput. Full tables, including 10% self-driving cars and the k = 2 and k = 4 checks, are in [`phase3_adversarial/README.md`](phase3_adversarial/README.md).
+
+![Adversarial stress test: throughput and hard brakes vs number of fake-alert cars](phase3_adversarial/figures/adversarial_attack_defense.png)
+
+![Spacetime for seed 42: no attack, 3 fake-alert cars undefended, and 3 fake-alert cars with the consensus defense](phase3_adversarial/figures/adversarial_spacetime.png)
 
 ## Limitations and current status
 
@@ -565,7 +595,7 @@ See [`phase3_adversarial/README.md`](phase3_adversarial/README.md). No results y
 * **Ring-road demo uses a modified bilateral controller.** The demo's bilateral law adds a pull toward the known equilibrium speed (`k_eq = 0.2`), and all 30 cars are identical and noise-free. With pure Horn bilateral control (`k_eq = 0`), the settled speed spread after the switch is `0.19 km/h` instead of `0.01 km/h`, and the ring settles at `25.17 km/h` instead of `32.89 km/h`.
 * **Statistics.** Phase 2 and Phase 3 use 30 paired seeds with two-sided 95% Student-t confidence intervals. These intervals describe run-to-run variation within this simulator only, not uncertainty about real traffic.
 * **Multi-lane benchmark limits (Phase 4).** The Phase 4 road is still a periodic ring with 3 lanes, and the benchmark leaves the optional on-ramp off, so there are no merges from ramps, exits, grades, or lane drops. Autonomous cars never change lanes. Cloud controllers still read exact downstream speeds, delayed only by `τ_cloud`, with no sensor noise or missing data. The benchmark uses only 5 paired seeds, so its 95% CIs are wide, especially for Resilient Cloud. Traffic in this setup runs near free flow (about 69–72 km/h), so it does not test stop-and-go jams the way the congested 1D loop in Phases 2 and 3 did. Why Resilient Cloud's detector leads to heavy lane-change churn on some seeds has not been diagnosed yet.
-* **Adversarial drivers are still planned.** Stress-testing bad actors who send fake slowdown alerts or drive erratically (`phase3_adversarial/`) has not been implemented yet, so there are no results for it.
+* **Adversarial stress-test limits.** The fake-alert test runs on the single-lane closed loop. Attackers are spaced evenly around the loop, so usually only one or two fake reports fall in the same look-ahead window; attackers bunched together could outvote the k = 3 check, and that case was not tested. Attackers only report a fake speed of 0 m/s or brake-check on a fixed schedule. The consensus defense filters false reports but does not stop a car that brakes for real: with brake-checks, throughput fell below all-human traffic with or without the defense. Erratic driving aimed at bilateral control was not tested.
 
 ## Quickstart
 
@@ -598,6 +628,13 @@ python -m pytest -v
 ```bash
 python phase3_resilient/run_benchmarks.py
 python phase3_resilient/plots.py
+```
+
+**Adversarial stress test** (7,020 runs over 30 paired seeds; reproduces the CSV, JSON, and PNGs under `phase3_adversarial/`):
+
+```bash
+python phase3_adversarial/run_adversarial.py
+python phase3_adversarial/plots.py
 ```
 
 **Full Phase 2 benchmark** (~60 s on 8 CPU cores, 870 runs over 30 paired seeds; reproduces all CSVs and PNGs in `results/phase2_sim/`):
@@ -666,7 +703,12 @@ phantom-jams-405/
 │   ├── test_multicorridor.py        # 10 multi-corridor audit tests (synthetic fixtures)
 │   └── test_rigor.py                # 9 rigor checks (CIs, paired seeds, throughput identity, pure Horn demo)
 ├── phase3_adversarial/
-│   └── README.md                    # planned: adversarial driver stress tests
+│   ├── corridor.py                  # Phase 3 corridor with spoofed reports, brake-checks, and consensus filter
+│   ├── run_adversarial.py           # spoof, brake-check, glitch, cut-in, and k-sweep benchmarks
+│   ├── plots.py                     # attack/defense and spacetime figures
+│   ├── results/                     # adversarial_benchmarks.csv, adversarial_summary.json
+│   ├── figures/                     # adversarial_attack_defense.png, adversarial_spacetime.png
+│   └── README.md                    # adversarial fake-alert stress test
 └── bench_stats.py                   # 95% Student-t CI and paired-difference helpers
 ```
 
