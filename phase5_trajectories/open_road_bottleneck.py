@@ -61,7 +61,7 @@ from phase2_sim.highway_env import (  # noqa: E402
     idm_accel,
     load_calibrated_driver_bank,
 )
-from phase3_resilient.controllers import AVObservation, ResilientCloudController  # noqa: E402
+from phase3_resilient.controllers import AVObservation, ResilientCloudController, ResilientConfig  # noqa: E402
 from phase5_trajectories import open_road_replay as orr  # noqa: E402
 from phase5_trajectories.wave_validation import summarize_ci  # noqa: E402
 
@@ -144,6 +144,8 @@ class BottleneckResult:
     tau_cloud_s: Optional[float]
     seed: int
     metrics: Dict[str, float]
+    upstream_samples: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None
+    freeflow_diag: Optional[Dict[str, float]] = None
 
 
 def equilibrium_inflow_speed(q_veh_h: float, bank: Optional[np.ndarray] = None) -> float:
@@ -165,11 +167,21 @@ def equilibrium_inflow_speed(q_veh_h: float, bank: Optional[np.ndarray] = None) 
 
 
 def is_av_mainline_slot(main_idx: int, penetration: float) -> bool:
-    """Deterministic even spacing of AVs among main-line vehicles."""
+    """Deterministic even spacing of AVs among main-line vehicles.
+
+    Uses exact integer stride when 1 / penetration is an integer (1%, 2%, 5%,
+    10%, 20% — matching PR #24 bit-for-bit) and exact cumulative-floor even
+    spacing otherwise (e.g. 15%).
+    """
     if penetration <= 0.0:
         return False
-    stride = max(1, int(round(1.0 / penetration)))
-    return (main_idx % stride) == (stride // 2)
+    if penetration >= 1.0:
+        return True
+    recip = 1.0 / penetration
+    nearest = int(round(recip))
+    if nearest >= 1 and abs(recip - nearest) < 1e-6:
+        return (main_idx % nearest) == (nearest // 2)
+    return int(np.floor((main_idx + 1) * penetration)) > int(np.floor(main_idx * penetration))
 
 
 def simulate_bottleneck(
@@ -182,6 +194,10 @@ def simulate_bottleneck(
     merge_rate_label: str = "medium",
     bank: Optional[np.ndarray] = None,
     ctrl_cfg: Optional[ControllerConfig] = None,
+    resilient_cfg: Optional[ResilientConfig] = None,
+    cloud_drop_rate: float = 0.0,
+    record_upstream_grid: bool = False,
+    record_freeflow_diag: bool = False,
 ) -> BottleneckResult:
     """Run one 5 km straight-road bottleneck simulation with exact paired RNG."""
     if bank is None:
@@ -261,7 +277,39 @@ def simulate_bottleneck(
     hist_buf: deque[Tuple[np.ndarray, np.ndarray]] = deque(maxlen=delay_steps + 1)
     hist_buf.append((x.copy(), v.copy()))
 
-    resilient = ResilientCloudController() if controller == "resilient_cloud" else None
+    if controller == "resilient_cloud":
+        r_cfg = (
+            resilient_cfg
+            if resilient_cfg is not None
+            else ResilientConfig(
+                alert_duration_s=10.0,
+                merge_ignore_x_m=cfg.merge_x_m,
+                merge_ignore_half_width_m=100.0,
+            )
+        )
+        resilient = ResilientCloudController(r_cfg)
+    else:
+        resilient = None
+
+    rng_drop = np.random.default_rng(seed * 1000 + 4) if cloud_drop_rate > 0.0 else None
+    last_cloud_vdown: Dict[int, float] = {}
+    cloud_dropped_this_tick: Dict[int, bool] = {}
+    cloud_update_ticks = 0
+    cloud_update_drops = 0
+
+    up_grid_t: List[np.ndarray] = []
+    up_grid_x: List[np.ndarray] = []
+    up_grid_v: List[np.ndarray] = []
+
+    ff_av_gaps: List[np.ndarray] = []
+    ff_hu_gaps: List[np.ndarray] = []
+    ff_av_headways: List[np.ndarray] = []
+    ff_hu_headways: List[np.ndarray] = []
+    ff_av_speeds: List[np.ndarray] = []
+    ff_hu_speeds: List[np.ndarray] = []
+    ff_av_uema: List[np.ndarray] = []
+    ff_av_vdown: List[np.ndarray] = []
+    ff_av_ueff: List[np.ndarray] = []
 
     # Scored accumulators
     det_crossings = 0
@@ -399,6 +447,7 @@ def simulate_bottleneck(
             elif controller in ("cloud_lookahead", "resilient_cloud"):
                 xd, vd = hist_buf[0]  # delayed by delay_steps
                 v_down = np.empty(len(av_idx), dtype=float)
+                is_broadcast_tick = (step % 10 == 0)
                 for j, i in enumerate(av_idx):
                     dist = xd - x[i]  # open road: plain distance ahead
                     mask = (dist >= ctrl_cfg.cloud_lookahead_min_m) & (
@@ -407,16 +456,54 @@ def simulate_bottleneck(
                     if scored and in_corridor[i]:
                         cloud_checks += 1
                     if np.any(mask):
-                        v_down[j] = float(np.mean(vd[mask]))
+                        fresh_v = float(np.mean(vd[mask]))
                         if scored and in_corridor[i]:
                             cloud_hits += 1
                     else:
-                        v_down[j] = u_ema[i]
+                        fresh_v = float(u_ema[i])
+
+                    if rng_drop is not None:
+                        av_id = int(vid[i])
+                        if is_broadcast_tick or av_id not in cloud_dropped_this_tick:
+                            dropped = bool(rng_drop.random() < cloud_drop_rate)
+                            cloud_dropped_this_tick[av_id] = dropped
+                            if scored and in_corridor[i]:
+                                cloud_update_ticks += 1
+                                if dropped:
+                                    cloud_update_drops += 1
+                            if not dropped:
+                                last_cloud_vdown[av_id] = fresh_v
+                        if cloud_dropped_this_tick[av_id]:
+                            v_down[j] = last_cloud_vdown.get(av_id, float(u_ema[i]))
+                        else:
+                            v_down[j] = fresh_v
+                            last_cloud_vdown[av_id] = fresh_v
+                    else:
+                        v_down[j] = fresh_v
+
+                if record_freeflow_diag and scored and step % 10 == 0:
+                    av_ff_mask = (x[av_idx] >= 500.0) & (x[av_idx] < cfg.merge_x_m - 100.0)
+                    if np.any(av_ff_mask):
+                        u_loc_sel = u_ema[av_idx][av_ff_mask]
+                        vd_sel = v_down[av_ff_mask]
+                        u_eff_sel = np.maximum(
+                            (1.0 - ctrl_cfg.cloud_alpha) * u_loc_sel
+                            + ctrl_cfg.cloud_alpha * np.minimum(vd_sel, u_loc_sel * 1.15),
+                            1.0,
+                        )
+                        ff_av_uema.append(u_loc_sel * MPS_TO_KMH)
+                        ff_av_vdown.append(vd_sel * MPS_TO_KMH)
+                        ff_av_ueff.append(u_eff_sel * MPS_TO_KMH)
+
                 if controller == "cloud_lookahead":
                     a[av_idx] = cloud_lookahead_accel(
                         v[av_idx], gap[av_idx], v_lead[av_idx], u_ema[av_idx], v_down, ctrl_cfg
                     )
                 else:
+                    has_lead = av_idx + 1 < n
+                    lead_idx = np.minimum(av_idx + 1, n - 1)
+                    leader_x = np.where(has_lead, x[lead_idx], 1e9)
+                    leader_is_ramp = np.where(has_lead, vid[lead_idx] >= max_main, False)
                     obs = AVObservation(
                         t=t,
                         dt=dt,
@@ -427,6 +514,8 @@ def simulate_bottleneck(
                         u_local=u_ema[av_idx],
                         v_down=v_down,
                         ctrl_cfg=ctrl_cfg,
+                        leader_x=leader_x,
+                        leader_is_ramp=leader_is_ramp,
                     )
                     a[av_idx] = resilient(obs)
             else:
@@ -490,6 +579,24 @@ def simulate_bottleneck(
                     zm = (x_next >= lo) & (x_next < hi)
                     if np.any(zm):
                         zone_speed_samples[zname].append(v_kmh[zm])
+                if record_upstream_grid:
+                    ug_mask = (x_next >= 0.0) & (x_next <= cfg.merge_x_m)
+                    if np.any(ug_mask):
+                        up_grid_t.append(np.full(int(np.sum(ug_mask)), t, dtype=np.float32))
+                        up_grid_x.append(x_next[ug_mask].astype(np.float32))
+                        up_grid_v.append(v_next[ug_mask].astype(np.float32))
+                if record_freeflow_diag:
+                    ff_mask = (x >= 500.0) & (x < cfg.merge_x_m - 100.0) & (gap < 1e5)
+                    av_m = ff_mask & is_av
+                    hu_m = ff_mask & (~is_av)
+                    if np.any(av_m):
+                        ff_av_gaps.append(gap[av_m])
+                        ff_av_headways.append(gap[av_m] / np.maximum(v[av_m], 1.0))
+                        ff_av_speeds.append(v[av_m] * MPS_TO_KMH)
+                    if np.any(hu_m):
+                        ff_hu_gaps.append(gap[hu_m])
+                        ff_hu_headways.append(gap[hu_m] / np.maximum(v[hu_m], 1.0))
+                        ff_hu_speeds.append(v[hu_m] * MPS_TO_KMH)
 
         # 7. Remove exited cars beyond exit_x
         keep = x_next <= exit_x
@@ -568,6 +675,14 @@ def simulate_bottleneck(
         "resilient_cutin_detections": (
             float(resilient.cutin_detections) if resilient is not None else 0.0
         ),
+        "resilient_ignored_merge_events": (
+            float(resilient.ignored_merge_events) if resilient is not None else 0.0
+        ),
+        "cloud_updates_dropped_fraction": (
+            float(cloud_update_drops / cloud_update_ticks)
+            if cloud_update_ticks > 0
+            else (0.0 if cloud_drop_rate == 0.0 else float("nan"))
+        ),
         "shield_overrides_total": float(shield_overrides_human + shield_overrides_av),
         "shield_overrides_human": float(shield_overrides_human),
         "shield_overrides_av": float(shield_overrides_av),
@@ -585,6 +700,30 @@ def simulate_bottleneck(
     }
     metrics.update(zone_metrics)
 
+    upstream_samples = None
+    if record_upstream_grid and up_grid_t:
+        upstream_samples = (
+            np.concatenate(up_grid_t),
+            np.concatenate(up_grid_x),
+            np.concatenate(up_grid_v),
+        )
+    freeflow_diag = None
+    if record_freeflow_diag:
+        freeflow_diag = {
+            "av_mean_gap_m": float(np.mean(np.concatenate(ff_av_gaps))) if ff_av_gaps else float("nan"),
+            "human_mean_gap_m": float(np.mean(np.concatenate(ff_hu_gaps))) if ff_hu_gaps else float("nan"),
+            "av_mean_time_headway_s": float(np.mean(np.concatenate(ff_av_headways))) if ff_av_headways else float("nan"),
+            "human_mean_time_headway_s": float(np.mean(np.concatenate(ff_hu_headways))) if ff_hu_headways else float("nan"),
+            "av_mean_speed_kmh": float(np.mean(np.concatenate(ff_av_speeds))) if ff_av_speeds else float("nan"),
+            "human_mean_speed_kmh": float(np.mean(np.concatenate(ff_hu_speeds))) if ff_hu_speeds else float("nan"),
+            "av_mean_u_ema_kmh": float(np.mean(np.concatenate(ff_av_uema))) if ff_av_uema else float("nan"),
+            "av_mean_v_down_kmh": float(np.mean(np.concatenate(ff_av_vdown))) if ff_av_vdown else float("nan"),
+            "av_mean_u_eff_kmh": float(np.mean(np.concatenate(ff_av_ueff))) if ff_av_ueff else float("nan"),
+            "end_active_cars_0_3500m": float(np.sum((x >= 0.0) & (x < cfg.detector_x_m))),
+            "total_main_entered": float(next_main_idx),
+            "end_main_queue": float(main_queue),
+        }
+
     return BottleneckResult(
         merge_rate_label=merge_rate_label,
         ramp_inflow_veh_h=cfg.ramp_inflow_veh_h,
@@ -594,6 +733,8 @@ def simulate_bottleneck(
         tau_cloud_s=tau_cloud_s,
         seed=seed,
         metrics=metrics,
+        upstream_samples=upstream_samples,
+        freeflow_diag=freeflow_diag,
     )
 
 

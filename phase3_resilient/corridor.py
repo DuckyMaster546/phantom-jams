@@ -58,6 +58,8 @@ class AVObservation:
     u_local: np.ndarray      # local reference speed EMA (same as Phase 2)
     v_down: np.ndarray       # delayed downstream mean speed, 250-550 m ahead
     ctrl_cfg: ControllerConfig
+    leader_x: Optional[np.ndarray] = None        # leader longitudinal position (m), if available
+    leader_is_ramp: Optional[np.ndarray] = None  # True if leader entered from an on-ramp
 
 
 AVController = Callable[[AVObservation], np.ndarray]
