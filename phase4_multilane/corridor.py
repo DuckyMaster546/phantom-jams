@@ -164,6 +164,8 @@ class MultiLaneSim:
         self.lane_change_log: List[Tuple[float, int, int, int]] = []
         self.speed_sum = 0.0
         self.speed_samples = 0
+        self._neighbor_cache: Dict[int, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+        self._neighbor_stamp = None
         self._place_vehicles()
 
     def _place_vehicles(self) -> None:
@@ -199,7 +201,71 @@ class MultiLaneSim:
     def _lane_members(self, lane: int) -> np.ndarray:
         return np.where(self.lane == lane)[0]
 
+    def _lane_neighbor_table(self, lane: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Leader, follower, front gap, and rear gap on a main lane, for every car.
+
+        Same answer as the direct scan in _leader_follower_scan, including ties:
+        when two cars are the same distance away, the lower car index wins,
+        because the scan keeps the first strict minimum in index order.
+        """
+        # Rebuild if positions or lanes changed since the table was built,
+        # including direct edits of self.x or self.lane from outside step().
+        stamp = self._neighbor_stamp
+        if (
+            stamp is None
+            or not np.array_equal(stamp[0], self.x)
+            or not np.array_equal(stamp[1], self.lane)
+        ):
+            self._neighbor_cache.clear()
+            self._neighbor_stamp = (self.x.copy(), self.lane.copy())
+        cached = self._neighbor_cache.get(lane)
+        if cached is not None:
+            return cached
+        cfg = self.cfg
+        n = cfg.n_cars
+        free_gap = cfg.road_length_m - cfg.car_length_m
+        members = np.flatnonzero(self.lane == lane)  # ascending index
+        lead = np.full(n, -1, dtype=int)
+        foll = np.full(n, -1, dtype=int)
+        gf = np.full(n, free_gap, dtype=float)
+        gr = np.full(n, free_gap, dtype=float)
+        if len(members) > 0:
+            idx = np.arange(n)
+            forward = (self.x[members][None, :] - self.x[:, None]) % cfg.road_length_m
+            backward = (self.x[:, None] - self.x[members][None, :]) % cfg.road_length_m
+            is_self = members[None, :] == idx[:, None]
+            forward[is_self] = np.inf
+            backward[is_self] = np.inf
+            kf = np.argmin(forward, axis=1)
+            kb = np.argmin(backward, axis=1)
+            df = forward[idx, kf]
+            db = backward[idx, kb]
+            has = np.isfinite(df)
+            lead[has] = members[kf[has]]
+            foll[has] = members[kb[has]]
+            gf[has] = df[has] - cfg.car_length_m
+            gr[has] = db[has] - cfg.car_length_m
+            alone = np.flatnonzero(~has & (self.lane == lane))
+            lead[alone] = alone
+            foll[alone] = alone
+        table = (lead, foll, gf, gr)
+        self._neighbor_cache[lane] = table
+        return table
+
     def leader_follower(self, i: int, lane: int) -> Tuple[Optional[int], Optional[int], float, float]:
+        """Leader and follower of car i if it were on lane.
+
+        Returns (leader, follower, gap_front, gap_rear). A missing neighbor is
+        None. The ramp is not a ring: its end acts as a stopped leader.
+        """
+        if lane == self.ramp_lane:
+            return self._leader_follower_scan(i, lane)
+        lead, foll, gf, gr = self._lane_neighbor_table(lane)
+        li = int(lead[i])
+        fi = int(foll[i])
+        return (None if li < 0 else li), (None if fi < 0 else fi), float(gf[i]), float(gr[i])
+
+    def _leader_follower_scan(self, i: int, lane: int) -> Tuple[Optional[int], Optional[int], float, float]:
         """Leader and follower of car i if it were on lane.
 
         Returns (leader, follower, gap_front, gap_rear). A missing neighbor is
@@ -289,6 +355,18 @@ class MultiLaneSim:
         gap = np.zeros(n)
         v_lead = np.zeros(n)
         lead = np.full(n, -1, dtype=int)
+        if not self.cfg.onramp_enabled:
+            idx = np.arange(n)
+            tables = [self._lane_neighbor_table(l) for l in range(self.cfg.n_lanes)]
+            lane_of = np.clip(self.lane, 0, self.cfg.n_lanes - 1)
+            gl = np.stack([t[0] for t in tables])
+            gg = np.stack([t[2] for t in tables])
+            lead_arr = gl[lane_of, idx]
+            gap = gg[lane_of, idx].astype(float)
+            has = lead_arr >= 0
+            v_lead = np.where(has, self.v[np.where(has, lead_arr, 0)], self.v0)
+            lead = np.where(has, lead_arr, -1).astype(int)
+            return gap, v_lead, lead
         for i in range(n):
             leader, _fol, g, _gr = self.leader_follower(i, int(self.lane[i]))
             gap[i] = g
