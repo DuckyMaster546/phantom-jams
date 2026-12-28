@@ -1,0 +1,1202 @@
+{
+  "milestone": "5E Part 3",
+  "us101_target_queue_growth_kmh": [
+    0.52,
+    1.21
+  ],
+  "n_seeds": 30,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "total_collisions": 0,
+  "elapsed_s": 152.42,
+  "calibration_sweep": {
+    "1lane_1500": {
+      "n_lanes": 1,
+      "inflow_per_lane_veh_h": 1500,
+      "n_seeds": 30,
+      "queue_growth_560m_kmh": {
+        "mean": 3.18,
+        "std": 1.855,
+        "ci95": 0.693,
+        "ci95_low": 2.487,
+        "ci95_high": 3.872
+      },
+      "queue_growth_3km_kmh": {
+        "mean": 3.268,
+        "std": 1.956,
+        "ci95": 0.731,
+        "ci95_low": 2.538,
+        "ci95_high": 3.999
+      },
+      "wave_speed_3km_kmh": {
+        "mean": -4.667,
+        "std": 1.868,
+        "ci95": 0.697,
+        "ci95_low": -5.364,
+        "ci95_high": -3.969
+      },
+      "throughput_veh_h": {
+        "mean": 1686.75,
+        "std": 138.634,
+        "ci95": 51.767,
+        "ci95_low": 1634.983,
+        "ci95_high": 1738.517
+      },
+      "throughput_per_lane_veh_h": {
+        "mean": 1686.75,
+        "std": 138.634,
+        "ci95": 51.767,
+        "ci95_low": 1634.983,
+        "ci95_high": 1738.517
+      },
+      "lane_changes": {
+        "mean": 0,
+        "std": 0,
+        "ci95": 0,
+        "ci95_low": 0,
+        "ci95_high": 0
+      }
+    },
+    "1lane_1600": {
+      "n_lanes": 1,
+      "inflow_per_lane_veh_h": 1600,
+      "n_seeds": 30,
+      "queue_growth_560m_kmh": {
+        "mean": 4.541,
+        "std": 0.997,
+        "ci95": 0.372,
+        "ci95_low": 4.169,
+        "ci95_high": 4.913
+      },
+      "queue_growth_3km_kmh": {
+        "mean": 7.082,
+        "std": 1.817,
+        "ci95": 0.679,
+        "ci95_low": 6.403,
+        "ci95_high": 7.76
+      },
+      "wave_speed_3km_kmh": {
+        "mean": -8.358,
+        "std": 2.099,
+        "ci95": 0.784,
+        "ci95_low": -9.142,
+        "ci95_high": -7.575
+      },
+      "throughput_veh_h": {
+        "mean": 1538.5,
+        "std": 117.232,
+        "ci95": 43.775,
+        "ci95_low": 1494.725,
+        "ci95_high": 1582.275
+      },
+      "throughput_per_lane_veh_h": {
+        "mean": 1538.5,
+        "std": 117.232,
+        "ci95": 43.775,
+        "ci95_low": 1494.725,
+        "ci95_high": 1582.275
+      },
+      "lane_changes": {
+        "mean": 0,
+        "std": 0,
+        "ci95": 0,
+        "ci95_low": 0,
+        "ci95_high": 0
+      }
+    },
+    "1lane_1750": {
+      "n_lanes": 1,
+      "inflow_per_lane_veh_h": 1750,
+      "n_seeds": 30,
+      "queue_growth_560m_kmh": {
+        "mean": 2.936,
+        "std": 1.162,
+        "ci95": 0.434,
+        "ci95_low": 2.502,
+        "ci95_high": 3.37
+      },
+      "queue_growth_3km_kmh": {
+        "mean": 10.441,
+        "std": 1.069,
+        "ci95": 0.399,
+        "ci95_low": 10.042,
+        "ci95_high": 10.84
+      },
+      "wave_speed_3km_kmh": {
+        "mean": -12.425,
+        "std": 1.659,
+        "ci95": 0.619,
+        "ci95_low": -13.044,
+        "ci95_high": -11.806
+      },
+      "throughput_veh_h": {
+        "mean": 1458.75,
+        "std": 61.24,
+        "ci95": 22.867,
+        "ci95_low": 1435.883,
+        "ci95_high": 1481.617
+      },
+      "throughput_per_lane_veh_h": {
+        "mean": 1458.75,
+        "std": 61.24,
+        "ci95": 22.867,
+        "ci95_low": 1435.883,
+        "ci95_high": 1481.617
+      },
+      "lane_changes": {
+        "mean": 0,
+        "std": 0,
+        "ci95": 0,
+        "ci95_low": 0,
+        "ci95_high": 0
+      }
+    },
+    "2lane_1650": {
+      "n_lanes": 2,
+      "inflow_per_lane_veh_h": 1650,
+      "n_seeds": 30,
+      "queue_growth_560m_kmh": {
+        "mean": 0.804,
+        "std": 1.125,
+        "ci95": 0.42,
+        "ci95_low": 0.384,
+        "ci95_high": 1.224
+      },
+      "queue_growth_3km_kmh": {
+        "mean": 0.818,
+        "std": 1.164,
+        "ci95": 0.435,
+        "ci95_low": 0.383,
+        "ci95_high": 1.253
+      },
+      "wave_speed_3km_kmh": {
+        "mean": -4.411,
+        "std": 1.972,
+        "ci95": 0.765,
+        "ci95_low": -5.175,
+        "ci95_high": -3.646
+      },
+      "throughput_veh_h": {
+        "mean": 3612.75,
+        "std": 161.929,
+        "ci95": 60.465,
+        "ci95_low": 3552.285,
+        "ci95_high": 3673.215
+      },
+      "throughput_per_lane_veh_h": {
+        "mean": 1806.375,
+        "std": 80.964,
+        "ci95": 30.233,
+        "ci95_low": 1776.142,
+        "ci95_high": 1836.608
+      },
+      "lane_changes": {
+        "mean": 178.967,
+        "std": 25.465,
+        "ci95": 9.509,
+        "ci95_low": 169.458,
+        "ci95_high": 188.475
+      }
+    }
+  },
+  "headline_comparison": {
+    "selected_setup": "2lane_1650",
+    "selected_inflow_per_lane_veh_h": 1650,
+    "ramp_inflow_veh_h": 480,
+    "n_seeds": 30,
+    "n_runs": 210,
+    "total_collisions": 0,
+    "aggregates": {
+      "human": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3612.75,
+          "std": 161.929,
+          "ci95": 60.465,
+          "ci95_low": 3552.285,
+          "ci95_high": 3673.215
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1806.375,
+          "std": 80.964,
+          "ci95": 30.233,
+          "ci95_low": 1776.142,
+          "ci95_high": 1836.608
+        },
+        "travel_time_s": {
+          "mean": 212.504,
+          "std": 4.448,
+          "ci95": 1.661,
+          "ci95_low": 210.843,
+          "ci95_high": 214.165
+        },
+        "speed_std_kmh": {
+          "mean": 11.006,
+          "std": 4.534,
+          "ci95": 1.693,
+          "ci95_low": 9.313,
+          "ci95_high": 12.699
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 32.216,
+          "std": 28.433,
+          "ci95": 10.617,
+          "ci95_low": 21.599,
+          "ci95_high": 42.833
+        },
+        "hard_brake_events": {
+          "mean": 181.5,
+          "std": 47.203,
+          "ci95": 17.626,
+          "ci95_low": 163.874,
+          "ci95_high": 199.126
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 179.033,
+          "std": 42.406,
+          "ci95": 15.835,
+          "ci95_low": 163.199,
+          "ci95_high": 194.868
+        },
+        "min_gap_m": {
+          "mean": 3.771,
+          "std": 1.503,
+          "ci95": 0.561,
+          "ci95_low": 3.21,
+          "ci95_high": 4.332
+        },
+        "cloud_window_hit_pct": {
+          "mean": null,
+          "std": null,
+          "ci95": null
+        },
+        "lane_changes": {
+          "mean": 178.967,
+          "std": 25.465,
+          "ci95": 9.509,
+          "ci95_low": 169.458,
+          "ci95_high": 188.475
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_cutin_detections": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        }
+      },
+      "follower_stopper_5": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3670.25,
+          "std": 154.641,
+          "ci95": 57.744,
+          "ci95_low": 3612.506,
+          "ci95_high": 3727.994
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1835.125,
+          "std": 77.321,
+          "ci95": 28.872,
+          "ci95_low": 1806.253,
+          "ci95_high": 1863.997
+        },
+        "travel_time_s": {
+          "mean": 211.553,
+          "std": 5.334,
+          "ci95": 1.992,
+          "ci95_low": 209.561,
+          "ci95_high": 213.544
+        },
+        "speed_std_kmh": {
+          "mean": 8.922,
+          "std": 4.132,
+          "ci95": 1.543,
+          "ci95_low": 7.38,
+          "ci95_high": 10.465
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 18.935,
+          "std": 18.986,
+          "ci95": 7.09,
+          "ci95_low": 11.845,
+          "ci95_high": 26.024
+        },
+        "hard_brake_events": {
+          "mean": 183.567,
+          "std": 66.801,
+          "ci95": 24.944,
+          "ci95_low": 158.623,
+          "ci95_high": 208.511
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 182.533,
+          "std": 66.401,
+          "ci95": 24.795,
+          "ci95_low": 157.739,
+          "ci95_high": 207.328
+        },
+        "min_gap_m": {
+          "mean": 4.43,
+          "std": 1.651,
+          "ci95": 0.617,
+          "ci95_low": 3.814,
+          "ci95_high": 5.047
+        },
+        "cloud_window_hit_pct": {
+          "mean": null,
+          "std": null,
+          "ci95": null
+        },
+        "lane_changes": {
+          "mean": 186.933,
+          "std": 32.451,
+          "ci95": 12.118,
+          "ci95_low": 174.816,
+          "ci95_high": 199.051
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 16.767,
+          "std": 11.022,
+          "ci95": 4.116,
+          "ci95_low": 12.651,
+          "ci95_high": 20.883
+        },
+        "resilient_cutin_detections": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        }
+      },
+      "cloud_lookahead_5": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3588,
+          "std": 169.392,
+          "ci95": 63.252,
+          "ci95_low": 3524.748,
+          "ci95_high": 3651.252
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1794,
+          "std": 84.696,
+          "ci95": 31.626,
+          "ci95_low": 1762.374,
+          "ci95_high": 1825.626
+        },
+        "travel_time_s": {
+          "mean": 213.289,
+          "std": 5.661,
+          "ci95": 2.114,
+          "ci95_low": 211.175,
+          "ci95_high": 215.403
+        },
+        "speed_std_kmh": {
+          "mean": 10.345,
+          "std": 4.598,
+          "ci95": 1.717,
+          "ci95_low": 8.628,
+          "ci95_high": 12.062
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 32.973,
+          "std": 16.823,
+          "ci95": 6.282,
+          "ci95_low": 26.691,
+          "ci95_high": 39.254
+        },
+        "hard_brake_events": {
+          "mean": 144.867,
+          "std": 23.939,
+          "ci95": 8.939,
+          "ci95_low": 135.928,
+          "ci95_high": 153.806
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 144.433,
+          "std": 23.915,
+          "ci95": 8.93,
+          "ci95_low": 135.503,
+          "ci95_high": 153.363
+        },
+        "min_gap_m": {
+          "mean": 4.223,
+          "std": 1.42,
+          "ci95": 0.53,
+          "ci95_low": 3.692,
+          "ci95_high": 4.753
+        },
+        "cloud_window_hit_pct": {
+          "mean": 100,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 100,
+          "ci95_high": 100
+        },
+        "lane_changes": {
+          "mean": 251.1,
+          "std": 56.596,
+          "ci95": 21.133,
+          "ci95_low": 229.967,
+          "ci95_high": 272.233
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 57.1,
+          "std": 25.459,
+          "ci95": 9.507,
+          "ci95_low": 47.593,
+          "ci95_high": 66.607
+        },
+        "resilient_cutin_detections": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        }
+      },
+      "resilient_cloud_fixed_5": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3494.75,
+          "std": 191.137,
+          "ci95": 71.372,
+          "ci95_low": 3423.378,
+          "ci95_high": 3566.122
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1747.375,
+          "std": 95.568,
+          "ci95": 35.686,
+          "ci95_low": 1711.689,
+          "ci95_high": 1783.061
+        },
+        "travel_time_s": {
+          "mean": 218.892,
+          "std": 4.938,
+          "ci95": 1.844,
+          "ci95_low": 217.048,
+          "ci95_high": 220.736
+        },
+        "speed_std_kmh": {
+          "mean": 13.259,
+          "std": 4.554,
+          "ci95": 1.701,
+          "ci95_low": 11.559,
+          "ci95_high": 14.96
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 41.993,
+          "std": 26.627,
+          "ci95": 9.943,
+          "ci95_low": 32.05,
+          "ci95_high": 51.936
+        },
+        "hard_brake_events": {
+          "mean": 204.133,
+          "std": 64.572,
+          "ci95": 24.111,
+          "ci95_low": 180.022,
+          "ci95_high": 228.245
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 193.567,
+          "std": 38.479,
+          "ci95": 14.368,
+          "ci95_low": 179.199,
+          "ci95_high": 207.935
+        },
+        "min_gap_m": {
+          "mean": 2.917,
+          "std": 1.437,
+          "ci95": 0.537,
+          "ci95_low": 2.38,
+          "ci95_high": 3.453
+        },
+        "cloud_window_hit_pct": {
+          "mean": 100,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 100,
+          "ci95_high": 100
+        },
+        "lane_changes": {
+          "mean": 268.633,
+          "std": 27.471,
+          "ci95": 10.258,
+          "ci95_low": 258.376,
+          "ci95_high": 278.891
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 71.6,
+          "std": 9.754,
+          "ci95": 3.642,
+          "ci95_low": 67.958,
+          "ci95_high": 75.242
+        },
+        "resilient_cutin_detections": {
+          "mean": 79.8,
+          "std": 10.971,
+          "ci95": 4.097,
+          "ci95_low": 75.703,
+          "ci95_high": 83.897
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 8.567,
+          "std": 2.763,
+          "ci95": 1.032,
+          "ci95_low": 7.535,
+          "ci95_high": 9.598
+        }
+      },
+      "follower_stopper_10": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3656.25,
+          "std": 112.418,
+          "ci95": 41.978,
+          "ci95_low": 3614.272,
+          "ci95_high": 3698.228
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1828.125,
+          "std": 56.209,
+          "ci95": 20.989,
+          "ci95_low": 1807.136,
+          "ci95_high": 1849.114
+        },
+        "travel_time_s": {
+          "mean": 209.348,
+          "std": 3.51,
+          "ci95": 1.311,
+          "ci95_low": 208.037,
+          "ci95_high": 210.659
+        },
+        "speed_std_kmh": {
+          "mean": 9.017,
+          "std": 3.443,
+          "ci95": 1.286,
+          "ci95_low": 7.732,
+          "ci95_high": 10.303
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 21.914,
+          "std": 20.737,
+          "ci95": 7.743,
+          "ci95_low": 14.171,
+          "ci95_high": 29.657
+        },
+        "hard_brake_events": {
+          "mean": 176.867,
+          "std": 46.61,
+          "ci95": 17.405,
+          "ci95_low": 159.462,
+          "ci95_high": 194.271
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 176.1,
+          "std": 44.539,
+          "ci95": 16.631,
+          "ci95_low": 159.469,
+          "ci95_high": 192.731
+        },
+        "min_gap_m": {
+          "mean": 4.302,
+          "std": 1.569,
+          "ci95": 0.586,
+          "ci95_low": 3.716,
+          "ci95_high": 4.888
+        },
+        "cloud_window_hit_pct": {
+          "mean": null,
+          "std": null,
+          "ci95": null
+        },
+        "lane_changes": {
+          "mean": 195.833,
+          "std": 30.004,
+          "ci95": 11.204,
+          "ci95_low": 184.63,
+          "ci95_high": 207.037
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 29.8,
+          "std": 7.536,
+          "ci95": 2.814,
+          "ci95_low": 26.986,
+          "ci95_high": 32.614
+        },
+        "resilient_cutin_detections": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        }
+      },
+      "cloud_lookahead_10": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3687.25,
+          "std": 76.751,
+          "ci95": 28.659,
+          "ci95_low": 3658.591,
+          "ci95_high": 3715.909
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1843.625,
+          "std": 38.375,
+          "ci95": 14.33,
+          "ci95_low": 1829.295,
+          "ci95_high": 1857.955
+        },
+        "travel_time_s": {
+          "mean": 210.903,
+          "std": 3.436,
+          "ci95": 1.283,
+          "ci95_low": 209.62,
+          "ci95_high": 212.186
+        },
+        "speed_std_kmh": {
+          "mean": 7.104,
+          "std": 2.142,
+          "ci95": 0.8,
+          "ci95_low": 6.305,
+          "ci95_high": 7.904
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 15.173,
+          "std": 9.748,
+          "ci95": 3.64,
+          "ci95_low": 11.533,
+          "ci95_high": 18.813
+        },
+        "hard_brake_events": {
+          "mean": 153.333,
+          "std": 32.055,
+          "ci95": 11.97,
+          "ci95_low": 141.364,
+          "ci95_high": 165.303
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 153.333,
+          "std": 32.055,
+          "ci95": 11.97,
+          "ci95_low": 141.364,
+          "ci95_high": 165.303
+        },
+        "min_gap_m": {
+          "mean": 4.921,
+          "std": 1.267,
+          "ci95": 0.473,
+          "ci95_low": 4.448,
+          "ci95_high": 5.394
+        },
+        "cloud_window_hit_pct": {
+          "mean": 100,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 100,
+          "ci95_high": 100
+        },
+        "lane_changes": {
+          "mean": 211.1,
+          "std": 23.483,
+          "ci95": 8.769,
+          "ci95_low": 202.331,
+          "ci95_high": 219.869
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 54.367,
+          "std": 6.77,
+          "ci95": 2.528,
+          "ci95_low": 51.839,
+          "ci95_high": 56.894
+        },
+        "resilient_cutin_detections": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 0,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 0,
+          "ci95_high": 0
+        }
+      },
+      "resilient_cloud_fixed_10": {
+        "n_seeds": 30,
+        "throughput_veh_h": {
+          "mean": 3560,
+          "std": 81.36,
+          "ci95": 30.38,
+          "ci95_low": 3529.62,
+          "ci95_high": 3590.38
+        },
+        "throughput_per_lane_veh_h": {
+          "mean": 1780,
+          "std": 40.68,
+          "ci95": 15.19,
+          "ci95_low": 1764.81,
+          "ci95_high": 1795.19
+        },
+        "travel_time_s": {
+          "mean": 228.902,
+          "std": 5.161,
+          "ci95": 1.927,
+          "ci95_low": 226.975,
+          "ci95_high": 230.829
+        },
+        "speed_std_kmh": {
+          "mean": 10.448,
+          "std": 1.408,
+          "ci95": 0.526,
+          "ci95_low": 9.923,
+          "ci95_high": 10.974
+        },
+        "peak_upstream_drop_kmh": {
+          "mean": 29.389,
+          "std": 9.362,
+          "ci95": 3.496,
+          "ci95_low": 25.893,
+          "ci95_high": 32.885
+        },
+        "hard_brake_events": {
+          "mean": 181.4,
+          "std": 26.819,
+          "ci95": 10.015,
+          "ci95_low": 171.385,
+          "ci95_high": 191.415
+        },
+        "hard_brake_events_non_shield": {
+          "mean": 181.133,
+          "std": 26.698,
+          "ci95": 9.969,
+          "ci95_low": 171.164,
+          "ci95_high": 191.103
+        },
+        "min_gap_m": {
+          "mean": 4.445,
+          "std": 1.283,
+          "ci95": 0.479,
+          "ci95_low": 3.966,
+          "ci95_high": 4.924
+        },
+        "cloud_window_hit_pct": {
+          "mean": 100,
+          "std": 0,
+          "ci95": 0,
+          "ci95_low": 100,
+          "ci95_high": 100
+        },
+        "lane_changes": {
+          "mean": 338.633,
+          "std": 28.613,
+          "ci95": 10.684,
+          "ci95_low": 327.949,
+          "ci95_high": 349.318
+        },
+        "natural_cutins_ahead_of_av": {
+          "mean": 133.3,
+          "std": 12.393,
+          "ci95": 4.628,
+          "ci95_low": 128.672,
+          "ci95_high": 137.928
+        },
+        "resilient_cutin_detections": {
+          "mean": 152.767,
+          "std": 13.495,
+          "ci95": 5.039,
+          "ci95_low": 147.728,
+          "ci95_high": 157.806
+        },
+        "resilient_ignored_merge_events": {
+          "mean": 3.267,
+          "std": 1.701,
+          "ci95": 0.635,
+          "ci95_low": 2.632,
+          "ci95_high": 3.902
+        }
+      }
+    },
+    "paired_vs_human": {
+      "follower_stopper_5": {
+        "throughput_veh_h": {
+          "mean_diff": 57.5,
+          "ci95": 42.943,
+          "ci95_low": 14.557,
+          "ci95_high": 100.443,
+          "significant": true
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": 28.75,
+          "ci95": 21.472,
+          "ci95_low": 7.278,
+          "ci95_high": 50.222,
+          "significant": true
+        },
+        "travel_time_s": {
+          "mean_diff": -0.952,
+          "ci95": 0.972,
+          "ci95_low": -1.924,
+          "ci95_high": 0.021,
+          "significant": false
+        },
+        "speed_std_kmh": {
+          "mean_diff": -2.083,
+          "ci95": 1.121,
+          "ci95_low": -3.205,
+          "ci95_high": -0.962,
+          "significant": true
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": -13.281,
+          "ci95": 8.83,
+          "ci95_low": -22.111,
+          "ci95_high": -4.451,
+          "significant": true
+        },
+        "hard_brake_events": {
+          "mean_diff": 2.067,
+          "ci95": 20.609,
+          "ci95_low": -18.543,
+          "ci95_high": 22.676,
+          "significant": false
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": 3.5,
+          "ci95": 21.268,
+          "ci95_low": -17.768,
+          "ci95_high": 24.768,
+          "significant": false
+        }
+      },
+      "cloud_lookahead_5": {
+        "throughput_veh_h": {
+          "mean_diff": -24.75,
+          "ci95": 59.45,
+          "ci95_low": -84.2,
+          "ci95_high": 34.7,
+          "significant": false
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": -12.375,
+          "ci95": 29.725,
+          "ci95_low": -42.1,
+          "ci95_high": 17.35,
+          "significant": false
+        },
+        "travel_time_s": {
+          "mean_diff": 0.785,
+          "ci95": 1.225,
+          "ci95_low": -0.44,
+          "ci95_high": 2.01,
+          "significant": false
+        },
+        "speed_std_kmh": {
+          "mean_diff": -0.661,
+          "ci95": 1.561,
+          "ci95_low": -2.222,
+          "ci95_high": 0.9,
+          "significant": false
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": 0.757,
+          "ci95": 8.518,
+          "ci95_low": -7.762,
+          "ci95_high": 9.275,
+          "significant": false
+        },
+        "hard_brake_events": {
+          "mean_diff": -36.633,
+          "ci95": 16.329,
+          "ci95_low": -52.962,
+          "ci95_high": -20.304,
+          "significant": true
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": -34.6,
+          "ci95": 15.039,
+          "ci95_low": -49.639,
+          "ci95_high": -19.561,
+          "significant": true
+        }
+      },
+      "resilient_cloud_fixed_5": {
+        "throughput_veh_h": {
+          "mean_diff": -118,
+          "ci95": 54.533,
+          "ci95_low": -172.533,
+          "ci95_high": -63.467,
+          "significant": true
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": -59,
+          "ci95": 27.266,
+          "ci95_low": -86.266,
+          "ci95_high": -31.734,
+          "significant": true
+        },
+        "travel_time_s": {
+          "mean_diff": 6.388,
+          "ci95": 0.942,
+          "ci95_low": 5.446,
+          "ci95_high": 7.33,
+          "significant": true
+        },
+        "speed_std_kmh": {
+          "mean_diff": 2.253,
+          "ci95": 1.418,
+          "ci95_low": 0.835,
+          "ci95_high": 3.672,
+          "significant": true
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": 9.777,
+          "ci95": 9.705,
+          "ci95_low": 0.072,
+          "ci95_high": 19.482,
+          "significant": true
+        },
+        "hard_brake_events": {
+          "mean_diff": 22.633,
+          "ci95": 18.487,
+          "ci95_low": 4.146,
+          "ci95_high": 41.121,
+          "significant": true
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": 14.533,
+          "ci95": 13.521,
+          "ci95_low": 1.013,
+          "ci95_high": 28.054,
+          "significant": true
+        }
+      },
+      "follower_stopper_10": {
+        "throughput_veh_h": {
+          "mean_diff": 43.5,
+          "ci95": 43.921,
+          "ci95_low": -0.421,
+          "ci95_high": 87.421,
+          "significant": false
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": 21.75,
+          "ci95": 21.961,
+          "ci95_low": -0.211,
+          "ci95_high": 43.711,
+          "significant": false
+        },
+        "travel_time_s": {
+          "mean_diff": -3.156,
+          "ci95": 0.851,
+          "ci95_low": -4.007,
+          "ci95_high": -2.305,
+          "significant": true
+        },
+        "speed_std_kmh": {
+          "mean_diff": -1.988,
+          "ci95": 1.381,
+          "ci95_low": -3.369,
+          "ci95_high": -0.608,
+          "significant": true
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": -10.302,
+          "ci95": 8.73,
+          "ci95_low": -19.031,
+          "ci95_high": -1.572,
+          "significant": true
+        },
+        "hard_brake_events": {
+          "mean_diff": -4.633,
+          "ci95": 18.232,
+          "ci95_low": -22.865,
+          "ci95_high": 13.599,
+          "significant": false
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": -2.933,
+          "ci95": 17.431,
+          "ci95_low": -20.364,
+          "ci95_high": 14.497,
+          "significant": false
+        }
+      },
+      "cloud_lookahead_10": {
+        "throughput_veh_h": {
+          "mean_diff": 74.5,
+          "ci95": 48.451,
+          "ci95_low": 26.049,
+          "ci95_high": 122.951,
+          "significant": true
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": 37.25,
+          "ci95": 24.225,
+          "ci95_low": 13.025,
+          "ci95_high": 61.475,
+          "significant": true
+        },
+        "travel_time_s": {
+          "mean_diff": -1.601,
+          "ci95": 0.823,
+          "ci95_low": -2.424,
+          "ci95_high": -0.778,
+          "significant": true
+        },
+        "speed_std_kmh": {
+          "mean_diff": -3.901,
+          "ci95": 1.428,
+          "ci95_low": -5.329,
+          "ci95_high": -2.474,
+          "significant": true
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": -17.043,
+          "ci95": 9.702,
+          "ci95_low": -26.745,
+          "ci95_high": -7.341,
+          "significant": true
+        },
+        "hard_brake_events": {
+          "mean_diff": -28.167,
+          "ci95": 13.136,
+          "ci95_low": -41.303,
+          "ci95_high": -15.03,
+          "significant": true
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": -25.7,
+          "ci95": 12.115,
+          "ci95_low": -37.815,
+          "ci95_high": -13.585,
+          "significant": true
+        }
+      },
+      "resilient_cloud_fixed_10": {
+        "throughput_veh_h": {
+          "mean_diff": -52.75,
+          "ci95": 51.898,
+          "ci95_low": -104.648,
+          "ci95_high": -0.852,
+          "significant": true
+        },
+        "throughput_per_lane_veh_h": {
+          "mean_diff": -26.375,
+          "ci95": 25.949,
+          "ci95_low": -52.324,
+          "ci95_high": -0.426,
+          "significant": true
+        },
+        "travel_time_s": {
+          "mean_diff": 16.398,
+          "ci95": 1.199,
+          "ci95_low": 15.199,
+          "ci95_high": 17.597,
+          "significant": true
+        },
+        "speed_std_kmh": {
+          "mean_diff": -0.557,
+          "ci95": 1.461,
+          "ci95_low": -2.018,
+          "ci95_high": 0.903,
+          "significant": false
+        },
+        "peak_upstream_drop_kmh": {
+          "mean_diff": -2.827,
+          "ci95": 9.85,
+          "ci95_low": -12.677,
+          "ci95_high": 7.024,
+          "significant": false
+        },
+        "hard_brake_events": {
+          "mean_diff": -0.1,
+          "ci95": 15.417,
+          "ci95_low": -15.517,
+          "ci95_high": 15.317,
+          "significant": false
+        },
+        "hard_brake_events_non_shield": {
+          "mean_diff": 2.1,
+          "ci95": 13.761,
+          "ci95_low": -11.661,
+          "ci95_high": 15.861,
+          "significant": false
+        }
+      }
+    }
+  }
+}
