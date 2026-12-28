@@ -20,7 +20,7 @@ from typing import Optional
 import numpy as np
 
 from phase2_sim.controllers import ControllerConfig, cloud_lookahead_accel
-from phase3_resilient.controllers import ResilientCloudController
+from phase3_resilient.controllers import ResilientCloudController, ResilientConfig
 from phase3_resilient.corridor import AVObservation
 
 from .corridor import MultiLaneConfig, MultiLaneResult, MultiLaneSim
@@ -95,13 +95,16 @@ class MultiLaneAVHook:
         controller: str,
         tau_cloud_s: float = 2.0,
         ctrl_cfg: Optional[ControllerConfig] = None,
+        resilient_cfg: Optional[ResilientConfig] = None,
     ) -> None:
         if controller not in MULTILANE_CONTROLLERS:
             raise ValueError(f"Unknown controller {controller!r}; expected one of {MULTILANE_CONTROLLERS}")
         self.controller = controller
         self.tau_cloud_s = tau_cloud_s
         self.ctrl_cfg = ctrl_cfg or ControllerConfig()
-        self.resilient = ResilientCloudController() if controller == "resilient_cloud" else None
+        self.resilient = (
+            ResilientCloudController(resilient_cfg) if controller == "resilient_cloud" else None
+        )
         self.buffer: Optional[_DelayBuffer] = None
         self.u_ema: Optional[np.ndarray] = None
 

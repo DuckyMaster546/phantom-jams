@@ -45,6 +45,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from bench_stats import mean_ci95, paired_diff_ci95
 from phase2_sim.highway_env import DRIVER_PARAM_MODES
+from phase3_resilient.controllers import ResilientConfig
 from phase4_multilane.controllers import MULTILANE_CONTROLLERS, MultiLaneAVHook, assign_avs
 from phase4_multilane.corridor import MultiLaneConfig, MultiLaneSim
 
@@ -131,12 +132,17 @@ def simulate_run(
     warmup_s: float = WARMUP_S,
     record: bool = False,
     driver_params: str = "default",
+    resilient_cfg: Optional[ResilientConfig] = None,
 ) -> Tuple[Dict[str, object], Optional[Dict[str, np.ndarray]]]:
     """Step the multi-lane simulator and measure the post-warmup window."""
     if controller not in MULTILANE_CONTROLLERS:
         raise ValueError(f"Unknown controller {controller!r}")
     cfg = benchmark_config(seed, duration_s=duration_s, driver_params=driver_params)
-    hook = None if controller == "human" else MultiLaneAVHook(controller, tau_cloud_s=TAU_CLOUD_S)
+    hook = (
+        None
+        if controller == "human"
+        else MultiLaneAVHook(controller, tau_cloud_s=TAU_CLOUD_S, resilient_cfg=resilient_cfg)
+    )
     sim = MultiLaneSim(cfg, controller=controller, accel_hook=hook)
     pen_eff = 0.0 if controller == "human" else penetration_rate
     assign_avs(sim, controller, pen_eff)
