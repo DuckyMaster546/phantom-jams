@@ -145,3 +145,56 @@ def test_density_sweep_artifact_schema() -> None:
         assert row["total_collisions"] == 0
     rec_d = data["calibrated_jam_density"]["recommended_jam_density_veh_per_km"]
     assert rec_d in DENSITIES_VEH_PER_KM
+
+
+from phase5_trajectories.wave_validation import estimate_oscillation_period_s
+
+
+def _synth(period_s: float, nt: int, c_kmh: float = -15.0, noise_kmh: float = 0.0, seed: int = 0,
+           nx: int = 200, dx_m: float = 10.0) -> np.ndarray:
+    t = np.arange(nt, dtype=float)[:, None]
+    x = np.arange(nx, dtype=float)[None, :] * dx_m
+    c = c_kmh / 3.6
+    lam = abs(c) * period_s
+    v = 35.0 + 18.0 * np.sin(2.0 * np.pi * (x - c * t) / lam)
+    if noise_kmh > 0:
+        v = v + np.random.default_rng(seed).normal(0.0, noise_kmh, size=v.shape)
+    return np.clip(v, 0.0, 120.0) / 3.6
+
+
+@pytest.mark.parametrize("period_true_s", [145.0, 173.0, 230.0])
+def test_period_estimator_recovers_non_bin_periods(period_true_s: float) -> None:
+    # A 400 s window has FFT bins at 400, 200, 133 s; these periods are not bins.
+    for nt in (400, 900):
+        if period_true_s > 0.6 * nt:
+            continue
+        est = estimate_oscillation_period_s(_synth(period_true_s, nt))
+        assert abs(est - period_true_s) < 3.0, (nt, period_true_s, est)
+        assert abs(est - 200.0) > 10.0
+
+
+@pytest.mark.parametrize("period_true_s", [145.0, 173.0, 230.0, 450.0])
+def test_period_estimator_with_realistic_noise(period_true_s: float) -> None:
+    # Noisy waves: white noise of 6 km/h std on an 18 km/h half-amplitude wave,
+    # plus a slow linear drift, on a long window.
+    nt = 3400
+    errs = []
+    for seed in range(5):
+        g = _synth(period_true_s, nt, noise_kmh=6.0, seed=seed)
+        drift = np.linspace(0.0, 8.0 / 3.6, nt)[:, None]
+        est = estimate_oscillation_period_s(g + drift)
+        errs.append(abs(est - period_true_s))
+    assert max(errs) < 0.05 * period_true_s, errs
+
+
+def test_period_cycles_and_low_confidence_flag() -> None:
+    # 230 s period in a 400 s window -> ~1.7 cycles -> low confidence.
+    wm_short = measure_waves(_synth(230.0, 400), periodic=True)
+    assert wm_short.period_cycles == pytest.approx(400.0 / wm_short.oscillation_period_s)
+    assert wm_short.period_cycles < 3.0
+    assert wm_short.period_low_confidence is True
+    # Same period in a 3,400 s window -> many cycles -> confident.
+    wm_long = measure_waves(_synth(230.0, 3400), periodic=True)
+    assert wm_long.period_cycles > 3.0
+    assert wm_long.period_low_confidence is False
+    assert abs(wm_long.oscillation_period_s - 230.0) < 3.0
