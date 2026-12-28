@@ -41,3 +41,5 @@ phase1_pems/outputs/
 
 # Versioned real-data Phase 1 multi-corridor summaries
 !results/phase1_multicorridor/*.csv
+# Versioned Phase 4 multi-lane benchmark summaries
+!phase4_multilane/results/*.csv
