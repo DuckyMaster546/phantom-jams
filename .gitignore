@@ -45,3 +45,5 @@ phase1_pems/outputs/
 !phase4_multilane/results/*.csv
 # Versioned Phase 3 adversarial stress-test summaries
 !phase3_adversarial/results/*.csv
+# Versioned Phase 5 summary CSVs
+!results/phase5/*.csv

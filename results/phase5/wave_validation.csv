@@ -1,0 +1,9 @@
+label,n_runs,density_veh_per_km_mean,mean_speed_kmh_mean,speed_std_kmh_mean,speed_drop_kmh_mean,jam_fraction_pct_mean,wave_detected_pct,wave_speed_kmh_mean,wave_speed_kmh_ci95_half,wave_r2_mean,oscillation_period_s_mean
+Period 1 (7:50-8:05 AM),5,40.456,44.935,13.97,35.555,5.9,100.0,-6.05,3.396,0.626,158.413
+Period 2 (8:05-8:20 AM),5,46.476,36.062,13.244,34.375,13.0,100.0,-15.5,1.598,0.707,177.673
+Period 3 (8:20-8:35 AM),5,50.398,31.344,11.721,30.577,18.2,100.0,-15.4,1.466,0.641,182.8
+Real US-101 (all 15 lane-periods),15,45.777,37.447,12.978,33.503,12.4,100.0,-12.317,2.716,0.658,172.962
+"Sim - Old Default (46 veh/km, US-101 avg)",30,46.0,56.105,30.765,89.46,17.7,100.0,-11.458,0.214,0.973,200.0
+"Sim - Calibrated US-101 (46 veh/km, US-101 avg)",30,46.0,37.709,10.286,27.89,5.3,96.7,-14.836,0.558,0.958,200.0
+"Sim - Old Default (50 veh/km, Period 3 / benchmark)",30,50.0,52.133,31.863,88.565,21.9,100.0,-10.992,0.146,0.976,200.0
+"Sim - Calibrated US-101 (50 veh/km, Period 3 / benchmark)",30,50.0,33.619,11.173,30.497,10.3,96.7,-15.328,0.561,0.952,200.0
