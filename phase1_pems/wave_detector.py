@@ -1,5 +1,5 @@
 """
-Backward-moving stop-and-go wave detector -- Phase 1, Phantom Jams on the 405
+Backward-moving stop-and-go wave detector -- Phase 1, Phantom Jams
 =============================================================================
 
 Input: a (time x station) speed grid for ONE direction of I-405, with the

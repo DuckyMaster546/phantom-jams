@@ -72,7 +72,7 @@ def count_rows(path: Path) -> int:
 def download(out: Path, timeout: float = 1800.0) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(out.suffix + ".part")
-    req = urllib.request.Request(download_url(), headers={"User-Agent": "phantom-jams-405"})
+    req = urllib.request.Request(download_url(), headers={"User-Agent": "phantom-jams"})
     with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp, "wb") as fh:
         while True:
             chunk = resp.read(1 << 20)

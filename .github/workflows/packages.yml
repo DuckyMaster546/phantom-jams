@@ -28,5 +28,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/duckymaster546/phantom-jams-405:${{ github.ref_name }}
-            ghcr.io/duckymaster546/phantom-jams-405:latest
+            ghcr.io/duckymaster546/phantom-jams:${{ github.ref_name }}
+            ghcr.io/duckymaster546/phantom-jams:latest
