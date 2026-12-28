@@ -1,0 +1,323 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.68in,columnsep=0.22in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{1.15ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.1ex}
+\titlespacing*{\subsection}{0pt}{0.85ex plus 0.2ex minus 0.1ex}{0.3ex plus 0.1ex}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1em}
+\setlist[itemize]{leftmargin=1.3em,itemsep=0.18em,topsep=0.25em}
+
+\title{\vspace{-1.2em}\Large\bfseries Can a Few Connected Cars Smooth Phantom Jams?\\
+\large A US-101-Calibrated Study of Cloud Look-Ahead Control}
+
+\author{
+  \textbf{Daksh Jain}\\
+  Department of Computer Science, University of California, Los Angeles\\
+  \texttt{dakshjain@g.ucla.edu} \quad|\quad ORCID: \texttt{0009-0009-6028-9532}
+}
+
+\date{\small Workshop Draft \quad|\quad Repository: \url{https://github.com/DuckyMaster546/phantom-jams}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Stop-and-go ``phantom'' traffic jams arise without crashes when human car-following delays amplify small braking perturbations. While prior work shows that a small fraction of automated vehicles (AVs) can smooth waves on single-lane rings, it remains unclear how much throughput gain survives on a multi-lane highway with empirically calibrated human drivers, natural lane changes, and degraded cloud connectivity. We present an open-source, US-101-calibrated simulation study of cloud-connected look-ahead AV control. On our most realistic test road---a 5\,km, 2-lane freeway with calibrated NGSIM US-101 human drivers, MOBIL lane changes, and an on-ramp bottleneck whose upstream queue growth matches real US-101 ($+0.80 \pm 0.42$\,km/h vs.\ real $+0.52$ to $+1.21$\,km/h)---10\% Cloud Look-Ahead AVs ($\tau = 2$\,s delay, 250--550\,m look-ahead) raise downstream throughput by $+74.5 \pm 48.5$\,veh/h total ($+37.2 \pm 24.2$\,veh/h/lane, from $3{,}612.8 \pm 60.5$ to $3{,}687.2 \pm 28.7$\,veh/h across $n=30$ paired seeds, 0 collisions) and halve the peak upstream speed drop ($32.2 \pm 10.6$ to $15.2 \pm 3.6$\,km/h) in simulation. The throughput gain persists under a 10\,s cloud delay ($+91.0 \pm 56.6$\,veh/h) and 30\% dropped updates ($+74.0 \pm 50.1$\,veh/h). Two limitations bound these results: (1) on the realistic 2-lane road, at least 10\% AVs are required (2\% and 5\% AVs are not statistically significant at $+25.8 \pm 47.6$ and $-24.8 \pm 59.5$\,veh/h), and (2) our cut-in-defended Resilient Cloud controller fails in multi-lane traffic because ordinary lane changes re-arm its alert, causing weaving churn on 4/30 seeds ($-120.9 \pm 118.4$\,veh/h vs.\ plain Cloud Look-Ahead on a 3-lane ring) and reducing 2-lane bottleneck flow ($-52.8 \pm 51.9$\,veh/h at 10\% AV).
+\end{abstract}
+
+\section{Introduction}
+Stop-and-go waves (``phantom jams'') routinely degrade highway throughput, fuel economy, and safety even in the absence of incidents~\cite{sugiyama2008}. Field and simulation studies demonstrate that a small share of automated vehicles (AVs) can dissipate these waves by regulating speed and headway~\cite{stern2018,lee2024}. However, translating single-lane ring-road results to realistic urban freeways exposes three practical failure modes: (i) public roadside loop detectors can be heavily imputed, hiding real wave dynamics; (ii) steep single-lane bottlenecks and periodic rings can inflate both wave amplitude and AV throughput gains; and (iii) defensive cut-in heuristics tuned for single-lane traffic can misfire under natural multi-lane lane changing.
+
+\textbf{Research question.} \emph{In simulation with empirically calibrated human drivers, can a small share of cloud-connected AVs smooth phantom traffic jams and raise throughput under realistic multi-lane bottlenecks, communication delays, dropped updates, and lane changes---and where do these controllers fail?}
+
+\textbf{Contributions.} This study makes five contributions:
+\begin{itemize}
+  \item \textbf{Empirical sensor audit:} We audit five weekdays of Caltrans PeMS 5-minute data across five Southern California corridors, showing that 95.2\%--100.0\% of I-405 Sepulveda Pass and 90.8\%--93.3\% of LA US-101 cells were imputed, motivating trajectory-level calibration.
+  \item \textbf{US-101 calibration and ring-overshoot diagnosis:} We calibrate 2,928 zero-delay Intelligent Driver Model (IDM) parameter rows on smoothed NGSIM US-101 car-following pairs, match real backward wave speed within 4\% ($-15.96$ vs.\ $-15.40$\,km/h), and trace the $\sim 2\times$ ring amplitude overshoot to closed-loop geometry ($2.13\times \to 1.13\times$ on open-road replays).
+  \item \textbf{Realistic 2-lane bottleneck evaluation:} We match real US-101 upstream queue growth on a 2-lane MOBIL on-ramp bottleneck, establishing that 10\% Cloud Look-Ahead AVs yield $+74.5 \pm 48.5$\,veh/h in simulation (robust to 10\,s delay and 30\% packet drops) while 2\% and 5\% are statistically flat.
+  \item \textbf{Systematic negative results:} We quantify how a steep 1-lane bottleneck inflates gains $\sim 3.5\times$ ($+265.5$ vs.\ $+74.5$\,veh/h), why Resilient Cloud fails in multi-lane traffic (4/30 churn seeds at 10\% AV on a 3-lane ring), why merge-map errors $\ge 200$\,m collapse merge-aware defenses, and the free-flow headway-cap trade-off.
+  \item \textbf{Reproducible open-source benchmark:} All experiments use paired seeds, 95\% Student-$t$ confidence intervals, a shared safety shield with 0 collisions across all runs, and automated verification checks.
+\end{itemize}
+
+\section{Related Work}
+Microscopic traffic simulation commonly represents human longitudinal driving with the Intelligent Driver Model (IDM)~\cite{treiber2000} and discretionary lane changing with MOBIL~\cite{kesting2007}. Sugiyama et al.~\cite{sugiyama2008} experimentally demonstrated on a circular track that human drivers spontaneously form backward-propagating stop-and-go waves without any physical bottleneck.
+
+To suppress such instabilities, Horn~\cite{horn2013} and Horn and Wang~\cite{horn2018} analyzed bilateral control using both front and rear gaps, while Stern et al.~\cite{stern2018} introduced the local FollowerStopper controller and demonstrated wave dissipation with a single AV in a 22-car ring experiment. More recently, the CIRCLES consortium conducted an open-road field experiment on I-24 in Tennessee with 100 connected and automated vehicles~\cite{lee2024}, highlighting the importance of downstream traffic information and real-world communication delays.
+
+Empirical microscopic calibration relies heavily on the FHWA Next Generation Simulation (NGSIM) US-101 trajectory dataset~\cite{ngsim2007}. Because raw NGSIM positions contain tracking noise that produces unrealistic accelerations, Thiemann, Treiber, and Kesting~\cite{thiemann2008} proposed symmetric exponential moving average (sEMA) smoothing prior to numerical differentiation. We adopt their smoothing method directly and calibrate zero-delay IDM drivers to evaluate cloud look-ahead control under matched open-road and multi-lane conditions.
+
+\section{Data}
+\subsection{Phase 1: Caltrans PeMS Multi-Corridor Audit}
+Before calibrating on vehicle trajectories, we audited five non-holiday weekdays (Nov--Dec 2026) of Caltrans PeMS 5-minute loop-detector data across five Southern California corridors: D7 I-405 Sepulveda Pass, D12 I-405 Orange County, D7 I-10, D7 I-210, and D7 US-101 (50 corridor-days total). On the I-405 Sepulveda Pass, 95.2\% (NB) and 100.0\% (SB) of detector cells were 0\%-observed and silently filled by PeMS with smooth historical day-of-week templates; on LA County US-101, 90.8\%--93.3\% of cells were imputed, with 0/65 NB and 0/71 SB live stations inside LA County. Across all 50 corridor-days, only 1 candidate backward wave appeared (I-10 WB, $-10.51$\,km/h). Because 5-minute loop averages and 2--9 mile live station gaps erase short-lived stop-and-go waves, roadside PeMS data is unsuitable for microscopic wave validation.
+
+\subsection{NGSIM US-101 Trajectories and IDM Calibration}
+We switched to individual 10\,Hz vehicle trajectories from the NGSIM US-101 Hollywood Freeway dataset (June 15, 2005, 7:50--8:35\,AM; 640\,m, 5 mainline lanes)~\cite{ngsim2007}. After dropping exact duplicate rows, we smoothed longitudinal positions with the Thiemann et al.~\cite{thiemann2008} sEMA filter ($T = 1.0$\,s, odd-reflection end padding) and computed central-difference speeds and accelerations. Filtering to consecutive passenger-car pairs (\texttt{v\_Class == 2}) in mainline lanes 1--5 without lane changes ($\ge 150$ frames, $\ge 14.9$\,s) yielded 7,043 raw pairs and 6,895 clean pairs with bumper gap $\ge 1.0$\,m across 5,539 unique followers.
+
+We performed a 70/30 random split by unique follower (seed 42), dropping cross-boundary training pairs whose leader appeared in the test set, leaving 2,928 unique training followers. For each driver we fit zero-delay closed-loop IDM parameters $(v_0, T, s_0, a_{\max}, b)$ with $\delta = 4.0$ and $\Delta t = 0.1$\,s by minimizing simulated bumper-gap RMSE behind the real smoothed leader. In a 5-parameter free fit, desired speed $v_0$ piled up at optimization bounds in 52.7\% of drivers because congested US-101 traffic rarely reaches free flow. Fixing $v_0 = 30.0$\,m/s (108\,km/h) improved hold-out spacing RMSE; $v_0$, $s_0$, and $b$ are therefore treated as weakly identified, and simulations sample whole fitted parameter rows from the 2,928-driver bank to preserve empirical parameter correlations.
+
+\section{Simulator and Validation}
+Our discrete-time simulator ($\Delta t = 0.1$\,s) runs heterogeneous calibrated IDM humans with Gaussian acceleration noise ($\sigma = 0.08$\,m/s$^2$) and optional MOBIL lane changes on multi-lane roads. Every vehicle passes through a shared collision-avoidance safety shield.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../phase5_trajectories/figures/wave_validation_spacetime.png}
+  \caption{Space-time speed comparison between real NGSIM US-101 Period 3 trajectories and 2\,km ring-road simulations using the same 1\,s $\times$ 10\,m grid estimator. Calibrated IDM drivers match real backward wave speed within 4\% ($-15.96 \pm 0.42$ vs.\ $-15.40 \pm 1.47$\,km/h) but overshoot ring wave amplitude by $\sim 2\times$.}
+  \label{fig:wave-val}
+\end{figure*}
+
+\subsection{Ring Wave-Speed Match and Amplitude Overshoot}
+Using an identical 1\,s $\times$ 10\,m space-time speed grid on both real US-101 Period 3 (50.4\,veh/km) and 3,600\,s runs on a 2\,km single-lane ring (50\,veh/km, $n=30$ seeds, 3,400\,s scored), calibrated drivers matched real backward wave speed within 4\%: $-15.96 \pm 0.42$\,km/h vs.\ real $-15.40 \pm 1.47$\,km/h (compared to $-10.92$\,km/h for uncalibrated defaults), with similar jam fraction below 20\,km/h (22.0\% vs.\ 18.2\% real; Figure~\ref{fig:wave-val}). On the closed ring, throughput equals density times mean speed, and oscillation period is treated as diagnostic only because it reflects ring lap time $L / |c|$ divided by jam count rather than an open-highway property.
+
+However, long ring runs revealed a $\sim 2\times$ amplitude overshoot: calibrated ring speed drop ($p_{90} - p_{10}$) reached 65.2\,km/h vs.\ 30.6\,km/h on real US-101 ($2.13\times$), and speed standard deviation reached 22.9 vs.\ 11.7\,km/h.
+
+\subsection{Open-Road Diagnosis of the Ring Overshoot}
+To separate closed-loop geometry from the driver model, we replayed 20 simulated calibrated followers on a straight open road behind 10 real US-101 stop-and-go leaders ($n = 100$ replays per setup) and compared against real US-101 follower chains behind the same leaders. On the open road, the calibrated speed-drop overshoot shrank from $2.13\times$ to $1.13\times$ (27.6 vs.\ 24.5\,km/h real; speed std $1.17\times$, 10.4 vs.\ 8.9\,km/h). Thus, the $2\times$ ring overshoot is predominantly a closed-loop amplification artifact. In this short 20-car replay, calibrated human followers already damped the leader's wave on their own (tail-5 amplitude $0.606\times$ leader), and adding 1 or 2 AVs slightly increased amplitude ($0.632\times$, $0.663\times$) because the 250--550\,m look-ahead window was mostly empty ahead of the short platoon.
+
+\subsection{Matching US-101 Queue Growth on a 2-Lane Bottleneck}
+On a 5\,km, 1-lane on-ramp bottleneck (1,750\,veh/h mainline + 480\,veh/h ramp), all-human backward wave speed ($-12.43 \pm 0.62$\,km/h) matched the 15-lane-period US-101 mean ($-12.28 \pm 2.70$\,km/h), but the upstream queue grew far faster than real US-101 ($+2.94 \pm 0.43$\,km/h on a matched 560\,m camera window vs.\ real $+0.52 \pm 0.11$ to $+1.21 \pm 0.09$\,km/h). Moving to a 2-lane MOBIL bottleneck (1,650\,veh/h/lane + 480\,veh/h right-lane ramp) matched real US-101 queue growth squarely at $+0.80 \pm 0.42$\,km/h on the 560\,m window ($+0.82 \pm 0.44$\,km/h over 3\,km), making it our primary realistic benchmark.
+
+\section{Controllers and Safety Shield}
+We evaluate three AV longitudinal controllers in simulation; AVs remain in their lane on multi-lane roads while humans change lanes via MOBIL:
+\begin{itemize}
+  \item \textbf{FollowerStopper}~\cite{stern2018}: A local-only controller that blends desired speed with leader speed based on front gap thresholds, without downstream information.
+  \item \textbf{Cloud Look-Ahead}: Reads the average speed of vehicles in a downstream window $[250, 550]$\,m ahead, delayed by cloud latency $\tau$ (default $\tau = 2$\,s), with optional random update drops (drop rate $p$). The AV gently paces toward the delayed downstream speed to absorb approaching slowdowns before hard braking is required. In prior adversarial 1-lane ring tests (7,020 runs), a $k = 3$ consensus filter and a median-aggregation defense both blocked up to 5 fake-alert spoofers ($1{,}876.9 \pm 28.3$ and $1{,}898.4 \pm 23.7$\,veh/h vs.\ $1{,}502.7 \pm 10.1$\,veh/h undefended), though physical brake-checkers defeated all software filters ($1{,}144.5 \pm 60.5$\,veh/h).
+  \item \textbf{Fixed Resilient Cloud}: Extends Cloud Look-Ahead with a cut-in defense that tightens headway when a sudden front-gap drop is detected. To prevent normal on-ramp merges from locking the controller into permanent defensive mode, the fixed version is \emph{merge-aware} (ignoring gap drops from ramp vehicles within $\pm 100$\,m of the mapped merge at $x = 3{,}000$\,m) and \emph{temporary} (expiring 10\,s after the last non-merge detection).
+\end{itemize}
+
+\textbf{Safety shield and audit.} Every vehicle's acceleration command is filtered by a shared kinematic safety shield ensuring zero collisions across all runs. Our Safety-Shield Audit showed that 97\% of open-road replay hard brakes ($a < -2.0$\,m/s$^2$) and 73\% of High-merge 1-lane all-human hard brakes were shield overrides on calibrated human cars; excluding shield overrides left every bottleneck controller ranking unchanged and made the 2-AV replay hard-brake difference statistically flat ($+0.8 \pm 0.9$).
+
+\section{Experiments and Results}
+All experiments use the calibrated US-101 driver bank, shared safety shield, paired random seeds, and 95\% Student-$t$ confidence intervals, with verified \textbf{0 collisions} across every run.
+
+\subsection{1-Lane On-Ramp Bottleneck (Stress Test)}
+We first evaluate a 5\,km single-lane road (1,750\,veh/h mainline + 480\,veh/h High merge at 3\,km; detector at 3.5\,km; 600\,s runs, 480\,s scored; $n = 30$ paired seeds). Because forcing 2,230\,veh/h into one lane builds congestion 3--4$\times$ faster than real US-101, we treat this setting strictly as a \emph{stress test}, not our headline estimate.
+
+\begin{table}[t]
+\centering
+\caption{1-lane on-ramp stress test (High merge, 480\,veh/h, $n=30$ paired seeds, 0 collisions). Mean $\pm$ 95\% CI.}
+\label{tab:1lane}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controller (AV\%) & Flow (veh/h) & $\Delta$ vs.\ Hum. & Drop (km/h) & Hard Br. \\
+\midrule
+All-Human (0\%) & $1458.8 \pm 22.9$ & --- & $79.0 \pm 1.9$ & $678.0 \pm 232.7$ \\
+FollowerStop.\ (5\%) & $1432.5 \pm 31.8$ & $-26.2 \pm 20.4$ & $80.1 \pm 2.0$ & $766.0 \pm 199.2$ \\
+FollowerStop.\ (10\%) & $1395.8 \pm 64.8$ & $-63.0 \pm 54.5$ & $79.4 \pm 2.3$ & $957.7 \pm 236.9$ \\
+Cloud $\tau=2$\,s (5\%) & $1485.8 \pm 30.1$ & $+27.0 \pm 18.2$ & $52.4 \pm 3.6$ & $75.4 \pm 7.4$ \\
+Cloud $\tau=2$\,s (10\%) & $1724.2 \pm 55.3$ & $+265.5 \pm 43.9$ & $37.1 \pm 2.6$ & $94.5 \pm 3.6$ \\
+Fixed Resil.\ (10\%) & $1724.2 \pm 55.3$ & $+265.5 \pm 43.9$ & $37.1 \pm 2.6$ & $94.5 \pm 3.6$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+As shown in Table~\ref{tab:1lane}, 10\% Cloud Look-Ahead ($\tau = 2$\,s) raises stress-test throughput by $+265.5 \pm 43.9$\,veh/h (travel time $288.8 \pm 6.1 \to 266.3 \pm 7.1$\,s; hard brakes down 86\%), while local FollowerStopper degrades flow ($-63.0 \pm 54.5$\,veh/h). Fixed Resilient Cloud fires 0.00 false alerts and matches Cloud Look-Ahead identically ($0.0 \pm 0.0$\,veh/h difference). In the 1-lane robustness sweep, the smallest significant AV share is 5\% ($+27.0 \pm 18.2$\,veh/h; 1\% and 2\% are flat at $-5.8 \pm 8.3$ and $-10.2 \pm 13.5$\,veh/h), scaling to $+430.2 \pm 50.8$ (15\%) and $+533.2 \pm 33.9$\,veh/h (20\%), and holding at $\tau = 10$\,s ($+204.5 \pm 43.9$) and 30\% dropped updates ($+246.2 \pm 43.0$\,veh/h).
+
+\subsection{Realistic 2-Lane US-101-Matched Bottleneck}
+We next evaluate our primary realistic benchmark: the 5\,km, 2-lane MOBIL bottleneck (1,650\,veh/h/lane + 480\,veh/h right-lane ramp; $n = 30$ paired seeds \texttt{42..71}, 0 collisions, 100\% look-ahead window fill). Table~\ref{tab:2lane} and Figure~\ref{fig:2lane} report the AV-share sweep (2\%--20\%), delay/drop robustness at 10\% AV, and controller comparison.
+
+\begin{table*}[t]
+\centering
+\caption{Realistic 2-lane US-101-matched MOBIL bottleneck ($n=30$ paired seeds, 0 collisions). Mean $\pm$ 95\% CI. Cloud Look-Ahead uses a 250--550\,m window; $\Delta$ vs.\ Human is paired total throughput difference.}
+\label{tab:2lane}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Condition & Throughput (veh/h) & $\Delta$ vs.\ Human (veh/h) & $\Delta$/Lane (veh/h) & Peak Drop (km/h) & Hard Brakes (Non-Sh.) \\
+\midrule
+All-Human (0\% AV) & $3612.8 \pm 60.5$ & --- & --- & $32.2 \pm 10.6$ & $181.5 \pm 17.6$ ($179.0$) \\
+Cloud Look-Ahead, 2\% AV ($\tau=2$\,s) & $3638.5 \pm 59.0$ & $+25.8 \pm 47.6$ (n.s.) & $+12.9 \pm 23.8$ & $25.8 \pm 9.4$ & $170.3 \pm 19.9$ ($166.1$) \\
+Cloud Look-Ahead, 5\% AV ($\tau=2$\,s) & $3588.0 \pm 63.3$ & $-24.8 \pm 59.5$ (n.s.) & $-12.4 \pm 29.7$ & $33.0 \pm 6.3$ & $144.9 \pm 8.9$ ($144.4$) \\
+\textbf{Cloud Look-Ahead, 10\% AV ($\tau=2$\,s)} & $\mathbf{3687.2 \pm 28.7}$ & $\mathbf{+74.5 \pm 48.5}$ & $\mathbf{+37.2 \pm 24.2}$ & $\mathbf{15.2 \pm 3.6}$ & $\mathbf{153.3 \pm 12.0}$ ($153.3$) \\
+Cloud Look-Ahead, 15\% AV ($\tau=2$\,s) & $3687.5 \pm 29.7$ & $+74.8 \pm 48.9$ & $+37.4 \pm 24.5$ & $16.3 \pm 3.9$ & $126.4 \pm 6.0$ ($125.8$) \\
+Cloud Look-Ahead, 20\% AV ($\tau=2$\,s) & $3697.2 \pm 13.6$ & $+84.5 \pm 52.6$ & $+42.2 \pm 26.3$ & $13.3 \pm 1.2$ & $105.6 \pm 4.6$ ($104.6$) \\
+\midrule
+Cloud Look-Ahead, 10\% AV ($\tau=10$\,s delay) & $3703.8 \pm 23.5$ & $+91.0 \pm 56.6$ & $+45.5 \pm 28.3$ & $13.4 \pm 3.8$ & $148.0 \pm 9.2$ ($147.9$) \\
+Cloud Look-Ahead, 10\% AV ($\tau=2$\,s, 30\% drops) & $3686.8 \pm 33.7$ & $+74.0 \pm 50.1$ & $+37.0 \pm 25.1$ & $17.1 \pm 5.5$ & $149.6 \pm 11.4$ ($149.3$) \\
+\midrule
+FollowerStopper, 5\% AV & $3670.2 \pm 57.7$ & $+57.5 \pm 42.9$ & $+28.8 \pm 21.5$ & $18.9 \pm 7.1$ & $183.6 \pm 24.9$ \\
+FollowerStopper, 10\% AV & $3656.2 \pm 42.0$ & $+43.5 \pm 43.9$ (n.s.) & $+21.8 \pm 22.0$ & $21.9 \pm 7.7$ & $176.9 \pm 17.4$ \\
+Fixed Resilient Cloud, 5\% AV ($\tau=2$\,s) & $3494.8 \pm 71.4$ & $-118.0 \pm 54.5$ & $-59.0 \pm 27.3$ & $42.0 \pm 9.9$ & $204.1 \pm 24.1$ \\
+Fixed Resilient Cloud, 10\% AV ($\tau=2$\,s) & $3560.0 \pm 30.4$ & $-52.8 \pm 51.9$ & $-26.4 \pm 25.9$ & $29.4 \pm 3.5$ & $181.4 \pm 10.0$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/phase5f/bottleneck_2lane_robustness.png}
+  \caption{Realistic 2-lane US-101-matched bottleneck sweep ($n=30$ paired seeds). Cloud Look-Ahead requires at least 10\% AV for a statistically significant throughput gain ($+74.5 \pm 48.5$\,veh/h), halves peak upstream speed drop, and remains robust to 10\,s cloud delay and 30\% dropped updates. Hard brakes continue declining through 20\% AV ($-42\%$).}
+  \label{fig:2lane}
+\end{figure*}
+
+On the realistic 2-lane road, the smallest statistically significant Cloud Look-Ahead AV share is \textbf{10\%}: 2\% and 5\% AVs do not produce significant throughput gains ($+25.8 \pm 47.6$ and $-24.8 \pm 59.5$\,veh/h). At 10\% AV, Cloud Look-Ahead adds $+74.5 \pm 48.5$\,veh/h total ($+37.2 \pm 24.2$\,veh/h/lane) and halves peak upstream slowdown ($32.2 \to 15.2$\,km/h). Throughput saturates above 10\% ($+74.8$ at 15\%, $+84.5$ at 20\%), whereas hard braking continues falling steadily (down 42\%, from $181.5$ to $105.6$ events/run at 20\% AV). Crucially, 10\% Cloud Look-Ahead remains statistically significant with a 10\,s cloud delay ($+91.0 \pm 56.6$\,veh/h) and 30\% dropped updates ($+74.0 \pm 50.1$\,veh/h). By contrast, Fixed Resilient Cloud degrades throughput at both 5\% ($-118.0 \pm 54.5$\,veh/h) and 10\% AV ($-52.8 \pm 51.9$\,veh/h) because natural MOBIL lane changes outside the ramp zone trigger 79.8--152.8 alerts/run.
+
+\subsection{3-Lane MOBIL Ring at 30 Paired Seeds}
+To give our multi-lane ring comparison full statistical power, we reran the Phase 4 3-lane, 2\,km MOBIL ring (210 vehicles, $\tau = 2$\,s) across $n = 30$ paired seeds (\texttt{42..71}, 150 runs, 0 collisions; Table~\ref{tab:3lane} and Figure~\ref{fig:3lane}).
+
+\begin{table*}[t]
+\centering
+\caption{Phase 4 3-lane MOBIL ring rerun at $n=30$ paired seeds ($\tau = 2$\,s, 0 collisions). Mean $\pm$ 95\% CI.}
+\label{tab:3lane}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Controller (AV\%) & Throughput (veh/h) & $\Delta$ vs.\ Human (veh/h) & Hard Brakes & Natural Cut-Ins & Churn Seeds \\
+\midrule
+All-Human (0\%) & $7281.0 \pm 15.7$ & --- & $5.9 \pm 1.8$ & $7.2 \pm 2.1$ & 0/30 \\
+Cloud Look-Ahead (5\%) & $7412.1 \pm 16.5$ & $+131.1 \pm 6.5$ & $3.0 \pm 1.0$ & $3.8 \pm 1.4$ & 0/30 \\
+\textbf{Cloud Look-Ahead (10\%)} & $\mathbf{7557.8 \pm 19.1}$ & $\mathbf{+276.7 \pm 10.3}$ & $\mathbf{0.1 \pm 0.1}$ & $\mathbf{0.2 \pm 0.2}$ & \textbf{0/30} \\
+Fixed Resilient Cloud (5\%) & $7403.0 \pm 20.5$ & $+122.0 \pm 17.1$ & $5.8 \pm 3.8$ & $6.9 \pm 4.6$ & 2/30 \\
+Fixed Resilient Cloud (10\%) & $7436.8 \pm 120.7$ & $+155.8 \pm 120.5$ & $25.0 \pm 24.3$ & $55.7 \pm 54.3$ & 4/30 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../results/phase5f/phase4_30seed.png}
+  \caption{Phase 4 3-lane MOBIL ring across $n=30$ paired seeds. Plain Cloud Look-Ahead has 0/30 churn and boosts flow by $+276.7 \pm 10.3$\,veh/h at 10\% AV; Fixed Resilient Cloud triggers weaving churn on 4/30 seeds ($-120.9 \pm 118.4$\,veh/h vs.\ Cloud).}
+  \label{fig:3lane}
+\end{figure*}
+
+Plain Cloud Look-Ahead achieves 0/30 churn seeds, boosting flow by $+131.1 \pm 6.5$\,veh/h at 5\% AV and $+276.7 \pm 10.3$\,veh/h at 10\% AV while nearly eliminating hard braking ($0.1 \pm 0.1$). Fixed Resilient Cloud, despite its 10\,s alert expiry, still triggers weaving churn on 2/30 seeds at 5\% AV ($-9.1 \pm 15.0$\,veh/h vs.\ Cloud, not significant) and 4/30 seeds at 10\% AV (seeds 43, 46, 65, 67), losing $-120.9 \pm 118.4$\,veh/h relative to plain Cloud Look-Ahead (statistically worse) with $25.0 \pm 24.3$ hard brakes and $55.7 \pm 54.3$ cut-ins.
+
+\subsection{Merge-Map Ablation}
+On the 1-lane High bottleneck (10\% AV, $n = 30$ seeds), we ablated Fixed Resilient Cloud's merge-map position error and ignore-zone width (Table~\ref{tab:merge} and Figure~\ref{fig:merge}).
+
+\begin{table}[t]
+\centering
+\caption{Merge-awareness ablation on 1-lane High bottleneck (10\% AV, $n=30$ seeds, 0 collisions). Mean $\pm$ 95\% CI.}
+\label{tab:merge}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Merge-Map Configuration & Flow (veh/h) & $\Delta$ vs.\ Exact & False Alerts \\
+\midrule
+Exact map ($0$\,m, $\pm 100$\,m) & $1724.2 \pm 55.3$ & $0.0 \pm 0.0$ & $0.00$ \\
+Offset $\pm 50$\,m or $\pm 100$\,m & $1724.2 \pm 55.3$ & $0.0 \pm 0.0$ & $0.00$ \\
+Width $\pm 50$\,m or $\pm 200$\,m & $1724.2 \pm 55.3$ & $0.0 \pm 0.0$ & $0.00$ \\
+Offset $-200$\,m or $+200$\,m & $1473.2 \pm 33.2$ & $-251.0 \pm 43.2$ & $19.13 \pm 1.42$ \\
+No merge map (10\,s temp.\ only) & $1473.2 \pm 33.2$ & $-251.0 \pm 43.2$ & $19.13 \pm 1.42$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../results/phase5e/merge_awareness_ablation.png}
+  \caption{Merge-awareness ablation (1-lane High bottleneck, 10\% AV, $n=30$ seeds). Map errors up to $\pm 100$\,m preserve full throughput; errors of $\pm 200$\,m or removing the map collapse flow by $-251.0 \pm 43.2$\,veh/h.}
+  \label{fig:merge}
+\end{figure*}
+
+Exact mapping, $\pm 50$\,m and $\pm 100$\,m position offsets, and $\pm 50$\,m or $\pm 200$\,m ignore widths all yield 0.00 false alerts and preserve the full $1{,}724.2 \pm 55.3$\,veh/h flow. However, $\pm 200$\,m map errors or removing the merge map altogether cause $19.13 \pm 1.42$ false alerts/run and collapse throughput to $1{,}473.2 \pm 33.2$\,veh/h ($+14.5 \pm 21.7$\,veh/h vs.\ human, not significant), proving that $\sim 100$\,m merge-map accuracy is load-bearing.
+
+\subsection{Low-Merge Headway-Cap Trade-Off}
+In free-flowing Low-merge traffic (120\,veh/h ramp, 1-lane, 10\% AV, $n=30$ seeds), Cloud Look-Ahead trims detector throughput by $-17.0 \pm 5.4$\,veh/h because AVs maintain larger front gaps ($56.8 \pm 2.2$ vs.\ $44.7 \pm 0.5$\,m; $2.46 \pm 0.10$ vs.\ $1.86 \pm 0.01$\,s headway), storing $+1.93$ extra vehicles on the 0--3.5\,km segment. We tested capping AV free-flow headway at 1.85\,s when downstream speed $\ge 64.8$\,km/h (Table~\ref{tab:lowmerge}).
+
+\begin{table}[t]
+\centering
+\caption{Free-flow headway-cap (1.85\,s) trade-off on 1-lane bottleneck (10\% AV, $n=30$ seeds). Mean $\pm$ 95\% CI.}
+\label{tab:lowmerge}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Regime & Controller & Flow (veh/h) & $\Delta$ vs.\ Hum. & Hard Br. \\
+\midrule
+Low & All-Human & $1839.8 \pm 10.5$ & --- & $38.3 \pm 2.3$ \\
+Low & Cloud (orig.) & $1822.8 \pm 7.4$ & $-17.0 \pm 5.4$ & $30.7 \pm 2.0$ \\
+Low & Cloud (1.85\,s cap) & $1848.2 \pm 8.8$ & $+8.5 \pm 6.1$ & $34.9 \pm 2.0$ \\
+\midrule
+High & All-Human & $1458.8 \pm 22.9$ & --- & $678.0 \pm 232.7$ \\
+High & Cloud (orig.) & $1724.2 \pm 55.3$ & $+265.5 \pm 43.9$ & $94.5 \pm 3.6$ \\
+High & Cloud (1.85\,s cap) & $1646.2 \pm 64.5$ & $+187.5 \pm 54.2$ & $183.5 \pm 20.8$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+While the 1.85\,s cap removed the Low-merge dip ($+25.5 \pm 5.6$\,veh/h vs.\ original Cloud), it reduced High-merge throughput by $-78.0 \pm 45.5$\,veh/h and nearly doubled hard braking ($94.5 \to 183.5$). We therefore keep original Cloud Look-Ahead unchanged as the default.
+
+\section{Negative Results and Limitations}
+We report four negative findings and five methodological limitations plainly:
+\begin{itemize}
+  \item \textbf{Stress-test gain inflation ($\sim 3.5\times$):} The steep 1-lane bottleneck produced $+265.5 \pm 43.9$\,veh/h at 10\% AV, whereas matching real US-101 queue growth on the 2-lane road reduced the gain to $+74.5 \pm 48.5$\,veh/h ($+37.2$/lane).
+  \item \textbf{No statistically significant gain at 2\% or 5\% AV:} On the realistic 2-lane bottleneck, 2\% ($+25.8 \pm 47.6$) and 5\% ($-24.8 \pm 59.5$\,veh/h) Cloud Look-Ahead AVs are statistically indistinguishable from all-human flow.
+  \item \textbf{Multi-lane failure of Resilient Cloud:} On 1-lane forced cut-in rings (30 seeds), Fixed Resilient Cloud recovered $+139.9 \pm 77.5$ (5\%) and $+353.2 \pm 104.0$\,veh/h (10\%) over undefended Cloud. In multi-lane traffic, however, a gap-drop detector cannot separate benign MOBIL lane changes from hostile cut-ins, causing 4/30 churn seeds on the 3-lane ring ($-120.9 \pm 118.4$\,veh/h vs.\ Cloud) and negative flow on the 2-lane bottleneck ($-52.8 \pm 51.9$\,veh/h at 10\% AV).
+  \item \textbf{Merge-map fragility:} Merge-aware filtering fails completely when map error reaches $\pm 200$\,m ($-251.0 \pm 43.2$\,veh/h).
+  \item \textbf{Simulation and modeling scope:} All results are \emph{in simulation} only, with no real AV hardware or field tests. Calibration and validation use a single corridor and dataset (NGSIM US-101, 45 minutes). Road geometries are simplified (1--2 lanes with one on-ramp, no off-ramps, grades, or 5-lane weaving). AV controllers are hand-designed rather than learned, and V2X connectivity is approximated as a fixed delay plus i.i.d.\ packet drops.
+\end{itemize}
+
+\section{Future Work}
+Three concrete next steps address the limitations above:
+\begin{itemize}
+  \item \textbf{Multi-lane cut-in discrimination:} Replace single-threshold gap-drop detection with joint headway and closing-speed filtering plus per-vehicle cooldowns so benign lane changes do not re-arm defensive braking.
+  \item \textbf{Second-corridor validation on I-24 MOTION:} Access to Vanderbilt's multi-mile, multi-lane I-24 MOTION trajectory dataset (Nashville, TN) has been requested and is pending approval. Once available, we will test whether our US-101-calibrated driver bank generalizes to a second corridor and measure empirical lane-change and cut-in rates directly (via a standardized loader interface in \texttt{scripts/i24\_loader.py}).
+  \item \textbf{Field AV comparison:} Because I-24 hosted the CIRCLES 100-CAV field experiment~\cite{lee2024}, if released trajectories include CAV-active periods, we will compare simulated Cloud Look-Ahead damping directly against empirical field outcomes.
+\end{itemize}
+
+\section{Reproducibility}
+Every table and figure in this paper can be reproduced from the repository (\url{https://github.com/DuckyMaster546/phantom-jams}) with fixed paired seeds and verified 0 collisions across all runs:
+{\raggedright
+\begin{itemize}
+  \item \textbf{Phase 1 PeMS audit:}\\{\footnotesize\texttt{python phase1\_pems/run\_multicorridor.py}}
+  \item \textbf{NGSIM smoothing \& IDM calibration:}\\{\footnotesize\texttt{python phase5\_trajectories/loader.py}\\
+  \texttt{python phase5\_trajectories/calibrate\_idm.py}}
+  \item \textbf{Ring wave validation (Fig.~\ref{fig:wave-val}):}\\{\footnotesize\texttt{python phase5\_trajectories/wave\_validation.py}}
+  \item \textbf{Open-road 20-car replay:}\\{\footnotesize\texttt{python phase5\_trajectories/open\_road\_replay.py}}
+  \item \textbf{1-lane bottleneck (Table~\ref{tab:1lane}):}\\{\footnotesize\texttt{python phase5\_trajectories/open\_road\_bottleneck.py}}
+  \item \textbf{2-lane realistic sweep (Table~\ref{tab:2lane}, Fig.~\ref{fig:2lane}):}\\{\footnotesize\texttt{python phase5\_trajectories/phase5f\_2lane\_robustness.py}}
+  \item \textbf{3-lane 30-seed ring (Table~\ref{tab:3lane}, Fig.~\ref{fig:3lane}):}\\{\footnotesize\texttt{python phase5\_trajectories/phase5f\_phase4\_30seed.py}}
+  \item \textbf{Merge-map ablation (Table~\ref{tab:merge}, Fig.~\ref{fig:merge}):}\\{\footnotesize\texttt{python phase5\_trajectories/phase5e\_merge\_ablation.py}}
+  \item \textbf{Low-merge headway cap (Table~\ref{tab:lowmerge}):}\\{\footnotesize\texttt{python phase5\_trajectories/phase5e\_realistic\_bottleneck.py}}
+  \item \textbf{Automated verification:}\\{\footnotesize\texttt{pytest -q}} runs the full suite, including {\footnotesize\texttt{scripts/check\_paper\_numbers.py}}, which cross-checks reported statistics in this \texttt{.tex} file against the JSON outputs in \texttt{results/}.
+\end{itemize}}
+
+\textbf{AI-assistance disclosure.} AI coding assistants were used during software implementation, experiment orchestration, and manuscript drafting. The author directed all research questions, experimental design, calibration checks, negative-result reporting, and verification against raw outputs.
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{0.2em}
+
+\bibitem{sugiyama2008}
+Y.~Sugiyama, M.~Fukui, M.~Kikuchi, K.~Hasebe, A.~Nakayama, K.~Nishinari, S.~Tadaki, and S.~Yukawa, ``Traffic jams without bottlenecks---experimental evidence for the physical mechanism of the formation of a jam,'' \emph{New Journal of Physics}, vol.~10, 033001, 2008.
+
+\bibitem{treiber2000}
+M.~Treiber, A.~Hennecke, and D.~Helbing, ``Congested traffic states in empirical observations and microscopic simulations,'' \emph{Physical Review E}, vol.~62, no.~2, pp.~1805--1824, 2000.
+
+\bibitem{kesting2007}
+A.~Kesting, M.~Treiber, and D.~Helbing, ``General lane-changing model MOBIL for car-following models,'' \emph{Transportation Research Record}, vol.~1999, no.~1, pp.~86--94, 2007.
+
+\bibitem{thiemann2008}
+C.~Thiemann, M.~Treiber, and A.~Kesting, ``Estimating acceleration and lane-changing dynamics from next generation simulation trajectory data,'' \emph{Transportation Research Record}, vol.~2088, no.~1, pp.~90--101, 2008.
+
+\bibitem{ngsim2007}
+Federal Highway Administration (FHWA), ``Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data (US-101),'' U.S.\ Department of Transportation, 2007, DOI: \texttt{10.21949/1504477}.
+
+\bibitem{horn2013}
+B.~K.~P. Horn, ``Suppressing traffic flow instabilities,'' in \emph{Proc.\ 16th IEEE Int.\ Conf.\ on Intelligent Transportation Systems (ITSC)}, pp.~13--20, 2013.
+
+\bibitem{horn2018}
+B.~K.~P. Horn and L.~Wang, ``Wave equation of suppressed traffic flow instabilities,'' \emph{IEEE Trans.\ Intelligent Transportation Systems}, vol.~19, no.~9, pp.~2955--2964, 2018.
+
+\bibitem{stern2018}
+R.~E. Stern et al., ``Dissipation of stop-and-go waves via control of autonomous vehicles: Field experiments,'' \emph{Transportation Research Part C: Emerging Technologies}, vol.~89, pp.~205--221, 2018.
+
+\bibitem{lee2024}
+J.~W. Lee et al.\ (CIRCLES Consortium), ``Traffic control via connected and automated vehicles: An open-road field experiment with 100 CAVs,'' \emph{IEEE Control Systems}, 2024, arXiv:2402.17043.
+
+\end{thebibliography}
+
+\end{document}
