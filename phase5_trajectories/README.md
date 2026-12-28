@@ -188,28 +188,51 @@ Writes `results/phase5/wave_validation.json`, `results/phase5/wave_validation.cs
 Both real highway trajectories (smoothed at `T = 1.0 s`) and simulated 10 Hz trajectories are binned onto the **exact same** 2D space-time speed grid (`dt = 1.0 s`, `dx = 10.0 m`) and passed to the same `measure_waves()` function in `phase5_trajectories/wave_validation.py`:
 
 - **Backward wave propagation speed (km/h, negative = upstream)**: multi-lag spatial cross-correlation of detrended speed anomalies over lags `10, 15, 20, 25, 30 s`, searching `-35` to `-3 km/h` at `0.25 km/h` resolution via continuous linear interpolation (periodic wrap on the ring road; valid interior overlap on the open US-101 section).
-- **Oscillation period (s)**: dominant spectral peak of the spatially averaged Hann-windowed periodogram of per-station speed series in `[20 s, 300 s]`.
-- **Speed-drop amplitude (km/h)**: `p90 − p10` of the space-time speed grid, alongside mean speed, speed std, and jam fraction (`%` of cells `< 20 km/h`).
+- **Oscillation period (s), diagnostic only**: detrended temporal autocorrelation of each fixed-position speed series, averaged across positions (weighted by variance). The period is the lag of the first prominent positive peak after the first zero-crossing, refined with parabolic interpolation, so it does not snap to FFT bins. PR #21 used an unpadded periodogram on a 400 s window, which can only land on 400, 200, 133… s, so every simulated run read 200 s. Simulated runs are now 3,600 s long (200 s warmup, **3,400 s scored**). Each period is reported with its cycle count `n_cycles = scored window / period`; estimates with **fewer than 3 cycles are flagged low-confidence (\*)**. On the 2,000 m closed ring the period equals the ring lap time `L / |c|` divided by the number of jams on the ring (for example one jam at −11 km/h takes 2.0 / 11 × 3600 ≈ 655 s, two jams take about 327 s). **The ring period is a closed-loop geometry effect and says nothing about open-highway periodicity, so period is never used to claim that real and simulated waves match or do not match.**
+- **Speed-drop amplitude (km/h)**: `p90 − p10` of the space-time speed grid, alongside grid mean speed, speed std, and jam fraction (`%` of cells `< 20 km/h`).
 - **Geometry caveat**: The simulator runs a `2,000 m` closed 1-lane loop with no merges or lane changes, whereas NGSIM US-101 is a `640 m` open 5-lane freeway section with active weaving and ramps. Open-road platoon replay (Part 3C) removes the ring geometry.
 - **I-24 MOTION status**: Blocked pending the repository owner creating an account and accepting the data-use agreement at `i24motion.org` (no account was created). `evaluate_open_corridor_dataframe()` is ready for I-24 trajectories to slot in later.
 
-### Real US-101 vs Simulator wave table (30 paired seeds 42–71, 600 s runs, final 400 s scored)
+### Two metric families (kept separate on purpose)
 
-| Source | Density (veh/km) | Mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) | Period (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Real US-101 Period 1 (7:50–8:05, 5 lanes) | 40.5 | 44.9 | 14.0 | 35.6 | 5.9% | 100.0% | −6.0 ± 3.4 | 158 |
-| Real US-101 Period 2 (8:05–8:20, 5 lanes) | 46.5 | 36.1 | 13.2 | 34.4 | 13.0% | 100.0% | **−15.5 ± 1.6** | 178 |
-| **Real US-101 Period 3 (8:20–8:35, 5 lanes)** | **50.4** | **31.3** | **11.7** | **30.6** | **18.2%** | **100.0%** | **−15.4 ± 1.5** | **183** |
-| Real US-101 All (15 lane-periods) | 45.8 | 37.4 | 13.0 | 33.5 | 12.4% | 100.0% | −12.3 ± 2.7 | 173 |
-| Real I-24 MOTION | — | — | — | — | — | — | *Blocked pending owner account / DUA (`i24motion.org`)* | — |
-| Sim — Old default (46 veh/km, US-101 avg) | 46.0 | 56.1 | 30.8 | 89.5 | 17.7% | 100.0% | −11.5 ± 0.2 | 200 |
-| Sim — Calibrated US-101 (46 veh/km, US-101 avg) | 46.0 | 37.7 | 10.3 | 27.9 | 5.3% | 96.7% | −14.8 ± 0.6 | 200 |
-| Sim — Old default (50 veh/km, Period 3 / benchmark) | 50.0 | 52.1 | 31.9 | 88.6 | 21.9% | 100.0% | −11.0 ± 0.1 | 200 |
-| **Sim — Calibrated US-101 (50 veh/km, Period 3 / benchmark)** | **50.0** | **33.6** | **11.2** | **30.5** | **10.3%** | **96.7%** | **−15.3 ± 0.6** | **200** |
+- **Space-time grid metrics** (grid mean speed, speed std, speed drop, jam fraction, wave speed): computed with the same grid method on real US-101 and on the simulator. The real-vs-sim table below uses only these, so both sides are measured the same way.
+- **Vehicle-weighted simulator metrics** (`SimResult.mean_speed_kmh`, `SimResult.speed_std_kmh`, `hard_brake_events` from `phase2_sim/highway_env.py`): averaged over cars, on the canonical benchmark window (420 s run, scored `t` in [200, 420] s). Used for sim-only tables (density sweep, benchmarks, the PR #20 jam check).
 
-**Plain-English verdict:** Neither driver set reproduces real US-101 waves perfectly on a 1-lane closed loop, but **calibrated US-101 drivers reproduce real waves dramatically better than the old defaults**. At 50 veh/km (matching US-101 Period 3's 50.4 veh/km), calibrated drivers match real backward wave speed (−15.3 vs −15.4 km/h), speed drop (30.5 vs 30.6 km/h), and speed std (11.2 vs 11.7 km/h) closely, whereas the old defaults produce waves that move too slowly (−11.0 km/h) and swing nearly 3× too violently (88.6 km/h p90−p10). The main remaining gap is that on a clean 1-lane ring without merges or lane changes, calibrated drivers spend less time below 20 km/h (10.3% vs 18.2% in Period 3, and 5.3% vs 12.4% at 46 veh/km).
+**Why the 50 veh/km numbers differed between PR #20 and PR #21:** PR #21's tables showed the space-time grid mean speed, while PR #20 showed the vehicle-weighted `SimResult` mean speed. In stop-and-go traffic cars spend more time inside the slow jams, so the vehicle average (27.65 km/h for old defaults, seeds 42–51) is much lower than the average over road cells (52.1 km/h). Hard brakes differed because they are counted over the scored window: PR #20 scored 220 s (`t` in [200, 420] s) and PR #21 scored 400 s (`t` in [200, 600] s), and calibrated drivers brake hard much more often later in the run. With the canonical window, the new scripts reproduce PR #20 exactly on seeds 42–51: old defaults 27.65 km/h and 363.7 hard brakes, calibrated 31.16 km/h and 57.2 hard brakes. (The committed PR #20 JSON lists 56.4 calibrated hard brakes; rerunning `calibrate_idm.py`'s own check on the committed fitted drivers gives 57.2.)
+
+### Real US-101 vs Simulator wave table (space-time grid metrics; 30 paired seeds 42–71; sim: 3,600 s runs, `t` in [200, 3,600] s scored)
+
+| Source | Density (veh/km) | Grid mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) | Period, diagnostic (s, mean ± 95% CI) | Cycles (mean ± 95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Real US-101 Period 1 (7:50–8:05, 5 lanes) | 40.5 | 44.9 | 14.0 | 35.6 | 5.9% | 100.0% | −6.0 ± 3.4 | 365 ± 221 \* | 3.2 ± 2.9 |
+| Real US-101 Period 2 (8:05–8:20, 5 lanes) | 46.5 | 36.1 | 13.2 | 34.4 | 13.0% | 100.0% | **−15.5 ± 1.6** | 366 ± 16 \* | 2.5 ± 0.1 |
+| **Real US-101 Period 3 (8:20–8:35, 5 lanes)** | **50.4** | **31.3** | **11.7** | **30.6** | **18.2%** | **100.0%** | **−15.4 ± 1.5** | 260 ± 145 | 4.1 ± 2.0 |
+| Real US-101 All (15 lane-periods) | 45.8 | 37.4 | 13.0 | 33.5 | 12.4% | 100.0% | −12.3 ± 2.7 | 330 ± 69 \* | 3.3 ± 0.9 |
+| Real I-24 MOTION | — | — | — | — | — | — | *Blocked pending owner account / DUA (`i24motion.org`)* | — | — |
+| Sim — Old default (46 veh/km, US-101 avg) | 46.0 | 57.7 | 33.7 | 92.6 | 20.8% | 100.0% | −11.0 ± 0.1 | 646 ± 26 | 5.4 ± 0.5 |
+| Sim — Calibrated US-101 (46 veh/km, US-101 avg) | 46.0 | 42.4 | 21.5 | 61.4 | 17.0% | 100.0% | −16.0 ± 0.5 | 431 ± 18 | 8.0 ± 0.5 |
+| Sim — Old default (50 veh/km, Period 3 / benchmark) | 50.0 | 53.4 | 33.7 | 89.9 | 24.1% | 100.0% | −10.9 ± 0.1 | 614 ± 45 | 5.9 ± 0.8 |
+| **Sim — Calibrated US-101 (50 veh/km, Period 3 / benchmark)** | **50.0** | **39.5** | **22.9** | **65.2** | **22.0%** | **100.0%** | **−16.0 ± 0.4** | 438 ± 12 | 7.8 ± 0.2 |
+
+\* = low-confidence period: more than half of the lane-periods (or seeds) have fewer than 3 cycles. Real US-101 windows are about 870–920 s long. Period is diagnostic only (see Method).
+
+**Period diagnostic vs ring lap time:** at 50 veh/km the old defaults have a median period of 659 s and a ring lap time `L / |c|` of about 660 s (one jam on the ring); a few seeds show about 330 s or 260 s (two or more jams). Calibrated drivers have a median period of 444 s and a lap time of about 453 s. This is why the simulated period tracks the ring size and wave speed rather than anything about US-101.
+
+**Plain-English verdict (long runs):** Only wave speed, speed-drop amplitude and speed std are compared. **Calibrated US-101 drivers are still closer to real US-101 than the old defaults, but once the runs are long enough for the calibrated jams to fully grow, they no longer match real wave amplitude.** At 50 veh/km, calibrated backward wave speed is −16.0 km/h vs −15.4 km/h in real Period 3, but the speed drop is 65.2 vs 30.6 km/h (about 2× too large) and speed std is 22.9 vs 11.7 km/h (about 2× too large). Old defaults are further off: −10.9 km/h, 89.9 km/h drop, std 33.7 km/h. The share of cells below 20 km/h is 22.0% for calibrated drivers vs 18.2% in real Period 3 (24.1% for defaults).
+
+**Why this differs from PR #21:** PR #21 scored only `t` in [200, 600] s. Recomputed on that same early window, the new code gives the PR #21 numbers exactly: calibrated at 50 veh/km wave speed −15.3 km/h, speed drop 30.5 km/h, speed std 11.2 km/h, jam fraction 10.3%. In the longer runs, calibrated waves keep growing until roughly `t` = 1,200 s and then stay strong (for seed 42 at 50 veh/km, speed drop 20.0 km/h in [200, 600] s, 29.8 in [200, 1,200] s, 71.8 in [1,200, 2,200] s, 73.0 in [2,200, 3,600] s). So the close amplitude match in PR #21 was measured before the calibrated jams had fully developed. The old early-window numbers are kept in `early_window_400s` in the JSON.
+
+| Sim, 50 veh/km | Window | Wave speed (km/h) | Speed drop (km/h) | Speed std (km/h) | Jam `<20 km/h` (%) |
+|---|---|---:|---:|---:|---:|
+| Real US-101 Period 3 | ~914 s | −15.4 | 30.6 | 11.7 | 18.2% |
+| Old default | early [200, 600] s (PR #21) | −11.0 | 88.6 | 31.9 | 21.9% |
+| Old default | long [200, 3,600] s | −10.9 | 89.9 | 33.7 | 24.1% |
+| Calibrated | early [200, 600] s (PR #21) | −15.3 | 30.5 | 11.2 | 10.3% |
+| Calibrated | long [200, 3,600] s | −16.0 | 65.2 | 22.9 | 22.0% |
 
 ![Real US-101 vs Default Sim vs Calibrated Sim space-time speed field](figures/wave_validation_spacetime.png)
+
+The simulated panels show a 400 s slice from the middle of the long run (`t` = 1,700–2,100 s); the numbers in each panel are full-window metrics.
 
 ---
 
@@ -219,22 +242,24 @@ Both real highway trajectories (smoothed at `T = 1.0 s`) and simulated 10 Hz tra
 python phase5_trajectories/density_sweep.py
 ```
 
-Writes `results/phase5/density_sweep.json`, `results/phase5/density_sweep.csv`, and `figures/density_sweep.png`. All runs had **0 collisions**.
+Writes `results/phase5/density_sweep.json`, `results/phase5/density_sweep.csv`, and `figures/density_sweep.png`. All runs had **0 collisions**. Vehicle mean speed, vehicle speed std and hard brakes are the vehicle-weighted `SimResult` metrics on the canonical window (420 s run, scored `t` in [200, 420] s). Wave metrics are space-time grid metrics over the long window `t` in [200, 3,600] s.
 
-| Driver set | Density (veh/km) | Mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Hard brakes / run | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Old default | 40 | 61.3 | 24.0 | 63.7 | 419.4 | 8.4% | 100.0% | −11.5 ± 0.9 |
-| Old default | 50 | 52.1 | 31.9 | 88.6 | 758.1 | 21.9% | 100.0% | −11.0 ± 0.1 |
-| Old default | 60 | 40.2 | 29.8 | 79.9 | 1,118.8 | 31.7% | 100.0% | −10.8 ± 0.1 |
-| Old default | 70 | 29.8 | 25.2 | 67.1 | 1,548.5 | 40.8% | 100.0% | −10.9 ± 0.1 |
-| Old default | 80 | 21.4 | 19.9 | 51.9 | 1,991.3 | 51.2% | 100.0% | −10.9 ± 0.0 |
-| Calibrated US-101 | 40 | 45.4 | 8.7 | 23.5 | 30.5 | 1.0% | 93.3% | −12.8 ± 0.8 |
-| Calibrated US-101 | 50 | 33.6 | 11.2 | 30.5 | 252.7 | 10.3% | 96.7% | −15.3 ± 0.6 |
-| **Calibrated US-101** | **60** | **25.5** | **13.3** | **37.0** | **1,434.8** | **36.0%** | **100.0%** | **−16.2 ± 0.4** |
-| Calibrated US-101 | 70 | 19.2 | 13.4 | 36.5 | 3,431.8 | 54.5% | 100.0% | −16.0 ± 0.5 |
-| Calibrated US-101 | 80 | 13.7 | 11.6 | 30.2 | 6,403.4 | 69.3% | 100.0% | −15.7 ± 0.4 |
+| Driver set | Density (veh/km) | Vehicle mean speed (km/h) | Vehicle speed std (km/h) | Hard brakes / run (canonical) | Grid speed std (km/h) | Speed drop p90−p10 (km/h) | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) | Period, diagnostic (s) | Cycles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Old default | 40 | 52.9 | 21.1 | 140.0 | 31.8 | 92.9 | 15.8% | 100.0% | −11.0 ± 0.1 | 642 | 5.5 |
+| Old default | 50 | 27.3 | 29.9 | 460.0 | 33.7 | 89.9 | 24.1% | 100.0% | −10.9 ± 0.1 | 614 | 5.9 |
+| Old default | 60 | 17.6 | 24.9 | 661.3 | 30.9 | 81.6 | 32.0% | 100.0% | −10.9 ± 0.1 | 606 | 6.0 |
+| Old default | 70 | 12.9 | 19.9 | 874.3 | 25.6 | 68.1 | 40.6% | 100.0% | −10.9 ± 0.0 | 489 | 8.9 |
+| Old default | 80 | 9.9 | 15.5 | 1,091.3 | 20.2 | 52.5 | 50.7% | 100.0% | −11.0 ± 0.0 | 313 | 13.3 |
+| Calibrated US-101 | 40 | 44.1 | 7.8 | 7.8 | 17.6 | 47.7 | 9.1% | 96.7% | −15.7 ± 0.4 | 448 | 7.6 |
+| **Calibrated US-101** | **50** | **30.9** | **9.1** | **58.6** | **22.9** | **65.2** | **22.0%** | **100.0%** | **−16.0 ± 0.4** | 438 | 7.8 |
+| Calibrated US-101 | 60 | 21.0 | 10.9 | 533.1 | 21.6 | 59.1 | 36.2% | 100.0% | −15.9 ± 0.4 | 405 | 9.0 |
+| Calibrated US-101 | 70 | 14.1 | 11.1 | 1,610.1 | 18.0 | 47.4 | 49.0% | 100.0% | −15.8 ± 0.4 | 310 | 13.5 |
+| Calibrated US-101 | 80 | 9.5 | 9.9 | 3,391.8 | 13.6 | 34.9 | 64.9% | 100.0% | −15.7 ± 0.4 | 247 | 17.9 |
 
-**Identified calibrated jam density for Part 3D benchmarks:** **60 veh/km** is the lowest tested density where calibrated US-101 drivers reliably form heavy stop-and-go jams across **100.0% (30/30)** of seeds (`36.0%` jam fraction, `13.3 km/h` speed std, `1,434.8` hard brakes/run, wave speed `−16.2 ± 0.4 km/h`).
+No density-sweep period is low-confidence (all have at least 3 cycles on average).
+
+**Calibrated jam density for Part 3D:** the rule is unchanged from PR #21 (waves detected in at least 95% of seeds, grid speed std at least 10 km/h, jam fraction at least 15%). On the **long window the lowest qualifying density is 50 veh/km** (100% of seeds with waves, grid speed std 22.9 km/h, jam fraction 22.0%). On the **early window [200, 600] s it is still 60 veh/km** (at 50 veh/km the early jam fraction is only 10.3%). Because the standard benchmark runs are 420 s long, and because the review asked for both, **Part 3D should run both 50 and 60 veh/km** (for the 3-lane test: 300 and 360 cars on the 2 km road).
 
 ![Phase 5 density sweep 40-80 veh/km](figures/density_sweep.png)
 
