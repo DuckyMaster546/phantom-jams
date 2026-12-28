@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, simulator, or results, please cite it using the metadata below."
+title: "Can a Few Connected Cars Smooth Phantom Jams? A US-101-Calibrated Study of Cloud Look-Ahead Control"
+type: software
+authors:
+  - family-names: "Jain"
+    given-names: "Daksh"
+    affiliation: "University of California, Los Angeles"
+    orcid: "https://orcid.org/0009-0009-6028-9532"
+repository-code: "https://github.com/DuckyMaster546/phantom-jams"
+url: "https://github.com/DuckyMaster546/phantom-jams"
+license: Apache-2.0
+keywords:
+  - traffic-simulation
+  - phantom-jams
+  - autonomous-vehicles
+  - cloud-look-ahead-control
+  - ngsim-us101
+  - intelligent-driver-model
+  - mobil
