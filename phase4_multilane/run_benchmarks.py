@@ -32,6 +32,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -43,6 +44,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from bench_stats import mean_ci95, paired_diff_ci95
+from phase2_sim.highway_env import DRIVER_PARAM_MODES
 from phase4_multilane.controllers import MULTILANE_CONTROLLERS, MultiLaneAVHook, assign_avs
 from phase4_multilane.corridor import MultiLaneConfig, MultiLaneSim
 
@@ -88,7 +90,11 @@ PAIRED_METRICS = (
 Job = Tuple[str, float, int]
 
 
-def benchmark_config(seed: int, duration_s: float = DURATION_S) -> MultiLaneConfig:
+def benchmark_config(
+    seed: int,
+    duration_s: float = DURATION_S,
+    driver_params: str = "default",
+) -> MultiLaneConfig:
     return MultiLaneConfig(
         n_lanes=N_LANES,
         n_cars=N_CARS,
@@ -96,6 +102,7 @@ def benchmark_config(seed: int, duration_s: float = DURATION_S) -> MultiLaneConf
         duration_s=duration_s,
         seed=seed,
         onramp_enabled=False,
+        driver_params=driver_params,
     )
 
 
@@ -123,11 +130,12 @@ def simulate_run(
     duration_s: float = DURATION_S,
     warmup_s: float = WARMUP_S,
     record: bool = False,
+    driver_params: str = "default",
 ) -> Tuple[Dict[str, object], Optional[Dict[str, np.ndarray]]]:
     """Step the multi-lane simulator and measure the post-warmup window."""
     if controller not in MULTILANE_CONTROLLERS:
         raise ValueError(f"Unknown controller {controller!r}")
-    cfg = benchmark_config(seed, duration_s=duration_s)
+    cfg = benchmark_config(seed, duration_s=duration_s, driver_params=driver_params)
     hook = None if controller == "human" else MultiLaneAVHook(controller, tau_cloud_s=TAU_CLOUD_S)
     sim = MultiLaneSim(cfg, controller=controller, accel_hook=hook)
     pen_eff = 0.0 if controller == "human" else penetration_rate
@@ -238,9 +246,9 @@ def _wants_record(job: Job) -> bool:
     return seed in SPACETIME_SEEDS and (controller, pen) in SPACETIME_PANELS
 
 
-def _run_job(job: Job) -> Tuple[Dict[str, object], Optional[Dict[str, np.ndarray]]]:
+def _run_job(job: Job, driver_params: str = "default") -> Tuple[Dict[str, object], Optional[Dict[str, np.ndarray]]]:
     controller, pen, seed = job
-    return simulate_run(controller, pen, seed, record=_wants_record(job))
+    return simulate_run(controller, pen, seed, record=_wants_record(job), driver_params=driver_params)
 
 
 def aggregate(df: pd.DataFrame) -> List[Dict[str, object]]:
@@ -333,16 +341,18 @@ def run_benchmarks(
     out_dir: Path = RESULTS_DIR,
     seeds: Tuple[int, ...] = SEEDS,
     workers: int = 0,
+    driver_params: str = "default",
 ) -> Dict[str, object]:
     t0 = time.time()
     out_dir.mkdir(parents=True, exist_ok=True)
     jobs = build_jobs(seeds)
+    worker_fn = partial(_run_job, driver_params=driver_params)
     if workers == 1 or len(jobs) == 1:
-        outputs = [_run_job(job) for job in jobs]
+        outputs = [worker_fn(job) for job in jobs]
     else:
         n_workers = workers if workers > 0 else None
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
-            outputs = list(pool.map(_run_job, jobs))
+            outputs = list(pool.map(worker_fn, jobs))
     rows = [row for row, _traj in outputs]
     df = pd.DataFrame(rows)
     df = df.sort_values(["controller", "penetration_pct", "seed"]).reset_index(drop=True)
@@ -407,9 +417,15 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--seeds", type=int, nargs="*", default=None)
+    parser.add_argument(
+        "--driver-params",
+        choices=DRIVER_PARAM_MODES,
+        default="default",
+        help="Human IDM parameter set: 'default' (hand-picked) or 'calibrated' (NGSIM US-101).",
+    )
     args = parser.parse_args()
     seeds = tuple(args.seeds) if args.seeds else SEEDS
-    summary = run_benchmarks(args.out, seeds=seeds, workers=args.workers)
+    summary = run_benchmarks(args.out, seeds=seeds, workers=args.workers, driver_params=args.driver_params)
     print(json.dumps({
         "n_runs": summary["n_runs"],
         "elapsed_s": summary["elapsed_s"],

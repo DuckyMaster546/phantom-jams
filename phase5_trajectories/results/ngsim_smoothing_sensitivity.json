@@ -1,0 +1,176 @@
+{
+  "chosen_T_s": 1.0,
+  "choice_reason": "T = 1.0 s removes unphysical NGSIM camera-tracking spikes that T = 0.5 s still passes (min accel -26.6 m/s^2 and max +15.8 m/s^2 at T = 0.5 s, vs -9.2 / +6.3 m/s^2 and 0.0038% frames above 4 m/s^2 at T = 1.0 s), while avoiding the heavier braking-peak blunting of T = 1.5 s (p99.9 |a| = 1.83 m/s^2). Stop-and-go wave speed-drop amplitude changes by only 1.5 km/h (3.2%, 45.4 vs 47.0 km/h median) between T = 0.5 s and T = 1.0 s, and IDM calibration fits closed-loop spacing (position), not acceleration.",
+  "sample_vehicle": {
+    "period": 2,
+    "vehicle_id": 406
+  },
+  "by_T_s": {
+    "0.5": {
+      "T_s": 0.5,
+      "signed_a_mps2": {
+        "min": -26.610036057047633,
+        "p0.1": -3.0840081151565295,
+        "p1": -1.8863083200953947,
+        "p5": -1.1702548443395242,
+        "p50": 0.02967344508988389,
+        "p95": 1.244843681572547,
+        "p99": 1.8187409383788247,
+        "p99.9": 2.845938980425801,
+        "max": 15.847092045578389
+      },
+      "abs_a_mps2": {
+        "p50": 0.3770326695189396,
+        "p95": 1.4816084615688394,
+        "p99": 2.148053673370214,
+        "p99.9": 3.482971182950023,
+        "max": 26.610036057047633,
+        "std": 0.7317112108687809,
+        "fraction_above_4": 0.000595764800254115
+      },
+      "decel_magnitude_mps2": {
+        "p50": 0.35698636787060417,
+        "p95": 1.5163593054856492,
+        "p99": 2.2574849171338087,
+        "p99.9": 3.711781762603729,
+        "max": 26.610036057047633
+      },
+      "accel_magnitude_mps2": {
+        "p50": 0.40286791765709035,
+        "p95": 1.4616990834127817,
+        "p99": 2.057450328953785,
+        "p99.9": 3.2543733214694086,
+        "max": 15.847092045578389
+      },
+      "wave_speed_drop_kmh": {
+        "stop_and_go_vehicle_count": 3395,
+        "median": 46.97643445706683,
+        "iqr": [
+          41.389029248158636,
+          53.73387401273952
+        ],
+        "mainline_p95_minus_p05": 51.55251082746863
+      }
+    },
+    "1.0": {
+      "T_s": 1.0,
+      "signed_a_mps2": {
+        "min": -9.155168233723996,
+        "p0.1": -2.143761609025614,
+        "p1": -1.4327548590176773,
+        "p5": -0.8668590701932997,
+        "p50": 0.05455417808519768,
+        "p95": 0.9238644176264186,
+        "p99": 1.350472382519456,
+        "p99.9": 1.9127862577870234,
+        "max": 6.342117185030815
+      },
+      "abs_a_mps2": {
+        "p50": 0.3261693974025092,
+        "p95": 1.1166089047975443,
+        "p99": 1.586680520681064,
+        "p99.9": 2.2504025021767307,
+        "max": 9.155168233723996,
+        "std": 0.547758642936506,
+        "fraction_above_4": 3.8058685028518394e-05
+      },
+      "decel_magnitude_mps2": {
+        "p50": 0.30170112615337524,
+        "p95": 1.1631904961853927,
+        "p99": 1.691450041874418,
+        "p99.9": 2.4206961872793347,
+        "max": 9.155168233723996
+      },
+      "accel_magnitude_mps2": {
+        "p50": 0.3481840773133626,
+        "p95": 1.0861090391642831,
+        "p99": 1.4965765689129278,
+        "p99.9": 2.0583396516543306,
+        "max": 6.342117185030815
+      },
+      "wave_speed_drop_kmh": {
+        "stop_and_go_vehicle_count": 3295,
+        "median": 45.44756205817703,
+        "iqr": [
+          39.96271564915967,
+          52.047804327547105
+        ],
+        "mainline_p95_minus_p05": 50.86780287308743
+      }
+    },
+    "1.5": {
+      "T_s": 1.5,
+      "signed_a_mps2": {
+        "min": -4.9400251590896,
+        "p0.1": -1.7609040415473027,
+        "p1": -1.2157221754580403,
+        "p5": -0.747039950731505,
+        "p50": 0.060668452698564565,
+        "p95": 0.8010520727714264,
+        "p99": 1.1605392626998994,
+        "p99.9": 1.5805568026939056,
+        "max": 3.593475090451647
+      },
+      "abs_a_mps2": {
+        "p50": 0.28976582095765474,
+        "p95": 0.962546258772363,
+        "p99": 1.3411187021338267,
+        "p99.9": 1.826712408113141,
+        "max": 4.9400251590896,
+        "std": 0.4704367520107669,
+        "fraction_above_4": 2.683625226369887e-06
+      },
+      "decel_magnitude_mps2": {
+        "p50": 0.26606036665270943,
+        "p95": 1.0022292463798963,
+        "p99": 1.4237486380927746,
+        "p99.9": 1.9496800707988826,
+        "max": 4.9400251590896
+      },
+      "accel_magnitude_mps2": {
+        "p50": 0.3088874085435122,
+        "p95": 0.936339052640207,
+        "p99": 1.2735501198590087,
+        "p99.9": 1.6833523968199922,
+        "max": 3.593475090451647
+      },
+      "wave_speed_drop_kmh": {
+        "stop_and_go_vehicle_count": 3200,
+        "median": 44.04927407548732,
+        "iqr": [
+          38.84673407879097,
+          50.524257875338165
+        ],
+        "mainline_p95_minus_p05": 50.18923057250365
+      }
+    }
+  },
+  "vehicle_class_breakdown": {
+    "all_class_pairs": 7429,
+    "cars_only_pairs": 7043,
+    "non_car_excluded_pairs": 386,
+    "truck_involved_pairs": 334,
+    "motorcycle_involved_pairs": 54,
+    "by_pair_type": {
+      "motorcycle_following_auto": 26,
+      "motorcycle_following_truck": 1,
+      "auto_following_motorcycle": 26,
+      "auto_following_auto": 7043,
+      "auto_following_truck": 160,
+      "truck_following_motorcycle": 1,
+      "truck_following_auto": 167,
+      "truck_following_truck": 5
+    }
+  },
+  "gap_sanity_cars_only_after_smoothing": {
+    "cars_only_before_gap_filter": 7043,
+    "min_gap_smooth_m_overall": -1.62226458581992,
+    "pairs_with_min_gap_le_0m": 18,
+    "pairs_with_min_gap_lt_1m": 148,
+    "pairs_with_raw_min_gap_lt_1m": 258,
+    "action": "Dropped all 148 pairs with smoothed min_gap < 1.0 m (includes all 18 pairs with min_gap <= 0 m).",
+    "clean_cars_only_pairs": 6895,
+    "clean_unique_followers": 5539,
+    "clean_min_gap_m": 1.0006318339603695
+  }
+}

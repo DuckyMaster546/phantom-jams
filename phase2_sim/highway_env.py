@@ -15,6 +15,9 @@ Supports:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+import json
+from pathlib import Path
 from typing import Dict, Optional, Tuple
 import numpy as np
 
@@ -27,6 +30,10 @@ from .controllers import (
 )
 
 MPS_TO_KMH = 3.6
+DRIVER_PARAM_MODES = ("default", "calibrated")
+DEFAULT_CALIBRATED_PARAMS_PATH = (
+    Path(__file__).resolve().parent.parent / "results" / "phase5" / "idm_calibrated.json"
+)
 
 
 @dataclass(frozen=True)
@@ -76,6 +83,10 @@ class CorridorConfig:
 
     seed: int = 42
 
+    # Driver parameter source: "default" (hand-picked) or "calibrated" (NGSIM US-101 empirical bank)
+    driver_params: str = "default"
+    calibrated_params_path: Optional[str] = None
+
 
 @dataclass
 class DriverParams:
@@ -105,25 +116,63 @@ class SimResult:
     is_av_hist: Optional[np.ndarray] = None
 
 
+@lru_cache(maxsize=4)
+def load_calibrated_driver_bank(path: Optional[str] = None) -> np.ndarray:
+    """Load fitted per-driver [v0, T, s0, a_max, b] vectors from idm_calibrated.json."""
+    p = Path(path) if path is not None else DEFAULT_CALIBRATED_PARAMS_PATH
+    if not p.exists():
+        raise FileNotFoundError(
+            f"Calibrated IDM parameter file not found at {p}. "
+            "Run 'python phase5_trajectories/calibrate_idm.py' first."
+        )
+    data = json.loads(p.read_text())
+    bank = np.asarray(data["fitted_drivers"], dtype=float)
+    if bank.ndim != 2 or bank.shape[1] != 5 or len(bank) == 0:
+        raise ValueError(f"Expected non-empty (M, 5) fitted_drivers array in {p}, got {bank.shape}")
+    return bank
+
+
 def sample_driver_params(cfg: CorridorConfig, rng: np.random.Generator) -> DriverParams:
     """Draw heterogeneous per-driver IDM parameters."""
     n = cfg.n_cars
-    v0 = np.clip(rng.normal(cfg.idm_v0_mean, cfg.idm_v0_std, n), 24.0, 36.0)
-    T = np.clip(rng.normal(cfg.idm_T_mean, cfg.idm_T_std, n), 0.72, 1.40)
-    s0 = np.full(n, cfg.idm_s0, dtype=float)
-    a_max = np.clip(rng.normal(cfg.idm_a_mean, cfg.idm_a_std, n), 0.48, 0.95)
-    b = np.clip(rng.normal(cfg.idm_b_mean, cfg.idm_b_std, n), 1.20, 2.20)
-    return DriverParams(v0=v0, T=T, s0=s0, a_max=a_max, b=b, delta=cfg.idm_delta)
+    if cfg.driver_params == "default":
+        v0 = np.clip(rng.normal(cfg.idm_v0_mean, cfg.idm_v0_std, n), 24.0, 36.0)
+        T = np.clip(rng.normal(cfg.idm_T_mean, cfg.idm_T_std, n), 0.72, 1.40)
+        s0 = np.full(n, cfg.idm_s0, dtype=float)
+        a_max = np.clip(rng.normal(cfg.idm_a_mean, cfg.idm_a_std, n), 0.48, 0.95)
+        b = np.clip(rng.normal(cfg.idm_b_mean, cfg.idm_b_std, n), 1.20, 2.20)
+        return DriverParams(v0=v0, T=T, s0=s0, a_max=a_max, b=b, delta=cfg.idm_delta)
+    if cfg.driver_params == "calibrated":
+        bank = load_calibrated_driver_bank(cfg.calibrated_params_path)
+        idx = rng.integers(0, len(bank), size=n)
+        drawn = bank[idx]
+        return DriverParams(
+            v0=drawn[:, 0].copy(),
+            T=drawn[:, 1].copy(),
+            s0=drawn[:, 2].copy(),
+            a_max=drawn[:, 3].copy(),
+            b=drawn[:, 4].copy(),
+            delta=cfg.idm_delta,
+        )
+    raise ValueError(f"Unknown driver_params {cfg.driver_params!r}; expected one of {DRIVER_PARAM_MODES}")
 
 
 def equilibrium_speed(cfg: CorridorConfig) -> float:
     """Solve for homogeneous IDM equilibrium speed at mean corridor spacing."""
     mean_gap = cfg.road_length_m / cfg.n_cars - cfg.car_length_m
-    lo, hi = 0.0, cfg.idm_v0_mean
+    if cfg.driver_params == "calibrated":
+        bank = load_calibrated_driver_bank(cfg.calibrated_params_path)
+        med = np.median(bank, axis=0)
+        v0_ref, T_ref, s0_ref = float(med[0]), float(med[1]), float(med[2])
+    elif cfg.driver_params == "default":
+        v0_ref, T_ref, s0_ref = cfg.idm_v0_mean, cfg.idm_T_mean, cfg.idm_s0
+    else:
+        raise ValueError(f"Unknown driver_params {cfg.driver_params!r}; expected one of {DRIVER_PARAM_MODES}")
+    lo, hi = 0.0, v0_ref
     for _ in range(80):
         mid = 0.5 * (lo + hi)
-        s_star = cfg.idm_s0 + mid * cfg.idm_T_mean
-        acc = 1.0 - (mid / cfg.idm_v0_mean) ** cfg.idm_delta - (s_star / mean_gap) ** 2
+        s_star = s0_ref + mid * T_ref
+        acc = 1.0 - (mid / v0_ref) ** cfg.idm_delta - (s_star / mean_gap) ** 2
         if acc > 0.0:
             lo = mid
         else:
