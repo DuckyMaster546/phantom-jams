@@ -76,3 +76,17 @@ So on US-101 and I-80, ages of `60, 120, 180, 300 s` will drop most or all queri
 
 1. **Commercial-style reports:** average speed across all 4 WB lanes, `60 s` time bins, and `800 m` road chunks (matching CIRCLES' description of commercial probe data), then run the same `as_is` / `shifted` / `usual` / `own_speed` test at `age = 180 s` (3 min) and `300 s` (5 min).
 2. **Sparse connected-car probe reports:** build the `5 s × 20 m` speed map from only **`1%, 2%, 5%, 10%, 20%` of tracks**, `30` random draws each. Because I-24 tracks are fragmented into pieces, state clearly that a share of tracks is not strictly a share of distinct vehicles.
+
+---
+
+## Addendum (2026-12-30, before any report-age run or I-80 inspection)
+
+**What had already been looked at when this addendum was committed:** I-24 Nov 29 wave speeds (Milestone 1/1B) and US-101 Periods 1–3 wave speeds (Milestones 1B/3). Zero report-age results have been computed on any road, and I-80 has not been opened.
+
+1. **Honest arrival time is the main result; oracle is upper limit only:**
+   - The main `shifted` method uses **only** causal arrival time `dt_est` estimated from information available at or before `t - age` (integrating forward on the frozen `t - age` report snapshot; floor speed `2.0 m/s`), never the true arrival time.
+   - A separate `shifted_oracle` variant using the true arrival time `t_arr` is reported **only** as an upper-limit diagnostic, clearly separated from the main result.
+2. **Extra checks (A1–D20):** 20 additional robustness, sanity, realism, and Altamont tests are run after freezing the core code on I-24 Nov 29 + US-101, then executed once on blind I-80. Every bonus test is labeled **extra check** in `reports/phase7_extra_checks.md`.
+   - Multiple-testing adjustment: **Holm–Bonferroni** across the hypothesis-testing extra checks (noting that running ~20 tests produces false positives/negatives by chance).
+   - Blend opponent (Test 17): linear weight `w` between `shifted` and `usual` is learned on **I-24 Nov 29 only**, then frozen before US-101 and blind I-80.
+   - If the honest causal arrival-time test fails to beat `as_is` (or fails to stay useful past `age = 0`), say that in the very first sentence of the report.
