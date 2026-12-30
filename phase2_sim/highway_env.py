@@ -30,9 +30,12 @@ from .controllers import (
 )
 
 MPS_TO_KMH = 3.6
-DRIVER_PARAM_MODES = ("default", "calibrated")
+DRIVER_PARAM_MODES = ("default", "calibrated", "calibrated_v3")
 DEFAULT_CALIBRATED_PARAMS_PATH = (
     Path(__file__).resolve().parent.parent / "results" / "phase5" / "idm_calibrated.json"
+)
+DEFAULT_CALIBRATED_V3_PARAMS_PATH = (
+    Path(__file__).resolve().parent.parent / "results" / "phase6_i24" / "idm_calibrated_v3.json"
 )
 
 
@@ -132,6 +135,25 @@ def load_calibrated_driver_bank(path: Optional[str] = None) -> np.ndarray:
     return bank
 
 
+def load_calibrated_v3_driver_bank(path: Optional[str] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """Load fitted per-driver [v0, T, s0, a_max, b] vectors and lengths (m) from idm_calibrated_v3.json."""
+    p = Path(path) if path is not None else DEFAULT_CALIBRATED_V3_PARAMS_PATH
+    if not p.exists():
+        raise FileNotFoundError(
+            f"Calibrated v3 IDM parameter file not found at {p}. "
+            "Run Phase 6 Milestone 3 refit first."
+        )
+    data = json.loads(p.read_text())
+    bank = np.asarray(data["fitted_drivers"], dtype=float)
+    if bank.ndim != 2 or bank.shape[1] != 5 or len(bank) == 0:
+        raise ValueError(f"Expected non-empty (M, 5) fitted_drivers array in {p}, got {bank.shape}")
+    if "vehicle_lengths_m" in data and len(data["vehicle_lengths_m"]) == len(bank):
+        lengths = np.asarray(data["vehicle_lengths_m"], dtype=float)
+    else:
+        lengths = np.full(len(bank), float(data.get("mean_car_length_m", 4.503)), dtype=float)
+    return bank, lengths
+
+
 def sample_driver_params(cfg: CorridorConfig, rng: np.random.Generator) -> DriverParams:
     """Draw heterogeneous per-driver IDM parameters."""
     n = cfg.n_cars
@@ -154,6 +176,18 @@ def sample_driver_params(cfg: CorridorConfig, rng: np.random.Generator) -> Drive
             b=drawn[:, 4].copy(),
             delta=cfg.idm_delta,
         )
+    if cfg.driver_params == "calibrated_v3":
+        bank, _ = load_calibrated_v3_driver_bank(cfg.calibrated_params_path)
+        idx = rng.integers(0, len(bank), size=n)
+        drawn = bank[idx]
+        return DriverParams(
+            v0=drawn[:, 0].copy(),
+            T=drawn[:, 1].copy(),
+            s0=drawn[:, 2].copy(),
+            a_max=drawn[:, 3].copy(),
+            b=drawn[:, 4].copy(),
+            delta=cfg.idm_delta,
+        )
     raise ValueError(f"Unknown driver_params {cfg.driver_params!r}; expected one of {DRIVER_PARAM_MODES}")
 
 
@@ -164,6 +198,11 @@ def equilibrium_speed(cfg: CorridorConfig) -> float:
         bank = load_calibrated_driver_bank(cfg.calibrated_params_path)
         med = np.median(bank, axis=0)
         v0_ref, T_ref, s0_ref = float(med[0]), float(med[1]), float(med[2])
+    elif cfg.driver_params == "calibrated_v3":
+        bank, lengths = load_calibrated_v3_driver_bank(cfg.calibrated_params_path)
+        med = np.median(bank, axis=0)
+        v0_ref, T_ref, s0_ref = float(med[0]), float(med[1]), float(med[2])
+        mean_gap = cfg.road_length_m / cfg.n_cars - float(np.mean(lengths))
     elif cfg.driver_params == "default":
         v0_ref, T_ref, s0_ref = cfg.idm_v0_mean, cfg.idm_T_mean, cfg.idm_s0
     else:
@@ -413,6 +452,14 @@ def run_simulation(
     follow = (np.arange(n) - 1) % n
 
     params = sample_driver_params(cfg, rng)
+    if cfg.driver_params == "calibrated_v3":
+        _, len_bank = load_calibrated_v3_driver_bank(cfg.calibrated_params_path)
+        car_len_vec: float | np.ndarray = len_bank[rng.integers(0, len(len_bank), size=n)].copy()
+        car_len_front: float | np.ndarray = car_len_vec[lead]
+        car_len_rear: float | np.ndarray = car_len_vec
+    else:
+        car_len_front = cfg.car_length_m
+        car_len_rear = cfg.car_length_m
     v_eq = equilibrium_speed(cfg)
 
     x = np.linspace(0.0, cfg.road_length_m, n, endpoint=False)
@@ -464,8 +511,8 @@ def run_simulation(
         v_delayed = v_buf[delayed_ptr]
         buf_ptr = (buf_ptr + 1) % buf_len
 
-        gap_front = (x[lead] - x) % cfg.road_length_m - cfg.car_length_m
-        gap_rear = (x - x[follow]) % cfg.road_length_m - cfg.car_length_m
+        gap_front = (x[lead] - x) % cfg.road_length_m - car_len_front
+        gap_rear = (x - x[follow]) % cfg.road_length_m - car_len_rear
         v_lead = v[lead]
         v_follow = v[follow]
 
@@ -546,6 +593,10 @@ def run_simulation(
         cooldown = np.maximum(0.0, cooldown - cfg.dt)
 
         if cfg.cutins_enabled and av_active:
+            if cfg.driver_params == "calibrated_v3":
+                raise NotImplementedError(
+                    "calibrated_v3 per-car lengths are not yet supported with cutins_enabled=True."
+                )
             gap_after = (x[lead] - x) % cfg.road_length_m - cfg.car_length_m
             x, v, is_av, params, u_ema, cooldown, did_cutin = _attempt_cutin(
                 x, v, is_av, params, u_ema, cooldown, gap_after, cfg, rng
