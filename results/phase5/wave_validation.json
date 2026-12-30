@@ -53,9 +53,9 @@
   },
   "i24_motion": {
     "dataset": "I-24 MOTION",
-    "status": "blocked_pending_owner_registration",
+    "status": "access_approved_milestone1_complete",
     "portal": "https://i24motion.org",
-    "note": "Blocked pending repository owner creating an account and accepting the I-24 MOTION data-use agreement. The unified wave-measurement module (measure_waves / evaluate_open_corridor_dataframe) is ready for I-24 trajectories to slot in once downloaded."
+    "note": "Access approved. Milestone 1 (phase6_i24/) streams westbound I-24 MOTION v1.x trajectories directly from zip archives, audits track quality and camera gaps, builds Edie speed fields, and reuses measure_waves() unmodified."
   },
   "real_us101": {
     "overall": {

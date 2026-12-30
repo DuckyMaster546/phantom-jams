@@ -1,0 +1,2199 @@
+{
+  "b1_fair_comparison": {
+    "real_us101_period3_560m_914s": {
+      "n": 5,
+      "mean": -19.923,
+      "std": 1.089,
+      "ci95_half": 1.352,
+      "ci95_low": -21.275,
+      "ci95_high": -18.571,
+      "median": -19.888,
+      "iqr": [
+        -19.944,
+        -19.614
+      ]
+    },
+    "sim_full_2km_3400s": {
+      "n": 30,
+      "mean": -16.606,
+      "std": 1.119,
+      "ci95_half": 0.418,
+      "ci95_low": -17.024,
+      "ci95_high": -16.188,
+      "median": -16.404,
+      "iqr": [
+        -17.264,
+        -16.109
+      ]
+    },
+    "sim_full_2km_3400s_speed_drop": {
+      "n": 30,
+      "mean": 65.063,
+      "std": 10.893,
+      "ci95_half": 4.067,
+      "ci95_low": 60.995,
+      "ci95_high": 69.13,
+      "median": 68.505,
+      "iqr": [
+        65.113,
+        70.992
+      ]
+    },
+    "sim_match_560m_914s": {
+      "n": 30,
+      "mean": -16.617,
+      "std": 1.323,
+      "ci95_half": 0.494,
+      "ci95_low": -17.111,
+      "ci95_high": -16.124,
+      "median": -16.432,
+      "iqr": [
+        -17.534,
+        -15.625
+      ]
+    },
+    "sim_match_560m_914s_speed_drop": {
+      "n": 30,
+      "mean": 66.145,
+      "std": 11.932,
+      "ci95_half": 4.456,
+      "ci95_low": 61.689,
+      "ci95_high": 70.6,
+      "median": 69.373,
+      "iqr": [
+        67.036,
+        71.699
+      ]
+    },
+    "sim_match_560m_914s_coverage": {
+      "n": 30,
+      "mean": 0.734,
+      "std": 0.033,
+      "ci95_half": 0.012,
+      "ci95_low": 0.722,
+      "ci95_high": 0.747,
+      "median": 0.723,
+      "iqr": [
+        0.712,
+        0.758
+      ]
+    },
+    "records": [
+      {
+        "seed": 42,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.46048634266212,
+          "raw_wave_speed_kmh": -16.46048634266212,
+          "wave_detected": true,
+          "r": 0.9746440622603794,
+          "r2": 0.9982968921995973,
+          "speed_drop_kmh": 68.81570454457375,
+          "jam_fraction": 0.26271609499925314,
+          "mean_speed_kmh": 36.05276339476698,
+          "coverage": 0.7482411764705882
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.712774283833886,
+          "raw_wave_speed_kmh": -15.712774283833886,
+          "wave_detected": true,
+          "r": 0.9802055198905204,
+          "r2": 0.9970156607667143,
+          "speed_drop_kmh": 72.04487242169002,
+          "jam_fraction": 0.350109829763866,
+          "mean_speed_kmh": 36.43825815398134,
+          "coverage": 0.7115504845264145
+        }
+      },
+      {
+        "seed": 43,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.37501777551847,
+          "raw_wave_speed_kmh": -16.37501777551847,
+          "wave_detected": true,
+          "r": 0.9679590509287089,
+          "r2": 0.9968374840903772,
+          "speed_drop_kmh": 70.33475384190129,
+          "jam_fraction": 0.2978081632816344,
+          "mean_speed_kmh": 35.692082743909474,
+          "coverage": 0.7352147058823529
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.338870146968215,
+          "raw_wave_speed_kmh": -15.338870146968215,
+          "wave_detected": true,
+          "r": 0.972235393191478,
+          "r2": 0.9958621442900745,
+          "speed_drop_kmh": 71.67927278485702,
+          "jam_fraction": 0.3653952920275372,
+          "mean_speed_kmh": 36.0616835276064,
+          "coverage": 0.7038136917786808
+        }
+      },
+      {
+        "seed": 44,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.162074030749654,
+          "raw_wave_speed_kmh": -16.162074030749654,
+          "wave_detected": true,
+          "r": 0.9683657884411618,
+          "r2": 0.9989056203452535,
+          "speed_drop_kmh": 64.40103953398325,
+          "jam_fraction": 0.256147424778986,
+          "mean_speed_kmh": 34.15553329424663,
+          "coverage": 0.7520485294117647
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.781895004259678,
+          "raw_wave_speed_kmh": -16.781895004259678,
+          "wave_detected": true,
+          "r": 0.9550678952900123,
+          "r2": 0.9959540112350218,
+          "speed_drop_kmh": 66.56965868045242,
+          "jam_fraction": 0.3084263689526847,
+          "mean_speed_kmh": 36.04864143092886,
+          "coverage": 0.7349953110346984
+        }
+      },
+      {
+        "seed": 45,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.304469649450922,
+          "raw_wave_speed_kmh": -16.304469649450922,
+          "wave_detected": true,
+          "r": 0.9526358522308935,
+          "r2": 0.998303850352347,
+          "speed_drop_kmh": 67.91981137974855,
+          "jam_fraction": 0.3278319733316972,
+          "mean_speed_kmh": 35.23480772777629,
+          "coverage": 0.7190735294117647
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.721481061160787,
+          "raw_wave_speed_kmh": -16.721481061160787,
+          "wave_detected": true,
+          "r": 0.9636130009491021,
+          "r2": 0.9972620556103013,
+          "speed_drop_kmh": 69.17853205932643,
+          "jam_fraction": 0.3505881062703918,
+          "mean_speed_kmh": 35.384095423686475,
+          "coverage": 0.7125859643638637
+        }
+      },
+      {
+        "seed": 46,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -14.896290832020512,
+          "raw_wave_speed_kmh": -14.896290832020512,
+          "wave_detected": true,
+          "r": 0.969550902180393,
+          "r2": 0.9983074558873604,
+          "speed_drop_kmh": 71.07431919143512,
+          "jam_fraction": 0.3340419822906562,
+          "mean_speed_kmh": 35.202837598159626,
+          "coverage": 0.712485294117647
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.160848254018106,
+          "raw_wave_speed_kmh": -15.160848254018106,
+          "wave_detected": true,
+          "r": 0.9754107000517949,
+          "r2": 0.9984087643495198,
+          "speed_drop_kmh": 72.78115175999949,
+          "jam_fraction": 0.395169434470377,
+          "mean_speed_kmh": 35.138021898063286,
+          "coverage": 0.6964676461394186
+        }
+      },
+      {
+        "seed": 47,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -15.74537688472121,
+          "raw_wave_speed_kmh": -15.74537688472121,
+          "wave_detected": true,
+          "r": 0.9804709577991801,
+          "r2": 0.9993141940915455,
+          "speed_drop_kmh": 66.93291802131448,
+          "jam_fraction": 0.3065991183630502,
+          "mean_speed_kmh": 34.733999276723765,
+          "coverage": 0.7375985294117647
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.992955174854504,
+          "raw_wave_speed_kmh": -15.992955174854504,
+          "wave_detected": true,
+          "r": 0.9861820393519789,
+          "r2": 0.9983200437022373,
+          "speed_drop_kmh": 68.42502390664231,
+          "jam_fraction": 0.33557209904515295,
+          "mean_speed_kmh": 36.199832854216325,
+          "coverage": 0.7243279149734292
+        }
+      },
+      {
+        "seed": 48,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.301477600906455,
+          "raw_wave_speed_kmh": -16.301477600906455,
+          "wave_detected": true,
+          "r": 0.9816976340966733,
+          "r2": 0.9993907879702633,
+          "speed_drop_kmh": 71.012288961113,
+          "jam_fraction": 0.31557160311468535,
+          "mean_speed_kmh": 37.14927492151863,
+          "coverage": 0.7257838235294117
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.277605040494674,
+          "raw_wave_speed_kmh": -16.277605040494674,
+          "wave_detected": true,
+          "r": 0.9836705059079338,
+          "r2": 0.9985451379702562,
+          "speed_drop_kmh": 71.61240199726448,
+          "jam_fraction": 0.337533948940793,
+          "mean_speed_kmh": 36.95555460345481,
+          "coverage": 0.7193654266958425
+        }
+      },
+      {
+        "seed": 49,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -18.733288570862168,
+          "raw_wave_speed_kmh": -18.733288570862168,
+          "wave_detected": true,
+          "r": 0.9757546861641959,
+          "r2": 0.9975951397035916,
+          "speed_drop_kmh": 65.39646537332256,
+          "jam_fraction": 0.2557907950110074,
+          "mean_speed_kmh": 37.56222727363692,
+          "coverage": 0.7708735294117647
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -18.379082101935964,
+          "raw_wave_speed_kmh": -18.379082101935964,
+          "wave_detected": true,
+          "r": 0.9742465149269306,
+          "r2": 0.9980632908242232,
+          "speed_drop_kmh": 68.04506699033713,
+          "jam_fraction": 0.26435871029073915,
+          "mean_speed_kmh": 40.830496093661644,
+          "coverage": 0.7398601125351673
+        }
+      },
+      {
+        "seed": 50,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.43775793361135,
+          "raw_wave_speed_kmh": -16.43775793361135,
+          "wave_detected": true,
+          "r": 0.9754524685488539,
+          "r2": 0.9990449542367771,
+          "speed_drop_kmh": 71.09751037781888,
+          "jam_fraction": 0.33647455972668483,
+          "mean_speed_kmh": 36.30214054979949,
+          "coverage": 0.7231470588235294
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.252562676684878,
+          "raw_wave_speed_kmh": -16.252562676684878,
+          "wave_detected": true,
+          "r": 0.9774743999052731,
+          "r2": 0.9984049217417776,
+          "speed_drop_kmh": 71.49393818320304,
+          "jam_fraction": 0.3355470786794369,
+          "mean_speed_kmh": 36.87450315915461,
+          "coverage": 0.7119216942794623
+        }
+      },
+      {
+        "seed": 51,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.091469049447053,
+          "raw_wave_speed_kmh": -16.091469049447053,
+          "wave_detected": true,
+          "r": 0.9778072984035061,
+          "r2": 0.9984224151081749,
+          "speed_drop_kmh": 69.6824950759747,
+          "jam_fraction": 0.3006958598439466,
+          "mean_speed_kmh": 36.02913719895009,
+          "coverage": 0.7352308823529412
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.602936265295844,
+          "raw_wave_speed_kmh": -15.602936265295844,
+          "wave_detected": true,
+          "r": 0.9889149016244632,
+          "r2": 0.9983087911374202,
+          "speed_drop_kmh": 71.94675323710192,
+          "jam_fraction": 0.34010866267685264,
+          "mean_speed_kmh": 37.448072555216704,
+          "coverage": 0.7084049703032198
+        }
+      },
+      {
+        "seed": 52,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.490428703827465,
+          "raw_wave_speed_kmh": -16.490428703827465,
+          "wave_detected": true,
+          "r": 0.9785807178741398,
+          "r2": 0.9988547156872689,
+          "speed_drop_kmh": 71.19214619362657,
+          "jam_fraction": 0.3103807453102088,
+          "mean_speed_kmh": 37.874571569829065,
+          "coverage": 0.7270955882352941
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.431672268343842,
+          "raw_wave_speed_kmh": -16.431672268343842,
+          "wave_detected": true,
+          "r": 0.9808179955222066,
+          "r2": 0.9985883111776267,
+          "speed_drop_kmh": 71.91394443682528,
+          "jam_fraction": 0.31587833238025215,
+          "mean_speed_kmh": 39.09476925638486,
+          "coverage": 0.7174703032197561
+        }
+      },
+      {
+        "seed": 53,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.206236236642305,
+          "raw_wave_speed_kmh": -16.206236236642305,
+          "wave_detected": true,
+          "r": 0.9720471341255097,
+          "r2": 0.9985698352097011,
+          "speed_drop_kmh": 70.93033663060915,
+          "jam_fraction": 0.3129343332605231,
+          "mean_speed_kmh": 37.720758310322985,
+          "coverage": 0.7271117647058823
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.065301924194376,
+          "raw_wave_speed_kmh": -16.065301924194376,
+          "wave_detected": true,
+          "r": 0.9729445629499303,
+          "r2": 0.9980294596593293,
+          "speed_drop_kmh": 71.31537797478187,
+          "jam_fraction": 0.3378257692619956,
+          "mean_speed_kmh": 37.30996822931392,
+          "coverage": 0.7219248202563301
+        }
+      },
+      {
+        "seed": 54,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -18.37883887096076,
+          "raw_wave_speed_kmh": -18.37883887096076,
+          "wave_detected": true,
+          "r": 0.9885218145138837,
+          "r2": 0.9998949770664781,
+          "speed_drop_kmh": 62.31067113917534,
+          "jam_fraction": 0.237805580038237,
+          "mean_speed_kmh": 35.88759124341789,
+          "coverage": 0.7791955882352941
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -18.657132367136025,
+          "raw_wave_speed_kmh": -18.657132367136025,
+          "wave_detected": true,
+          "r": 0.9911706271078864,
+          "r2": 0.9997693675388458,
+          "speed_drop_kmh": 66.02175444175887,
+          "jam_fraction": 0.3076728605738845,
+          "mean_speed_kmh": 36.08366258786291,
+          "coverage": 0.772800093779306
+        }
+      },
+      {
+        "seed": 55,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -13.50626079432298,
+          "raw_wave_speed_kmh": -13.50626079432298,
+          "wave_detected": true,
+          "r": 0.9495321633041163,
+          "r2": 0.9911640404762163,
+          "speed_drop_kmh": 71.64758980955955,
+          "jam_fraction": 0.4152772002013614,
+          "mean_speed_kmh": 32.29529975729123,
+          "coverage": 0.6718970588235295
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -13.303192854055105,
+          "raw_wave_speed_kmh": -13.303192854055105,
+          "wave_detected": true,
+          "r": 0.9599886892169087,
+          "r2": 0.9935620248461025,
+          "speed_drop_kmh": 72.46938746304063,
+          "jam_fraction": 0.4794257258510731,
+          "mean_speed_kmh": 31.25349481016744,
+          "coverage": 0.6708932478899656
+        }
+      },
+      {
+        "seed": 56,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -18.31532507559688,
+          "raw_wave_speed_kmh": -18.31532507559688,
+          "wave_detected": true,
+          "r": 0.9818577126600299,
+          "r2": 0.9992750329434991,
+          "speed_drop_kmh": 65.72378950067193,
+          "jam_fraction": 0.23340622768898658,
+          "mean_speed_kmh": 36.94954342117261,
+          "coverage": 0.7847779411764706
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -18.13685516844924,
+          "raw_wave_speed_kmh": -18.13685516844924,
+          "wave_detected": true,
+          "r": 0.9686681205461505,
+          "r2": 0.999048398124039,
+          "speed_drop_kmh": 67.40767506266148,
+          "jam_fraction": 0.27112766503981506,
+          "mean_speed_kmh": 37.718451119231595,
+          "coverage": 0.7605892466395748
+        }
+      },
+      {
+        "seed": 57,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -15.643661825253417,
+          "raw_wave_speed_kmh": -15.643661825253417,
+          "wave_detected": true,
+          "r": 0.980032542578351,
+          "r2": 0.9986128169114367,
+          "speed_drop_kmh": 71.6745276260963,
+          "jam_fraction": 0.2731150484926929,
+          "mean_speed_kmh": 37.21596963003062,
+          "coverage": 0.741925
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.403519293912249,
+          "raw_wave_speed_kmh": -15.403519293912249,
+          "wave_detected": true,
+          "r": 0.9876932874547235,
+          "r2": 0.999288207599892,
+          "speed_drop_kmh": 73.22412749724268,
+          "jam_fraction": 0.335488446954197,
+          "mean_speed_kmh": 38.37995339382014,
+          "coverage": 0.7161808377618005
+        }
+      },
+      {
+        "seed": 58,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.345649134839544,
+          "raw_wave_speed_kmh": -16.345649134839544,
+          "wave_detected": true,
+          "r": 0.9854560445620915,
+          "r2": 0.9997860654705787,
+          "speed_drop_kmh": 65.69635665369452,
+          "jam_fraction": 0.2659199655368709,
+          "mean_speed_kmh": 34.7783661084751,
+          "coverage": 0.7646705882352941
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -17.059719455687006,
+          "raw_wave_speed_kmh": -17.059719455687006,
+          "wave_detected": true,
+          "r": 0.9908546443429213,
+          "r2": 0.9995870246438866,
+          "speed_drop_kmh": 68.12520422777186,
+          "jam_fraction": 0.30839806078298493,
+          "mean_speed_kmh": 36.97497554848658,
+          "coverage": 0.7495701781806815
+        }
+      },
+      {
+        "seed": 59,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.432694143839257,
+          "raw_wave_speed_kmh": -16.432694143839257,
+          "wave_detected": true,
+          "r": 0.979178778515733,
+          "r2": 0.9990807611657286,
+          "speed_drop_kmh": 69.11582615090421,
+          "jam_fraction": 0.3039986765421075,
+          "mean_speed_kmh": 36.439354787661166,
+          "coverage": 0.7378176470588236
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.432040053146192,
+          "raw_wave_speed_kmh": -16.432040053146192,
+          "wave_detected": true,
+          "r": 0.9828627192604692,
+          "r2": 0.9984081488447254,
+          "speed_drop_kmh": 69.87120538576036,
+          "jam_fraction": 0.32302134825357165,
+          "mean_speed_kmh": 37.06131090462004,
+          "coverage": 0.7193263519849953
+        }
+      },
+      {
+        "seed": 60,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.316156722435842,
+          "raw_wave_speed_kmh": -17.316156722435842,
+          "wave_detected": true,
+          "r": 0.9832830921131743,
+          "r2": 0.9993336498276708,
+          "speed_drop_kmh": 65.51318416490932,
+          "jam_fraction": 0.27995982293787885,
+          "mean_speed_kmh": 35.23874525334364,
+          "coverage": 0.7481588235294118
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -17.278999824237232,
+          "raw_wave_speed_kmh": -17.278999824237232,
+          "wave_detected": true,
+          "r": 0.9849915200558093,
+          "r2": 0.999207012149029,
+          "speed_drop_kmh": 66.99763057177486,
+          "jam_fraction": 0.30827027172595806,
+          "mean_speed_kmh": 36.35249539562525,
+          "coverage": 0.7254806189434199
+        }
+      },
+      {
+        "seed": 61,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.79538193570349,
+          "raw_wave_speed_kmh": -17.79538193570349,
+          "wave_detected": true,
+          "r": 0.9764341759931432,
+          "r2": 0.9995131932791292,
+          "speed_drop_kmh": 59.33594810647021,
+          "jam_fraction": 0.20620842155140967,
+          "mean_speed_kmh": 35.629452060625226,
+          "coverage": 0.7820970588235294
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -18.521945394871608,
+          "raw_wave_speed_kmh": -18.521945394871608,
+          "wave_detected": true,
+          "r": 0.9787921201728798,
+          "r2": 0.9992564014669074,
+          "speed_drop_kmh": 61.308245177230226,
+          "jam_fraction": 0.22423128258077513,
+          "mean_speed_kmh": 35.6673472118543,
+          "coverage": 0.7758088465145357
+        }
+      },
+      {
+        "seed": 62,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -18.30848483976794,
+          "raw_wave_speed_kmh": -18.30848483976794,
+          "wave_detected": true,
+          "r": 0.9856387611800036,
+          "r2": 0.9999070266413989,
+          "speed_drop_kmh": 47.515094873934075,
+          "jam_fraction": 0.22020408695684582,
+          "mean_speed_kmh": 33.82395244819162,
+          "coverage": 0.7891676470588236
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -18.574989440647293,
+          "raw_wave_speed_kmh": -18.574989440647293,
+          "wave_detected": true,
+          "r": 0.9777058379492781,
+          "r2": 0.9994402873265504,
+          "speed_drop_kmh": 39.827434357657864,
+          "jam_fraction": 0.16162535994683863,
+          "mean_speed_kmh": 34.92252402398007,
+          "coverage": 0.7938222882150672
+        }
+      },
+      {
+        "seed": 63,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -15.669503121326487,
+          "raw_wave_speed_kmh": -15.669503121326487,
+          "wave_detected": true,
+          "r": 0.9814148843597141,
+          "r2": 0.9994292353957615,
+          "speed_drop_kmh": 71.42325106121632,
+          "jam_fraction": 0.3308372204740461,
+          "mean_speed_kmh": 35.77823358040881,
+          "coverage": 0.7285838235294118
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.692525550062873,
+          "raw_wave_speed_kmh": -15.692525550062873,
+          "wave_detected": true,
+          "r": 0.9878144828582651,
+          "r2": 0.9994919887982039,
+          "speed_drop_kmh": 71.70502938231333,
+          "jam_fraction": 0.3661387220098307,
+          "mean_speed_kmh": 36.27924161737156,
+          "coverage": 0.7154579556111285
+        }
+      },
+      {
+        "seed": 64,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.897686243359804,
+          "raw_wave_speed_kmh": -17.897686243359804,
+          "wave_detected": true,
+          "r": 0.9728446565011202,
+          "r2": 0.9982155896619275,
+          "speed_drop_kmh": 61.1618573493696,
+          "jam_fraction": 0.19656912359533898,
+          "mean_speed_kmh": 35.9003319164186,
+          "coverage": 0.793314705882353
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -19.066332836291952,
+          "raw_wave_speed_kmh": -19.066332836291952,
+          "wave_detected": true,
+          "r": 0.9758573570718422,
+          "r2": 0.9989844406787018,
+          "speed_drop_kmh": 65.29020330067995,
+          "jam_fraction": 0.2269972870870414,
+          "mean_speed_kmh": 38.7139020416644,
+          "coverage": 0.770572835261019
+        }
+      },
+      {
+        "seed": 65,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.237874239949733,
+          "raw_wave_speed_kmh": -16.237874239949733,
+          "wave_detected": true,
+          "r": 0.978597653799502,
+          "r2": 0.9988647592367711,
+          "speed_drop_kmh": 69.59367866436604,
+          "jam_fraction": 0.35274970473929196,
+          "mean_speed_kmh": 34.42071241093223,
+          "coverage": 0.7197029411764706
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.264061692769442,
+          "raw_wave_speed_kmh": -15.264061692769442,
+          "wave_detected": true,
+          "r": 0.9847023200626812,
+          "r2": 0.9985150164034734,
+          "speed_drop_kmh": 71.35006432015561,
+          "jam_fraction": 0.37096907443615235,
+          "mean_speed_kmh": 34.96623315808463,
+          "coverage": 0.7094599874960925
+        }
+      },
+      {
+        "seed": 66,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -15.83464963091666,
+          "raw_wave_speed_kmh": -15.83464963091666,
+          "wave_detected": true,
+          "r": 0.9846607639410717,
+          "r2": 0.9995467910413501,
+          "speed_drop_kmh": 16.040729400496776,
+          "jam_fraction": 0.02704813860830427,
+          "mean_speed_kmh": 31.432521404854352,
+          "coverage": 0.8227161764705883
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.572597871730393,
+          "raw_wave_speed_kmh": -15.572597871730393,
+          "wave_detected": true,
+          "r": 0.9783129202836225,
+          "r2": 0.999425059502212,
+          "speed_drop_kmh": 14.842555810268752,
+          "jam_fraction": 0.0,
+          "mean_speed_kmh": 30.934531470266762,
+          "coverage": 0.8261956861519225
+        }
+      },
+      {
+        "seed": 67,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.098713515550383,
+          "raw_wave_speed_kmh": -17.098713515550383,
+          "wave_detected": true,
+          "r": 0.9754842015706109,
+          "r2": 0.9988637373223958,
+          "speed_drop_kmh": 68.87989168248221,
+          "jam_fraction": 0.29472282291827134,
+          "mean_speed_kmh": 37.180723272176294,
+          "coverage": 0.7541632352941177
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -16.517770317077414,
+          "raw_wave_speed_kmh": -16.517770317077414,
+          "wave_detected": true,
+          "r": 0.9788038086797393,
+          "r2": 0.9987986479272939,
+          "speed_drop_kmh": 69.56845008114513,
+          "jam_fraction": 0.34497055483666517,
+          "mean_speed_kmh": 35.9923777443193,
+          "coverage": 0.7398210378243201
+        }
+      },
+      {
+        "seed": 68,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -16.934429176647306,
+          "raw_wave_speed_kmh": -16.934429176647306,
+          "wave_detected": true,
+          "r": 0.9630554201250312,
+          "r2": 0.9993221431824879,
+          "speed_drop_kmh": 51.83627072261209,
+          "jam_fraction": 0.23601388891548866,
+          "mean_speed_kmh": 33.24446725982246,
+          "coverage": 0.7678573529411765
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -17.601724956085842,
+          "raw_wave_speed_kmh": -17.601724956085842,
+          "wave_detected": true,
+          "r": 0.9816479604945797,
+          "r2": 0.999829466889581,
+          "speed_drop_kmh": 49.98593498290257,
+          "jam_fraction": 0.2506067505692196,
+          "mean_speed_kmh": 33.01194004974053,
+          "coverage": 0.7808494842138168
+        }
+      },
+      {
+        "seed": 69,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -15.626268032329492,
+          "raw_wave_speed_kmh": -15.626268032329492,
+          "wave_detected": true,
+          "r": 0.9745065711688609,
+          "r2": 0.997934822733734,
+          "speed_drop_kmh": 72.41565690905624,
+          "jam_fraction": 0.32821929373385,
+          "mean_speed_kmh": 35.8165669034056,
+          "coverage": 0.7176514705882353
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -15.536790988826862,
+          "raw_wave_speed_kmh": -15.536790988826862,
+          "wave_detected": true,
+          "r": 0.9843476860515683,
+          "r2": 0.9986119997138436,
+          "speed_drop_kmh": 73.24893946088463,
+          "jam_fraction": 0.37622385402759234,
+          "mean_speed_kmh": 36.00538080844753,
+          "coverage": 0.7024070021881839
+        }
+      },
+      {
+        "seed": 70,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.520283818229906,
+          "raw_wave_speed_kmh": -17.520283818229906,
+          "wave_detected": true,
+          "r": 0.9813571864111575,
+          "r2": 0.999225900993448,
+          "speed_drop_kmh": 65.01834416628192,
+          "jam_fraction": 0.23877947253511017,
+          "mean_speed_kmh": 36.539680060282606,
+          "coverage": 0.7786411764705883
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -17.852057065718064,
+          "raw_wave_speed_kmh": -17.852057065718064,
+          "wave_detected": true,
+          "r": 0.9840417920041605,
+          "r2": 0.9991524141382332,
+          "speed_drop_kmh": 67.15165995001902,
+          "jam_fraction": 0.34375239800485996,
+          "mean_speed_kmh": 35.2166010710152,
+          "coverage": 0.7638129102844639
+        }
+      },
+      {
+        "seed": 71,
+        "full_2km_3400s": {
+          "wave_speed_kmh": -17.10663008350386,
+          "raw_wave_speed_kmh": -17.10663008350386,
+          "wave_detected": true,
+          "r": 0.9792658393712794,
+          "r2": 0.9988598913312242,
+          "speed_drop_kmh": 68.1952439755252,
+          "jam_fraction": 0.30099191727323243,
+          "mean_speed_kmh": 36.200494082032556,
+          "coverage": 0.7463264705882353
+        },
+        "match_560m_914s": {
+          "wave_speed_kmh": -17.33147175083282,
+          "raw_wave_speed_kmh": -17.33147175083282,
+          "wave_detected": true,
+          "r": 0.9758885681339144,
+          "r2": 0.9982706964648715,
+          "speed_drop_kmh": 68.93696780261565,
+          "jam_fraction": 0.30075853011337744,
+          "mean_speed_kmh": 38.1021574583978,
+          "coverage": 0.7289191934979681
+        }
+      }
+    ]
+  },
+  "b2_idm_theory": {
+    "n_drivers": 2928,
+    "fitted_stats": {
+      "T_mean_s": 1.282,
+      "T_median_s": 1.166,
+      "s0_mean_m": 3.121,
+      "s0_median_m": 2.984,
+      "us101_car_len_mean_m": 4.503,
+      "us101_all_len_mean_m": 4.644
+    },
+    "theory_wave_speed_kmh": {
+      "c_fleet_mean_ratio_L5": -22.8,
+      "c_fleet_median_ratio_L5": -24.64,
+      "c_fleet_mean_ratio_us101_carL": -21.41,
+      "c_fleet_mean_ratio_us101_mixL": -21.8,
+      "per_driver_L5_zero_v_mean": -32.75,
+      "per_driver_L5_zero_v_median": -24.02,
+      "per_driver_L5_zero_v_iqr": [
+        -40.53,
+        -14.85
+      ],
+      "per_driver_L5_at_30kmh_median": -23.18,
+      "per_driver_L5_at_40kmh_median": -21.07,
+      "per_driver_carL_median": -22.48,
+      "per_driver_mixL_median": -22.92
+    },
+    "single_param_change_to_hit_minus20_kmh_from_fleet_mean": {
+      "T_required_s": 1.462,
+      "T_pct_change": 14.0,
+      "s0_required_m": 2.123,
+      "s0_pct_change": -32.0,
+      "L_required_m": 4.002,
+      "L_pct_change": -20.0
+    }
+  },
+  "b3_ablations": {
+    "baseline_L5_d50_hetero": {
+      "params": {},
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.589,
+        "std": 1.036,
+        "ci95_half": 0.387,
+        "ci95_low": -16.976,
+        "ci95_high": -16.202,
+        "median": -16.342,
+        "iqr": [
+          -17.229,
+          -16.055
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 63.64,
+        "std": 11.68,
+        "ci95_half": 4.361,
+        "ci95_low": 59.278,
+        "ci95_high": 68.001,
+        "median": 67.886,
+        "iqr": [
+          60.099,
+          70.738
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.276,
+        "std": 0.067,
+        "ci95_half": 0.025,
+        "ci95_low": 0.251,
+        "ci95_high": 0.301,
+        "median": 0.295,
+        "iqr": [
+          0.255,
+          0.314
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 35.392,
+        "std": 1.646,
+        "ci95_half": 0.615,
+        "ci95_low": 34.777,
+        "ci95_high": 36.006,
+        "median": 35.589,
+        "iqr": [
+          34.478,
+          36.365
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "car_length_us101_car_mean": {
+      "params": {
+        "car_length_mode": "us101_car_mean"
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -15.562,
+        "std": 0.99,
+        "ci95_half": 0.37,
+        "ci95_low": -15.932,
+        "ci95_high": -15.193,
+        "median": -15.424,
+        "iqr": [
+          -16.159,
+          -15.048
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 65.126,
+        "std": 11.905,
+        "ci95_half": 4.446,
+        "ci95_low": 60.68,
+        "ci95_high": 69.571,
+        "median": 69.34,
+        "iqr": [
+          65.005,
+          72.177
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.254,
+        "std": 0.065,
+        "ci95_half": 0.024,
+        "ci95_low": 0.229,
+        "ci95_high": 0.278,
+        "median": 0.268,
+        "iqr": [
+          0.228,
+          0.293
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 37.152,
+        "std": 1.585,
+        "ci95_half": 0.592,
+        "ci95_low": 36.56,
+        "ci95_high": 37.744,
+        "median": 37.413,
+        "iqr": [
+          36.275,
+          38.019
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "car_length_us101_mixed_all": {
+      "params": {
+        "car_length_mode": "us101_mixed_all"
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -15.868,
+        "std": 1.088,
+        "ci95_half": 0.406,
+        "ci95_low": -16.274,
+        "ci95_high": -15.462,
+        "median": -15.754,
+        "iqr": [
+          -16.42,
+          -15.296
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 64.445,
+        "std": 11.58,
+        "ci95_half": 4.324,
+        "ci95_low": 60.121,
+        "ci95_high": 68.769,
+        "median": 68.654,
+        "iqr": [
+          62.443,
+          70.816
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.257,
+        "std": 0.064,
+        "ci95_half": 0.024,
+        "ci95_low": 0.233,
+        "ci95_high": 0.281,
+        "median": 0.267,
+        "iqr": [
+          0.231,
+          0.291
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 36.537,
+        "std": 1.656,
+        "ci95_half": 0.618,
+        "ci95_low": 35.918,
+        "ci95_high": 37.155,
+        "median": 36.708,
+        "iqr": [
+          35.429,
+          37.712
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "density_40": {
+      "params": {
+        "n_cars": 80
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.068,
+        "std": 0.977,
+        "ci95_half": 0.365,
+        "ci95_low": -16.433,
+        "ci95_high": -15.704,
+        "median": -16.145,
+        "iqr": [
+          -16.372,
+          -15.67
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 50.76,
+        "std": 20.252,
+        "ci95_half": 7.562,
+        "ci95_low": 43.198,
+        "ci95_high": 58.323,
+        "median": 55.059,
+        "iqr": [
+          38.456,
+          67.65
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.118,
+        "std": 0.078,
+        "ci95_half": 0.029,
+        "ci95_low": 0.088,
+        "ci95_high": 0.147,
+        "median": 0.147,
+        "iqr": [
+          0.06,
+          0.17
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 45.326,
+        "std": 1.513,
+        "ci95_half": 0.565,
+        "ci95_low": 44.761,
+        "ci95_high": 45.891,
+        "median": 45.362,
+        "iqr": [
+          44.266,
+          46.486
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "density_46": {
+      "params": {
+        "n_cars": 92
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.529,
+        "std": 1.283,
+        "ci95_half": 0.479,
+        "ci95_low": -17.008,
+        "ci95_high": -16.05,
+        "median": -16.417,
+        "iqr": [
+          -17.4,
+          -15.985
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 60.069,
+        "std": 15.747,
+        "ci95_half": 5.88,
+        "ci95_low": 54.189,
+        "ci95_high": 65.949,
+        "median": 67.409,
+        "iqr": [
+          51.978,
+          72.042
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.21,
+        "std": 0.072,
+        "ci95_half": 0.027,
+        "ci95_low": 0.183,
+        "ci95_high": 0.237,
+        "median": 0.225,
+        "iqr": [
+          0.158,
+          0.259
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 38.706,
+        "std": 2.122,
+        "ci95_half": 0.792,
+        "ci95_low": 37.914,
+        "ci95_high": 39.498,
+        "median": 38.955,
+        "iqr": [
+          38.294,
+          40.055
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "density_55": {
+      "params": {
+        "n_cars": 110
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.493,
+        "std": 1.061,
+        "ci95_half": 0.396,
+        "ci95_low": -16.889,
+        "ci95_high": -16.097,
+        "median": -16.254,
+        "iqr": [
+          -17.234,
+          -15.915
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 60.654,
+        "std": 10.857,
+        "ci95_half": 4.054,
+        "ci95_low": 56.6,
+        "ci95_high": 64.708,
+        "median": 64.078,
+        "iqr": [
+          58.877,
+          66.96
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.36,
+        "std": 0.052,
+        "ci95_half": 0.019,
+        "ci95_low": 0.34,
+        "ci95_high": 0.379,
+        "median": 0.373,
+        "iqr": [
+          0.335,
+          0.39
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 30.488,
+        "std": 2.3,
+        "ci95_half": 0.859,
+        "ci95_low": 29.629,
+        "ci95_high": 31.346,
+        "median": 30.954,
+        "iqr": [
+          28.54,
+          32.344
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "density_60": {
+      "params": {
+        "n_cars": 120
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.407,
+        "std": 1.087,
+        "ci95_half": 0.406,
+        "ci95_low": -16.813,
+        "ci95_high": -16.002,
+        "median": -16.39,
+        "iqr": [
+          -17.27,
+          -15.762
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 57.522,
+        "std": 7.447,
+        "ci95_half": 2.781,
+        "ci95_low": 54.741,
+        "ci95_high": 60.302,
+        "median": 58.651,
+        "iqr": [
+          54.721,
+          62.298
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.438,
+        "std": 0.031,
+        "ci95_half": 0.012,
+        "ci95_low": 0.427,
+        "ci95_high": 0.45,
+        "median": 0.442,
+        "iqr": [
+          0.413,
+          0.454
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 26.261,
+        "std": 2.016,
+        "ci95_half": 0.753,
+        "ci95_low": 25.508,
+        "ci95_high": 27.014,
+        "median": 26.164,
+        "iqr": [
+          24.613,
+          27.566
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "homogeneous_median_driver": {
+      "params": {
+        "homogeneous": true
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -18.011,
+        "std": 0.638,
+        "ci95_half": 0.238,
+        "ci95_low": -18.249,
+        "ci95_high": -17.773,
+        "median": -17.78,
+        "iqr": [
+          -18.384,
+          -17.577
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 23.993,
+        "std": 4.34,
+        "ci95_half": 1.62,
+        "ci95_low": 22.373,
+        "ci95_high": 25.613,
+        "median": 23.457,
+        "iqr": [
+          21.28,
+          27.25
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.058,
+        "std": 0.011,
+        "ci95_half": 0.004,
+        "ci95_low": 0.054,
+        "ci95_high": 0.062,
+        "median": 0.058,
+        "iqr": [
+          0.049,
+          0.066
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 38.397,
+        "std": 0.338,
+        "ci95_half": 0.126,
+        "ci95_low": 38.271,
+        "ci95_high": 38.523,
+        "median": 38.392,
+        "iqr": [
+          38.168,
+          38.652
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "T_minus_20pct": {
+      "params": {
+        "t_scale": 0.8
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.399,
+        "std": 1.127,
+        "ci95_half": 0.421,
+        "ci95_low": -16.819,
+        "ci95_high": -15.978,
+        "median": -16.143,
+        "iqr": [
+          -17.382,
+          -15.726
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 72.441,
+        "std": 5.217,
+        "ci95_half": 1.948,
+        "ci95_low": 70.493,
+        "ci95_high": 74.389,
+        "median": 73.208,
+        "iqr": [
+          71.975,
+          74.434
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.304,
+        "std": 0.05,
+        "ci95_half": 0.019,
+        "ci95_low": 0.286,
+        "ci95_high": 0.323,
+        "median": 0.306,
+        "iqr": [
+          0.281,
+          0.33
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 38.384,
+        "std": 1.458,
+        "ci95_half": 0.545,
+        "ci95_low": 37.839,
+        "ci95_high": 38.928,
+        "median": 38.341,
+        "iqr": [
+          37.585,
+          39.406
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "T_minus_10pct": {
+      "params": {
+        "t_scale": 0.9
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.554,
+        "std": 1.084,
+        "ci95_half": 0.405,
+        "ci95_low": -16.959,
+        "ci95_high": -16.15,
+        "median": -16.292,
+        "iqr": [
+          -17.358,
+          -15.942
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 69.207,
+        "std": 7.647,
+        "ci95_half": 2.856,
+        "ci95_low": 66.351,
+        "ci95_high": 72.062,
+        "median": 70.721,
+        "iqr": [
+          69.19,
+          72.697
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.292,
+        "std": 0.054,
+        "ci95_half": 0.02,
+        "ci95_low": 0.271,
+        "ci95_high": 0.312,
+        "median": 0.306,
+        "iqr": [
+          0.267,
+          0.322
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 37.059,
+        "std": 1.663,
+        "ci95_half": 0.621,
+        "ci95_low": 36.438,
+        "ci95_high": 37.68,
+        "median": 37.278,
+        "iqr": [
+          36.481,
+          38.172
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "T_plus_10pct": {
+      "params": {
+        "t_scale": 1.1
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.407,
+        "std": 0.896,
+        "ci95_half": 0.335,
+        "ci95_low": -16.742,
+        "ci95_high": -16.073,
+        "median": -16.532,
+        "iqr": [
+          -16.849,
+          -15.832
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 53.642,
+        "std": 16.776,
+        "ci95_half": 6.264,
+        "ci95_low": 47.377,
+        "ci95_high": 59.906,
+        "median": 63.49,
+        "iqr": [
+          42.136,
+          67.183
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.269,
+        "std": 0.072,
+        "ci95_half": 0.027,
+        "ci95_low": 0.242,
+        "ci95_high": 0.296,
+        "median": 0.285,
+        "iqr": [
+          0.24,
+          0.308
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 32.702,
+        "std": 2.353,
+        "ci95_half": 0.879,
+        "ci95_low": 31.823,
+        "ci95_high": 33.581,
+        "median": 33.318,
+        "iqr": [
+          30.547,
+          34.269
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "T_plus_20pct": {
+      "params": {
+        "t_scale": 1.2
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -15.905,
+        "std": 1.065,
+        "ci95_half": 0.398,
+        "ci95_low": -16.303,
+        "ci95_high": -15.508,
+        "median": -16.014,
+        "iqr": [
+          -16.543,
+          -15.532
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 39.431,
+        "std": 18.323,
+        "ci95_half": 6.842,
+        "ci95_low": 32.59,
+        "ci95_high": 46.273,
+        "median": 36.149,
+        "iqr": [
+          24.148,
+          59.209
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.261,
+        "std": 0.09,
+        "ci95_half": 0.034,
+        "ci95_low": 0.228,
+        "ci95_high": 0.295,
+        "median": 0.288,
+        "iqr": [
+          0.24,
+          0.32
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 29.382,
+        "std": 2.6,
+        "ci95_half": 0.971,
+        "ci95_low": 28.411,
+        "ci95_high": 30.353,
+        "median": 28.981,
+        "iqr": [
+          27.42,
+          31.298
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "s0_minus_20pct": {
+      "params": {
+        "s0_scale": 0.8
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -17.104,
+        "std": 1.089,
+        "ci95_half": 0.407,
+        "ci95_low": -17.511,
+        "ci95_high": -16.697,
+        "median": -17.305,
+        "iqr": [
+          -17.789,
+          -16.341
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 48.608,
+        "std": 16.698,
+        "ci95_half": 6.235,
+        "ci95_low": 42.373,
+        "ci95_high": 54.843,
+        "median": 47.028,
+        "iqr": [
+          36.922,
+          65.219
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.177,
+        "std": 0.068,
+        "ci95_half": 0.026,
+        "ci95_low": 0.151,
+        "ci95_high": 0.202,
+        "median": 0.182,
+        "iqr": [
+          0.135,
+          0.227
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 36.743,
+        "std": 2.267,
+        "ci95_half": 0.847,
+        "ci95_low": 35.897,
+        "ci95_high": 37.59,
+        "median": 37.229,
+        "iqr": [
+          35.139,
+          37.976
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "s0_minus_10pct": {
+      "params": {
+        "s0_scale": 0.9
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.917,
+        "std": 1.015,
+        "ci95_half": 0.379,
+        "ci95_low": -17.296,
+        "ci95_high": -16.538,
+        "median": -16.879,
+        "iqr": [
+          -17.534,
+          -16.428
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 58.834,
+        "std": 14.983,
+        "ci95_half": 5.595,
+        "ci95_low": 53.239,
+        "ci95_high": 64.429,
+        "median": 66.798,
+        "iqr": [
+          51.137,
+          69.878
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.229,
+        "std": 0.068,
+        "ci95_half": 0.025,
+        "ci95_low": 0.204,
+        "ci95_high": 0.254,
+        "median": 0.24,
+        "iqr": [
+          0.192,
+          0.274
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 36.337,
+        "std": 1.883,
+        "ci95_half": 0.703,
+        "ci95_low": 35.633,
+        "ci95_high": 37.04,
+        "median": 36.862,
+        "iqr": [
+          35.082,
+          37.461
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "s0_plus_10pct": {
+      "params": {
+        "s0_scale": 1.1
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -16.28,
+        "std": 1.08,
+        "ci95_half": 0.403,
+        "ci95_low": -16.683,
+        "ci95_high": -15.876,
+        "median": -16.075,
+        "iqr": [
+          -17.203,
+          -15.596
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 65.53,
+        "std": 8.466,
+        "ci95_half": 3.161,
+        "ci95_low": 62.369,
+        "ci95_high": 68.691,
+        "median": 67.682,
+        "iqr": [
+          65.158,
+          70.094
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.318,
+        "std": 0.055,
+        "ci95_half": 0.021,
+        "ci95_low": 0.297,
+        "ci95_high": 0.339,
+        "median": 0.329,
+        "iqr": [
+          0.289,
+          0.349
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 33.921,
+        "std": 2.284,
+        "ci95_half": 0.853,
+        "ci95_low": 33.069,
+        "ci95_high": 34.774,
+        "median": 34.464,
+        "iqr": [
+          33.462,
+          35.393
+        ]
+      },
+      "wave_detected_n": 30
+    },
+    "s0_plus_20pct": {
+      "params": {
+        "s0_scale": 1.2
+      },
+      "wave_speed_kmh": {
+        "n": 30,
+        "mean": -15.959,
+        "std": 1.113,
+        "ci95_half": 0.416,
+        "ci95_low": -16.374,
+        "ci95_high": -15.543,
+        "median": -15.821,
+        "iqr": [
+          -16.861,
+          -15.329
+        ]
+      },
+      "speed_drop_kmh": {
+        "n": 30,
+        "mean": 65.489,
+        "std": 6.209,
+        "ci95_half": 2.319,
+        "ci95_low": 63.17,
+        "ci95_high": 67.808,
+        "median": 67.691,
+        "iqr": [
+          63.192,
+          69.184
+        ]
+      },
+      "jam_fraction": {
+        "n": 30,
+        "mean": 0.355,
+        "std": 0.05,
+        "ci95_half": 0.019,
+        "ci95_low": 0.336,
+        "ci95_high": 0.373,
+        "median": 0.362,
+        "iqr": [
+          0.331,
+          0.376
+        ]
+      },
+      "mean_speed_kmh": {
+        "n": 30,
+        "mean": 32.307,
+        "std": 2.403,
+        "ci95_half": 0.897,
+        "ci95_low": 31.41,
+        "ci95_high": 33.204,
+        "median": 32.718,
+        "iqr": [
+          31.109,
+          34.208
+        ]
+      },
+      "wave_detected_n": 30
+    }
+  },
+  "b4_identifiability": {
+    "n_drivers_in_bank": 2928,
+    "corr_T_vs_s0": -0.247,
+    "s0_at_lo_bound_pct": 26.7,
+    "s0_at_hi_bound_pct": 22.7,
+    "implied_driver_wave_speed_percentiles_kmh": {
+      "10": -69.22,
+      "25": -40.53,
+      "50": -24.02,
+      "75": -14.85,
+      "90": -10.36
+    },
+    "n_pairs_in_2d_surface": 40,
+    "best_grid_rmse_m": 5.369,
+    "near_optimal_within_5pct_count": 15,
+    "near_optimal_wave_speed_range_kmh": [
+      -34.0,
+      -13.2
+    ],
+    "surface_within_5pct_points": [
+      {
+        "T_s": 0.9,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.587,
+        "implied_wave_speed_kmh": -34.0
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.492,
+        "implied_wave_speed_kmh": -27.0
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.498,
+        "implied_wave_speed_kmh": -30.6
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.495,
+        "implied_wave_speed_kmh": -21.27
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.385,
+        "implied_wave_speed_kmh": -24.55
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.537,
+        "implied_wave_speed_kmh": -27.82
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.575,
+        "implied_wave_speed_kmh": -16.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.369,
+        "implied_wave_speed_kmh": -19.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.409,
+        "implied_wave_speed_kmh": -22.5
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.428,
+        "implied_wave_speed_kmh": -15.23
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.375,
+        "implied_wave_speed_kmh": -18.0
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.565,
+        "implied_wave_speed_kmh": -20.77
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.411,
+        "implied_wave_speed_kmh": -14.14
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.512,
+        "implied_wave_speed_kmh": -16.71
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.526,
+        "implied_wave_speed_kmh": -13.2
+      }
+    ],
+    "full_surface": [
+      {
+        "T_s": 0.8,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 7.217,
+        "implied_wave_speed_kmh": -24.75
+      },
+      {
+        "T_s": 0.8,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 6.556,
+        "implied_wave_speed_kmh": -29.25
+      },
+      {
+        "T_s": 0.8,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 6.065,
+        "implied_wave_speed_kmh": -33.75
+      },
+      {
+        "T_s": 0.8,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.798,
+        "implied_wave_speed_kmh": -38.25
+      },
+      {
+        "T_s": 0.8,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 5.802,
+        "implied_wave_speed_kmh": -42.75
+      },
+      {
+        "T_s": 0.8,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 6.096,
+        "implied_wave_speed_kmh": -47.25
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 6.681,
+        "implied_wave_speed_kmh": -22.0
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 6.105,
+        "implied_wave_speed_kmh": -26.0
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.724,
+        "implied_wave_speed_kmh": -30.0
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.587,
+        "implied_wave_speed_kmh": -34.0
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 5.728,
+        "implied_wave_speed_kmh": -38.0
+      },
+      {
+        "T_s": 0.9,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 6.147,
+        "implied_wave_speed_kmh": -42.0
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 6.217,
+        "implied_wave_speed_kmh": -19.8
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.745,
+        "implied_wave_speed_kmh": -23.4
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.492,
+        "implied_wave_speed_kmh": -27.0
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.498,
+        "implied_wave_speed_kmh": -30.6
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 5.776,
+        "implied_wave_speed_kmh": -34.2
+      },
+      {
+        "T_s": 1.0,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 6.31,
+        "implied_wave_speed_kmh": -37.8
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.843,
+        "implied_wave_speed_kmh": -18.0
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.495,
+        "implied_wave_speed_kmh": -21.27
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.385,
+        "implied_wave_speed_kmh": -24.55
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.537,
+        "implied_wave_speed_kmh": -27.82
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 5.944,
+        "implied_wave_speed_kmh": -31.09
+      },
+      {
+        "T_s": 1.1,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 6.579,
+        "implied_wave_speed_kmh": -34.36
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.575,
+        "implied_wave_speed_kmh": -16.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.369,
+        "implied_wave_speed_kmh": -19.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.409,
+        "implied_wave_speed_kmh": -22.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.702,
+        "implied_wave_speed_kmh": -25.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 6.223,
+        "implied_wave_speed_kmh": -28.5
+      },
+      {
+        "T_s": 1.2,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 6.941,
+        "implied_wave_speed_kmh": -31.5
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.428,
+        "implied_wave_speed_kmh": -15.23
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.375,
+        "implied_wave_speed_kmh": -18.0
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.565,
+        "implied_wave_speed_kmh": -20.77
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 5.984,
+        "implied_wave_speed_kmh": -23.54
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 6.601,
+        "implied_wave_speed_kmh": -26.31
+      },
+      {
+        "T_s": 1.3,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 7.384,
+        "implied_wave_speed_kmh": -29.08
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.411,
+        "implied_wave_speed_kmh": -14.14
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.512,
+        "implied_wave_speed_kmh": -16.71
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 5.84,
+        "implied_wave_speed_kmh": -19.29
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 6.367,
+        "implied_wave_speed_kmh": -21.86
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 7.06,
+        "implied_wave_speed_kmh": -24.43
+      },
+      {
+        "T_s": 1.4,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 7.893,
+        "implied_wave_speed_kmh": -27.0
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 0.5,
+        "spacing_rmse_m": 5.526,
+        "implied_wave_speed_kmh": -13.2
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 1.5,
+        "spacing_rmse_m": 5.769,
+        "implied_wave_speed_kmh": -15.6
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 2.5,
+        "spacing_rmse_m": 6.216,
+        "implied_wave_speed_kmh": -18.0
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 3.5,
+        "spacing_rmse_m": 6.833,
+        "implied_wave_speed_kmh": -20.4
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 4.5,
+        "spacing_rmse_m": 7.587,
+        "implied_wave_speed_kmh": -22.8
+      },
+      {
+        "T_s": 1.5,
+        "s0_m": 5.5,
+        "spacing_rmse_m": 8.458,
+        "implied_wave_speed_kmh": -25.2
+      }
+    ]
+  }
+}

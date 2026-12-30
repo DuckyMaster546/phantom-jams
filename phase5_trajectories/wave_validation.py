@@ -122,13 +122,12 @@ SIM_ROAD_LENGTH_M = 2000.0
 
 I24_MOTION_STATUS = {
     "dataset": "I-24 MOTION",
-    "status": "blocked_pending_owner_registration",
+    "status": "access_approved_milestone1_complete",
     "portal": "https://i24motion.org",
     "note": (
-        "Blocked pending repository owner creating an account and accepting the "
-        "I-24 MOTION data-use agreement. The unified wave-measurement module "
-        "(measure_waves / evaluate_open_corridor_dataframe) is ready for I-24 "
-        "trajectories to slot in once downloaded."
+        "Access approved. Milestone 1 (phase6_i24/) streams westbound I-24 MOTION "
+        "v1.x trajectories directly from zip archives, audits track quality and "
+        "camera gaps, builds Edie speed fields, and reuses measure_waves() unmodified."
     ),
 }
 
@@ -306,6 +305,17 @@ def measure_waves(
     grid_coverage: float = 1.0,
 ) -> WaveMetrics:
     """Measure backward wave speed, period, amplitude, and jam fraction.
+
+    .. warning::
+        **Biased wave-speed estimator (kept for reproducibility only).**
+        ``measure_waves`` subtracts a single global mean and uses linear spatial
+        interpolation, which pulls speeds toward 0 km/h in the presence of fixed
+        slow zones and biases estimates toward integer-grid-aligned speeds under
+        cell noise (9/30 within 1 km/h on synthetic tests; max error 11.25 km/h).
+        For unbiased wave speeds, use
+        ``phase6_i24.wave_estimator.estimate_wave_speed_integer_lag`` (30/30
+        within 1 km/h; max error 0.33 km/h). See
+        ``docs/WAVE_SPEED_CORRECTION.md``.
 
     This single function is applied identically to both real highway speed
     grids (periodic=False) and simulated ring-road grids (periodic=True).
