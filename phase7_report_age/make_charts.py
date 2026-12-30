@@ -132,7 +132,8 @@ def make_chart4_real_vs_3min(out_path: Path) -> None:
     # Show congested window 06:30 to 09:00 CST = [1800, 10800] s (t_s=0 is 06:00 CST)
     i0 = int(round((1800.0 - g.t_min_s) / g.dt_s))
     i1 = int(round((10800.0 - g.t_min_s) / g.dt_s))
-    shift_rows = int(round(180.0 / g.dt_s))
+    # Row k covers [k*dt_s, (k+1)*dt_s): shift by finished bin at or before t - 180 s
+    shift_rows = int(np.floor(180.0 / g.dt_s + 1e-9)) + 1
     real_win = arr[i0:i1]
     old_win = arr[max(0, i0 - shift_rows) : max(0, i1 - shift_rows)]
     # Time axis in hours past midnight (CST)

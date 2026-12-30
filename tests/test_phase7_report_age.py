@@ -120,3 +120,77 @@ def test_find_gone_bad_age_rule():
         {"age_s": 60, "stats": {"paired_diff_mae": {"as_is_minus_usual": {"clearly_lower": False}, "as_is_minus_own_speed": {"clearly_lower": False}}}},
     ]
     assert find_gone_bad_age(rows) == 30.0
+
+
+def test_no_future_leak_bin_completion_coarse_60s():
+    """Coarse 60s x 800m report grid: mutating any fine cell ending AFTER t - age must not leak."""
+    from phase7_report_age.data_loaders import aggregate_lane_grid
+
+    g_fine = _make_synthetic_wave_grid(n_t=360, n_x=200, dt_s=5.0, dx_m=20.0)
+    rep1 = aggregate_lane_grid([g_fine], new_dt_s=60.0, new_dx_m=800.0, average_lanes=True)
+
+    for age_s in (60.0, 180.0):
+        for offset_s in (0.0, 20.0, 40.0):
+            # Pick a query time at 1500 + offset_s (25 min + offset)
+            t_query = 1500.0 + offset_s
+            t_rep = t_query - age_s
+            g_mut_src = LaneGrid(
+                g_fine.key, g_fine.lane, g_fine.period, g_fine.dt_s, g_fine.dx_m,
+                g_fine.t_min_s, g_fine.x_min_m, g_fine.speed_mps.copy(),
+            )
+            # Fine row k covers [k*5, (k+1)*5); mutate every fine row whose END > t_rep
+            fine_ends = g_mut_src.t_min_s + (np.arange(g_mut_src.n_t) + 1) * g_mut_src.dt_s
+            g_mut_src.speed_mps[fine_ends > t_rep + 1e-9, :] = 0.5
+            rep2 = aggregate_lane_grid([g_mut_src], new_dt_s=60.0, new_dx_m=800.0, average_lanes=True)
+
+            r1 = evaluate_queries(
+                [g_fine], distance_m=500.0, age_s=age_s, query_dt_s=20.0, query_dx_m=200.0,
+                report_grids=rep1, include_oracle=False, return_arrays=True, n_boot=20,
+            )
+            r2 = evaluate_queries(
+                [g_fine], distance_m=500.0, age_s=age_s, query_dt_s=20.0, query_dx_m=200.0,
+                report_grids=rep2, include_oracle=False, return_arrays=True, n_boot=20,
+            )
+            m1 = np.isclose(r1["_arrays"]["t_s"], t_query)
+            m2 = np.isclose(r2["_arrays"]["t_s"], t_query)
+            assert np.any(m1) and np.sum(m1) == np.sum(m2), f"age={age_s} offset={offset_s}: kept count changed"
+            for meth in ("as_is", "shifted", "usual"):
+                np.testing.assert_allclose(
+                    r1["_arrays"]["preds"][meth][m1],
+                    r2["_arrays"]["preds"][meth][m2],
+                    rtol=0.0, atol=1e-12,
+                    err_msg=f"Future leak in {meth} at age={age_s}, offset={offset_s}",
+                )
+
+
+def test_no_future_leak_bin_completion_fine_5s():
+    """Fine 5s x 20m report grid: mutating any cell ending AFTER t - age must not leak."""
+    g_fine = _make_synthetic_wave_grid(n_t=360, n_x=200, dt_s=5.0, dx_m=20.0)
+    for age_s in (0.0, 60.0, 180.0):
+        t_query = 1500.0
+        t_rep = t_query - age_s
+        g_mut = LaneGrid(
+            g_fine.key, g_fine.lane, g_fine.period, g_fine.dt_s, g_fine.dx_m,
+            g_fine.t_min_s, g_fine.x_min_m, g_fine.speed_mps.copy(),
+        )
+        ends = g_mut.t_min_s + (np.arange(g_mut.n_t) + 1) * g_mut.dt_s
+        g_mut.speed_mps[ends > t_rep + 1e-9, :] = 0.5
+
+        r1 = evaluate_queries(
+            [g_fine], distance_m=500.0, age_s=age_s, query_dt_s=20.0, query_dx_m=200.0,
+            report_grids=[g_fine], include_oracle=False, return_arrays=True, n_boot=20,
+        )
+        r2 = evaluate_queries(
+            [g_fine], distance_m=500.0, age_s=age_s, query_dt_s=20.0, query_dx_m=200.0,
+            report_grids=[g_mut], include_oracle=False, return_arrays=True, n_boot=20,
+        )
+        m1 = np.isclose(r1["_arrays"]["t_s"], t_query)
+        m2 = np.isclose(r2["_arrays"]["t_s"], t_query)
+        assert np.any(m1) and np.sum(m1) == np.sum(m2), f"5s grid age={age_s}: kept count changed"
+        for meth in ("as_is", "shifted", "usual"):
+            np.testing.assert_allclose(
+                r1["_arrays"]["preds"][meth][m1],
+                r2["_arrays"]["preds"][meth][m2],
+                rtol=0.0, atol=1e-12,
+                err_msg=f"Future leak in 5s {meth} at age={age_s}",
+            )

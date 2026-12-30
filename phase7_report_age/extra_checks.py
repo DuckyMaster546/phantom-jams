@@ -116,7 +116,8 @@ def _independent_mae_check(grids: list[LaneGrid], distance_m: float = 500.0, age
         arr_v = g.speed_mps
         nt, nx = arr_v.shape
         for ti in range(0, nt, int(round(60.0 / dt))):
-            tp = ti - int(round(age_s / dt))
+            t_rep = ti * dt - age_s
+            tp = int(np.floor(t_rep / dt + 1e-9)) - 1
             if tp < 0 or tp >= nt:
                 continue
             for xi in range(0, nx - int(round(distance_m / dx)), int(round(200.0 / dx))):
@@ -173,10 +174,10 @@ def main() -> None:
 
     # ===== SECTION A: CAN WE TRUST THE CODE? =====
     print("[extra] Section A: Sanity tests (A1-A5)...")
-    a1 = _compact(evaluate_queries([_make_synthetic_wave(20.0)], 500.0, 180.0, query_dt_s=20.0, query_dx_m=60.0, n_boot=200))
-    a2 = _compact(evaluate_queries([_make_synthetic_stationary()], 500.0, 180.0, query_dt_s=20.0, query_dx_m=60.0, n_boot=200))
-    a3 = _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, shift_sign=-1.0, n_boot=300))
-    a4 = _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, shuffle_report_times=True, n_boot=300, seed=77))
+    a1 = _compact(evaluate_queries([_make_synthetic_wave(20.0)], 500.0, 180.0, query_dt_s=20.0, query_dx_m=60.0, n_boot=2000))
+    a2 = _compact(evaluate_queries([_make_synthetic_stationary()], 500.0, 180.0, query_dt_s=20.0, query_dx_m=60.0, n_boot=2000))
+    a3 = _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, shift_sign=-1.0, n_boot=2000))
+    a4 = _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, shuffle_report_times=True, n_boot=2000, seed=77))
     a5 = _independent_mae_check(g5, 500.0, 180.0)
     p_values["A3_wrong_direction"] = a3["p_value"]
     p_values["A4_shuffled_times"] = a4["p_value"]
@@ -191,7 +192,7 @@ def main() -> None:
     # B6: jam speed sweep
     b6 = {}
     for c_test in (12, 14, 16, 18, 20, 22, 24, 28):
-        r = _compact(evaluate_queries(g5, 500.0, 180.0, jam_speed_kmh=float(c_test), query_dt_s=20.0, query_dx_m=80.0, n_boot=300))
+        r = _compact(evaluate_queries(g5, 500.0, 180.0, jam_speed_kmh=float(c_test), query_dt_s=20.0, query_dx_m=80.0, n_boot=2000))
         b6[f"{c_test}_kmh"] = r
         p_values[f"B6_c_{c_test}"] = r["p_value"]
         print(f"  B6 c={c_test:2d}: sh={r['shifted_mae']:.2f} vs as_is={r['as_is_mae']:.2f} (diff={r['shifted_minus_as_is']:+.2f}, lower={r['clearly_lower']})")
@@ -199,13 +200,13 @@ def main() -> None:
     # B7: 3 grid sizes
     b7 = {}
     for label, gg, qdx in [("1s_10m", g1, 80.0), ("5s_20m", g5, 80.0), ("10s_50m", g10, 100.0)]:
-        r = _compact(evaluate_queries(gg, 500.0, 180.0, query_dt_s=20.0, query_dx_m=qdx, n_boot=300))
+        r = _compact(evaluate_queries(gg, 500.0, 180.0, query_dt_s=20.0, query_dx_m=qdx, n_boot=2000))
         b7[label] = r
         p_values[f"B7_grid_{label}"] = r["p_value"]
         print(f"  B7 {label:8s}: sh={r['shifted_mae']:.2f} vs as_is={r['as_is_mae']:.2f} (diff={r['shifted_minus_as_is']:+.2f})")
 
     # B8: split by lane, 30-min period, and situation
-    base_180 = evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, n_boot=300, return_arrays=True)
+    base_180 = evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, n_boot=2000, return_arrays=True)
     arr = base_180["_arrays"]
     tr = arr["truth"]
     ea = np.abs(arr["preds"]["as_is"] - tr)
@@ -258,7 +259,7 @@ def main() -> None:
     # B11: missing data dropped vs worst-case imputed
     b11 = {
         "dropped": _compact(base_180),
-        "impute_worst": _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, impute_worst=True, n_boot=300)),
+        "impute_worst": _compact(evaluate_queries(g5, 500.0, 180.0, query_dt_s=20.0, query_dx_m=80.0, impute_worst=True, n_boot=2000)),
     }
     p_values["B11_impute_worst"] = b11["impute_worst"]["p_value"]
 
@@ -268,7 +269,7 @@ def main() -> None:
     c12 = {}
     for dt_c in (10, 30, 60, 120):
         cg = aggregate_lane_grid(g5, float(dt_c), 20.0, average_lanes=False)
-        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=cg, query_dt_s=20.0, query_dx_m=80.0, n_boot=300))
+        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=cg, query_dt_s=20.0, query_dx_m=80.0, n_boot=2000))
         c12[f"dt_{dt_c}s"] = r
         p_values[f"C12_dt_{dt_c}s"] = r["p_value"]
         print(f"  C12 dt={dt_c:3d}s: sh={r['shifted_mae']:.2f} vs as_is={r['as_is_mae']:.2f}")
@@ -277,7 +278,7 @@ def main() -> None:
     c13 = {}
     for dx_c in (100, 200, 400, 800):
         cg = aggregate_lane_grid(g5, 5.0, float(dx_c), average_lanes=False)
-        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=cg, query_dt_s=20.0, query_dx_m=80.0, n_boot=300))
+        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=cg, query_dt_s=20.0, query_dx_m=80.0, n_boot=2000))
         c13[f"dx_{dx_c}m"] = r
         p_values[f"C13_dx_{dx_c}m"] = r["p_value"]
         print(f"  C13 dx={dx_c:3d}m: sh={r['shifted_mae']:.2f} vs as_is={r['as_is_mae']:.2f}")
@@ -289,7 +290,7 @@ def main() -> None:
         ng = [LaneGrid(g.key, g.lane, g.period, g.dt_s, g.dx_m, g.t_min_s, g.x_min_m,
                        np.clip(g.speed_mps + rng_n.normal(0.0, n_kmh / 3.6, g.speed_mps.shape), 0.0, 40.0))
               for g in g5]
-        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=ng, query_dt_s=20.0, query_dx_m=80.0, n_boot=300))
+        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=ng, query_dt_s=20.0, query_dx_m=80.0, n_boot=2000))
         c14[f"noise_{int(n_kmh)}kmh"] = r
         p_values[f"C14_noise_{int(n_kmh)}"] = r["p_value"]
     for dr_pct in (10, 30, 50):
@@ -298,7 +299,7 @@ def main() -> None:
             arr_m = g.speed_mps.copy()
             arr_m[rng_n.random(arr_m.shape) < (dr_pct / 100.0)] = np.nan
             mg.append(LaneGrid(g.key, g.lane, g.period, g.dt_s, g.dx_m, g.t_min_s, g.x_min_m, arr_m))
-        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=mg, query_dt_s=20.0, query_dx_m=80.0, n_boot=300))
+        r = _compact(evaluate_queries(g5, 500.0, 180.0, report_grids=mg, query_dt_s=20.0, query_dx_m=80.0, n_boot=2000))
         c14[f"drop_{dr_pct}pct"] = r
         p_values[f"C14_drop_{dr_pct}"] = r["p_value"]
 
@@ -338,32 +339,72 @@ def main() -> None:
             "as_is_mae": round(float(np.mean(ea)), 3),
         },
     }
-    # Apply frozen w to US-101 and blind I-80 at 200 m, age = 30 s
-    for tag, gg in [("us101_200m_30s", us_grids), ("i80_blind_200m_30s", i80_grids)]:
-        rz = evaluate_queries(gg, 200.0, 30.0, query_dt_s=10.0, query_dx_m=30.0, n_boot=300, return_arrays=True)
-        az = rz["_arrays"]
-        if len(az["truth"]) > 0:
-            bl = w_frozen * az["preds"]["shifted"] + (1.0 - w_frozen) * az["preds"]["usual"]
-            c17[tag] = {
-                "n_queries": int(len(az["truth"])),
-                "as_is_mae": round(float(np.mean(np.abs(az["preds"]["as_is"] - az["truth"]))), 3),
-                "shifted_mae": round(float(np.mean(np.abs(az["preds"]["shifted"] - az["truth"]))), 3),
-                "usual_mae": round(float(np.mean(np.abs(az["preds"]["usual"] - az["truth"]))), 3),
-                "blend_mae": round(float(np.mean(np.abs(bl - az["truth"]))), 3),
-            }
-        else:
-            c17[tag] = {"n_queries": 0}
+    # Apply frozen w to US-101 and blind I-80 at 200 m, age = 30 s (with 5-min block bootstrap CIs)
+    def _blend_eval_ci(az: dict[str, Any], w: float, n_boot: int = 2000, seed: int = 1717) -> dict[str, Any]:
+        tr_z = az["truth"]
+        n_q = len(tr_z)
+        if n_q == 0:
+            return {"n_queries": 0}
+        bl = w * az["preds"]["shifted"] + (1.0 - w) * az["preds"]["usual"]
+        e_bl = np.abs(bl - tr_z)
+        e_as = np.abs(az["preds"]["as_is"] - tr_z)
+        e_sh = np.abs(az["preds"]["shifted"] - tr_z)
+        e_us = np.abs(az["preds"]["usual"] - tr_z)
+        _, inv = np.unique(az["blocks"], return_inverse=True)
+        nb = int(inv.max()) + 1
+        bc = np.bincount(inv, minlength=nb).astype(float)
+        bb = np.bincount(inv, weights=e_bl, minlength=nb)
+        ba = np.bincount(inv, weights=e_as, minlength=nb)
+        bs = np.bincount(inv, weights=e_sh, minlength=nb)
+        bu = np.bincount(inv, weights=e_us, minlength=nb)
+        rng_b = np.random.default_rng(seed)
+        draws = rng_b.integers(0, nb, size=(n_boot, nb))
+        tn = np.maximum(bc[draws].sum(axis=1), 1.0)
+        b_bl = bb[draws].sum(axis=1) / tn
+        b_as = ba[draws].sum(axis=1) / tn
+        b_sh = bs[draws].sum(axis=1) / tn
+        b_us = bu[draws].sum(axis=1) / tn
+        def _ci(v):
+            return [round(float(x), 3) for x in np.quantile(v, [0.025, 0.975])]
+        return {
+            "n_queries": int(n_q),
+            "n_blocks": int(nb),
+            "as_is_mae": round(float(np.mean(e_as)), 3),
+            "shifted_mae": round(float(np.mean(e_sh)), 3),
+            "usual_mae": round(float(np.mean(e_us)), 3),
+            "blend_mae": round(float(np.mean(e_bl)), 3),
+            "blend_ci95": _ci(b_bl),
+            "blend_minus_as_is": round(float(np.mean(e_bl - e_as)), 3),
+            "blend_minus_as_is_ci95": _ci(b_bl - b_as),
+            "blend_minus_usual": round(float(np.mean(e_bl - e_us)), 3),
+            "blend_minus_usual_ci95": _ci(b_bl - b_us),
+            "blend_minus_shifted": round(float(np.mean(e_bl - e_sh)), 3),
+            "blend_minus_shifted_ci95": _ci(b_bl - b_sh),
+        }
+
+    c17["i24_180s_500m_in_sample_note"] = "Weight w was picked on this exact I-24 Nov 29 slice, so the I-24 score is NOT a fair out-of-sample test."
+    c17["i24_180s_500m"] = _blend_eval_ci(arr, w_frozen, n_boot=2000, seed=1701)
+    for tag, gg in [("us101_200m_30s", us_grids), ("i80_rerun_200m_30s", i80_grids)]:
+        rz = evaluate_queries(gg, 200.0, 30.0, query_dt_s=10.0, query_dx_m=30.0, n_boot=2000, return_arrays=True)
+        c17[tag] = _blend_eval_ci(rz["_arrays"], w_frozen, n_boot=2000, seed=1702)
 
     holm = _holm_bonferroni(p_values)
 
+    before_fix = None
+    if OUT_JSON.exists():
+        prev = json.loads(OUT_JSON.read_text())
+        before_fix = prev.get("before_timing_fix", prev)
     out = {
-        "note": "ALL tests here are labeled extra checks (outside the primary pre-registered result). Holm-Bonferroni correction applied at family alpha=0.05.",
+        "note": "ALL tests here are labeled extra checks (outside the primary pre-registered result). Holm-Bonferroni correction applied at family alpha=0.05 with n_boot=2000.",
+        "n_boot": 2000,
         "section_a": {"A1_moving_wave": a1, "A2_stationary": a2, "A3_wrong_direction": a3, "A4_shuffled_times": a4, "A5_independent_check": a5},
         "section_b": {"B6_jam_speed_sweep": b6, "B7_grid_sizes": b7, "B8_by_lane": b8_lane, "B8_by_30min": b8_period, "B8_by_situation": b8_sit, "B9_jam_thresholds": b9, "B10_leave_one_lane_out": b10_loo_lane, "B10_leave_one_period_out": b10_loo_period, "B11_missing_handling": b11},
         "section_c": {"C12_update_interval": c12, "C13_spatial_averaging": c13, "C14_noise_and_missingness": c14, "C16_warning_time": c16, "C17_frozen_blend": c17},
         "holm_bonferroni": holm,
         "runtime_s": round(time.time() - t0, 1),
     }
+    if before_fix is not None:
+        out["before_timing_fix"] = before_fix
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(out, indent=2) + "\n")
     print(f"[extra] Saved {OUT_JSON.name} ({OUT_JSON.stat().st_size/1024:.1f} KB) in {time.time()-t0:.1f}s.")

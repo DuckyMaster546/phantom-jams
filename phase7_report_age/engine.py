@@ -280,6 +280,7 @@ def evaluate_queries(
     impute_worst: bool = False,
     min_causal_speed_mps: float = 2.0,
     dt_step_s: float = 1.0,
+    use_row_midpoint_age: bool = False,
     return_arrays: bool = False,
 ) -> dict[str, Any]:
     """Evaluate all four methods (plus optional oracle) for one ``(distance_m, age_s)``."""
@@ -346,7 +347,13 @@ def evaluate_queries(
         for ti_r in range(0, rg.n_t, q_dt_step):
             t_cur = rg.t_min_s + ti_r * dt_r
             t_rep = t_cur - age_s
-            ti_p = int(round((t_rep - pg.t_min_s) / dt_p))
+            # Use ONLY report rows completely finished by t_rep (row k covers [k*dt_p, (k+1)*dt_p)).
+            ti_p = int(np.floor((t_rep - pg.t_min_s) / dt_p + 1e-9)) - 1
+            eff_age_s = (
+                (t_cur - (pg.t_min_s + (ti_p + 0.5) * dt_p))
+                if use_row_midpoint_age
+                else age_s
+            )
             for xi_r in range(0, max_xi_r, q_dx_step):
                 drops["total_candidates"] += 1
                 v_own = float(rg.speed_mps[ti_r, xi_r])
@@ -406,7 +413,7 @@ def evaluate_queries(
                     est_ok = True
 
                 if est_ok:
-                    x_shift = x_tgt + shift_sign * c_jam_mps * (age_s + dt_est)
+                    x_shift = x_tgt + shift_sign * c_jam_mps * (eff_age_s + dt_est)
                     xi_sh_p = int((x_shift - pg.x_min_m) / dx_p)
                     if xi_sh_p < 0 or xi_sh_p >= pg.n_x:
                         drops["shift_out_of_bounds"] += 1
@@ -438,7 +445,7 @@ def evaluate_queries(
                 # Optional oracle upper limit (separate diagnostic only)
                 v_oracle = float("nan")
                 if include_oracle:
-                    x_or = x_tgt + shift_sign * c_jam_mps * (age_s + t_travel)
+                    x_or = x_tgt + shift_sign * c_jam_mps * (eff_age_s + t_travel)
                     xi_or = int((x_or - pg.x_min_m) / dx_p)
                     if 0 <= xi_or < pg.n_x:
                         vo = float(p_arr[ti_p, xi_or])

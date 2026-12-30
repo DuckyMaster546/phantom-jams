@@ -90,3 +90,15 @@ So on US-101 and I-80, ages of `60, 120, 180, 300 s` will drop most or all queri
    - Multiple-testing adjustment: **Holm–Bonferroni** across the hypothesis-testing extra checks (noting that running ~20 tests produces false positives/negatives by chance).
    - Blend opponent (Test 17): linear weight `w` between `shifted` and `usual` is learned on **I-24 Nov 29 only**, then frozen before US-101 and blind I-80.
    - If the honest causal arrival-time test fails to beat `as_is` (or fails to stay useful past `age = 0`), say that in the very first sentence of the report.
+
+---
+
+## Addendum 2 (2026-12-30, timing-bug fix after Phase 7 results were seen)
+
+- **The bug:** `evaluate_queries` previously picked the report row using `ti_p = int(round((t_rep - pg.t_min_s) / dt_p))`. Because row `k` averages `[k*dt_p, (k+1)*dt_p)`, rounding could include data from **after** `t - age` (up to `80 s` into the future on the `60 s` commercial-style grid, and up to `5 s` on the `5 s` grid). This violated the no-future-leak rule and affected `as_is`, `shifted`, and `usual` together.
+- **Discovery timing:** Found by an outside audit **after** the initial Phase 7 results (including I-80) had already been computed and viewed.
+- **The fix (nothing else changes):** Pick only a report row completely finished by `t - age`:
+  `ti_p = int(np.floor((t_rep - pg.t_min_s) / dt_p + 1e-9)) - 1`.
+  The same fix is applied in `extra_checks.py` (A5), `run_sparse_i24.py`, and `make_charts.py` (Chart 4). The shift formula stays exactly `c_jam * (age + dt_est)`.
+- **I-80 disclosure:** I-80 was **run blind once, then rerun after this timing fix** solely to remove the bin-completion leak. Previous values are preserved under `before_timing_fix` in each JSON.
+- **Additional extra checks in this rerun:** (1) On the commercial-style grid, an extra sensitivity check shifts by the true age of the finished row's midpoint `c_jam * ((t - row_midpoint) + dt_est)` (does not replace the main result); (2) `extra_checks.py` uses `n_boot = 2000` so Holm–Bonferroni at family `α = 0.05` can resolve `p < 0.00185`.

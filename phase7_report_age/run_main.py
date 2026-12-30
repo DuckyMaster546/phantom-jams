@@ -42,6 +42,15 @@ from phase7_report_age.engine import (
 OUT_DIR = REPO_ROOT / "results" / "phase7"
 
 
+def _load_before_fix(path: Path) -> dict[str, Any] | None:
+    if not path.exists():
+        return None
+    existing = json.loads(path.read_text())
+    if "before_timing_fix" in existing:
+        return existing["before_timing_fix"]
+    return existing
+
+
 def _strip_arrays(res: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in res.items() if k != "_arrays"}
 
@@ -120,10 +129,14 @@ def main() -> None:
     i24_5_20 = i24_cache["grids"]["5s_20m"]
     print(f"[main] Running I-24 Nov 29 report-age suite (500, 1000, 2000 m)...")
     i24_res = _run_suite(i24_5_20, distances_m=(500.0, 1000.0, 2000.0), query_dt_s=20.0, query_dx_m=80.0, seed=42)
+    i24_p = OUT_DIR / "report_age_i24_nov29.json"
+    i24_before = _load_before_fix(i24_p)
     i24_res["dataset"] = "I-24 MOTION WB Nov 29, 2022 (already inspected)"
     i24_res["grid"] = "5s_20m"
     i24_res["fixed_jam_speed_kmh"] = FIXED_JAM_SPEED_KMH
-    (OUT_DIR / "report_age_i24_nov29.json").write_text(json.dumps(i24_res, indent=2) + "\n")
+    if i24_before is not None:
+        i24_res["before_timing_fix"] = i24_before
+    i24_p.write_text(json.dumps(i24_res, indent=2) + "\n")
     print("[main] I-24 500m gone_bad_age_s:", i24_res["gone_bad_age_s"]["500m"], "shift_works:", i24_res["shift_works_ages_s"]["500m"])
     for r in i24_res["distances"]["500m"]:
         ms = r["stats"]["methods"]
@@ -134,30 +147,52 @@ def main() -> None:
     print("[main] Running I-24 commercial-style check (all lanes, 60 s, 800 m)...")
     i24_comm = aggregate_lane_grid(i24_5_20, new_dt_s=60.0, new_dx_m=800.0, average_lanes=True)
     comm_rows = []
+    comm_mid_rows = []
     for age in (0, 60, 120, 180, 300):
         r = evaluate_queries(
             i24_5_20, distance_m=500.0, age_s=float(age),
             jam_speed_kmh=FIXED_JAM_SPEED_KMH, jam_thresh_kmh=20.0,
             query_dt_s=20.0, query_dx_m=80.0, block_s=300.0, n_boot=500, seed=142 + age,
-            report_grids=i24_comm, include_oracle=True,
+            report_grids=i24_comm, include_oracle=True, use_row_midpoint_age=False,
         )
         comm_rows.append(_strip_arrays(r))
         ms = r["stats"]["methods"]
         print(f"  COMM 500m age={age:3d}s n={r['stats']['n_queries']:5d} | as_is={ms['as_is']['mae_kmh']:.2f} sh={ms['shifted']['mae_kmh']:.2f} usual={ms['usual']['mae_kmh']:.2f} own={ms['own_speed']['mae_kmh']:.2f}")
-    (OUT_DIR / "i24_commercial_check.json").write_text(json.dumps({
-        "description": "All 4 WB lanes averaged, 60 s bins, 800 m chunks (matching CIRCLES Table 1 INRIX description)",
+        # Extra sensitivity check: shift by true age of the finished row's midpoint
+        rm = evaluate_queries(
+            i24_5_20, distance_m=500.0, age_s=float(age),
+            jam_speed_kmh=FIXED_JAM_SPEED_KMH, jam_thresh_kmh=20.0,
+            query_dt_s=20.0, query_dx_m=80.0, block_s=300.0, n_boot=500, seed=142 + age,
+            report_grids=i24_comm, include_oracle=True, use_row_midpoint_age=True,
+        )
+        comm_mid_rows.append(_strip_arrays(rm))
+        msm = rm["stats"]["methods"]
+        print(f"  COMM-MID (extra) age={age:3d}s | as_is={msm['as_is']['mae_kmh']:.2f} sh={msm['shifted']['mae_kmh']:.2f}")
+    comm_p = OUT_DIR / "i24_commercial_check.json"
+    comm_before = _load_before_fix(comm_p)
+    comm_out: dict[str, Any] = {
+        "description": "All 4 WB lanes averaged, 60 s bins, 800 m chunks (matching CIRCLES Table 1 INRIX description). Main shift uses preregistered c_jam*(age + dt_est).",
         "rows_500m": comm_rows,
-    }, indent=2) + "\n")
+        "rows_500m_midpoint_age_extra": comm_mid_rows,
+        "midpoint_age_extra_note": "Extra sensitivity check only: shifts by c_jam*((t - row_midpoint) + dt_est). Does not replace main result.",
+    }
+    if comm_before is not None:
+        comm_out["before_timing_fix"] = comm_before
+    comm_p.write_text(json.dumps(comm_out, indent=2) + "\n")
 
     # 2. US-101 Periods 1-3 (already inspected — second check)
     print("[main] Building US-101 1s_10m grids (lanes 1-5, Periods 1-3)...")
     us_grids = build_ngsim_grids(US101_CSV, "us101", lanes=(1, 2, 3, 4, 5), x_min_m=40.0, x_max_m=600.0, dt_s=1.0, dx_m=10.0)
     print("[main] Running US-101 report-age suite (200, 300, 400 m)...")
     us_res = _run_suite(us_grids, distances_m=(200.0, 300.0, 400.0), query_dt_s=10.0, query_dx_m=30.0, seed=242)
+    us_p = OUT_DIR / "report_age_us101.json"
+    us_before = _load_before_fix(us_p)
     us_res["dataset"] = "NGSIM US-101 LA, Periods 1-3 (already inspected — second check)"
     us_res["grid"] = "1s_10m"
     us_res["fixed_jam_speed_kmh"] = FIXED_JAM_SPEED_KMH
-    (OUT_DIR / "report_age_us101.json").write_text(json.dumps(us_res, indent=2) + "\n")
+    if us_before is not None:
+        us_res["before_timing_fix"] = us_before
+    us_p.write_text(json.dumps(us_res, indent=2) + "\n")
     for r in us_res["distances"]["200m"]:
         ms = r["stats"]["methods"]
         if ms:
@@ -170,14 +205,18 @@ def main() -> None:
     i80_grids = build_ngsim_grids(I80_CSV, "i80", lanes=(1, 2, 3, 4, 5, 6), x_min_m=20.0, x_max_m=520.0, dt_s=1.0, dx_m=10.0)
     print("[main] Running I-80 BLIND report-age suite (200, 300, 400 m) — ONCE...")
     i80_res = _run_suite(i80_grids, distances_m=(200.0, 300.0, 400.0), query_dt_s=10.0, query_dx_m=30.0, seed=342)
-    i80_res["dataset"] = "NGSIM I-80 Emeryville, Periods 1-3 (BLIND TEST — run once)"
+    i80_p = OUT_DIR / "report_age_i80_blind.json"
+    i80_before = _load_before_fix(i80_p)
+    i80_res["dataset"] = "NGSIM I-80 Emeryville, Periods 1-3 (run blind once, then rerun after a timing fix)"
     i80_res["grid"] = "1s_10m"
     i80_res["fixed_jam_speed_kmh"] = FIXED_JAM_SPEED_KMH
     # Measure I-80 jam speed STRICTLY AFTER the blind run (never used to tune 20 km/h)
     print("[main] Measuring I-80 wave speed AFTER blind run...")
     i80_wave = _measure_ngsim_wave_speed(i80_grids)
     i80_res["wave_speed_post_blind"] = i80_wave
-    (OUT_DIR / "report_age_i80_blind.json").write_text(json.dumps(i80_res, indent=2) + "\n")
+    if i80_before is not None:
+        i80_res["before_timing_fix"] = i80_before
+    i80_p.write_text(json.dumps(i80_res, indent=2) + "\n")
     print(f"[main] I-80 wave speed (post-blind): mean={i80_wave['mean_kmh']} median={i80_wave['median_kmh']} ({i80_wave['n_detected_neg']}/{i80_wave['n_total']} neg)")
     for r in i80_res["distances"]["200m"]:
         ms = r["stats"]["methods"]

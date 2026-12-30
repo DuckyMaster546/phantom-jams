@@ -160,7 +160,8 @@ def main() -> None:
                 v_all[ok_t] = dist_buf[f][bi][ok_t] / time_buf[f][bi][ok_t]
                 v3 = v_all.reshape(n_lanes, nt, nx)
                 for age in AGES:
-                    tp = q_ti - int(round(age / DT_S))
+                    # Use only report rows completely finished by t - age (row k ends at (k+1)*DT_S)
+                    tp = np.floor((q_ti * DT_S - age) / DT_S + 1e-9).astype(np.int64) - 1
                     sh_xi = q_xit + np.floor(C_JAM_MPS * (age + q_dte) / DX_M).astype(np.int64)
                     inb = (tp >= 0) & (tp < nt) & (sh_xi >= 0) & (sh_xi < nx)
                     if not np.any(inb):
@@ -191,8 +192,11 @@ def main() -> None:
                 "shifted_std": round(float(np.std(s_arr, ddof=1)), 3) if len(s_arr) > 1 else None,
             }
 
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps({
+    before_fix = None
+    if OUT_JSON.exists():
+        prev = json.loads(OUT_JSON.read_text())
+        before_fix = prev.get("before_timing_fix", prev)
+    payload: dict[str, Any] = {
         "caveat": "I-24 tracks are fragmented into pieces (49.3% < 10 s), so a share of tracks is NOT strictly a share of distinct vehicles. Uses fast vectorized causal own-speed arrival estimate (floor 2.0 m/s).",
         "n_draws": N_DRAWS,
         "distance_m": int(DIST_M),
@@ -200,7 +204,11 @@ def main() -> None:
         "ages_s": list(AGES),
         "summary": summary,
         "runtime_s": round(time.time() - t0, 1),
-    }, indent=2) + "\n")
+    }
+    if before_fix is not None:
+        payload["before_timing_fix"] = before_fix
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"[sparse-fast] Saved {OUT_JSON.name} in {time.time()-t0:.1f}s.")
 
 
