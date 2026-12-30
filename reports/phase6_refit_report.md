@@ -50,14 +50,14 @@ Per-lane Period 3 summary for `calibrated_v3` (30 seeds each):
 
 ### Extra Check: 2 km Loop (Not Pass/Fail, 30 Seeds, 50 veh/km)
 
-- `wave_speed_kmh`: **`−120.26 ± 2.23 km/h`** (`30/30` negative, median `−120.41 km/h`).
+- Wave status: **no real wave formed** (near-uniform flow; estimator output `−120.26 km/h` is a near-zero-slope artifact on tiny ripples, not a wave speed).
 - `speed_drop_kmh`: **`6.22 ± 1.57 km/h`** (median **`4.45 km/h`**).
 - `mean_speed_kmh`: **`39.29 ± 0.18 km/h`**.
 - `jam_fraction_pct (< 20 km/h)`: **`0.06%`** (median **`0.00%`**).
 - `collisions_total`: **`0`**.
 - Reference I-24 `2022-11-29` (**already inspected**): `−21.22` to `−18.96 km/h` (`drop = 61.2 km/h`).
 
-**Interpretation:** On the 2 km loop at 50 veh/km, `calibrated_v3` drivers are nearly string-stable — no large stop-and-go jam waves form (`drop = 6.2 km/h`, `<20 km/h = 0.06%`). The estimator's `−120.3 km/h` reading is tracking tiny noise/ripple fluctuations with near-zero lag slope, **not** stop-and-go waves.
+**Interpretation:** On the 2 km loop at 50 veh/km, `calibrated_v3` drivers are nearly string-stable — **no real wave formed** (`drop = 6.2 km/h`, `<20 km/h = 0.06%`).
 
 ---
 
@@ -206,8 +206,8 @@ Since `calibrated_v3` **failed** the pre-registered Period 3 test, **do not repl
 
 - **Tests:** `259 passed in 125.55s` (all 255 prior tests + 4 new tests in `tests/test_phase6_refit.py`).
 - **`scripts/check_paper_numbers.py`:** `OK` (209 mean±CI pairs and 323 table numbers verified against 44 result files).
-- **Free disk space:** `8.5 GiB` available on `/Users/dakshjain/phantom-jams` (above the 3 GB floor).
-- **Hygiene:** zero `/Users/dakshjain` paths in any new/committed file; largest new file is `idm_calibrated_v3.json` (`459 KB`); figure is `257 KB`; no raw data or Parquet files staged.
+- **Free disk space:** `8.5 GiB` available on the project volume (above the 3 GB floor).
+- **Hygiene:** zero local home-folder paths in any new/committed file; largest new file is `idm_calibrated_v3.json` (`459 KB`); figure is `257 KB`; no raw data or Parquet files staged.
 - **Branch commits (`feat/phase6-refit`):**
   - `bd09667` `docs: commit pre-registered REFIT_PLAN.md before any Milestone 3 fitting`
   - `8d35f20` `feat: add calibrated_v3 driver option, section replay, and P1-P2 refit`
@@ -215,7 +215,7 @@ Since `calibrated_v3` **failed** the pre-registered Period 3 test, **do not repl
 
 - **Skipped / surprising items:**
   - Period 3 `wave_speed` and `slowdown_size` failed, so Period 3 was **not** adjusted or rerun.
-  - `calibrated_v3` on the 2 km loop produced almost no stop-and-go waves (`drop = 6.2 km/h`, `<20 km/h = 0.06%`), so the `−120.3 km/h` output is a near-zero-slope artifact on tiny ripples, not a real backward jam wave.
+  - `calibrated_v3` on the 2 km loop produced **no real wave formed** (`drop = 6.2 km/h`, `<20 km/h = 0.06%`).
   - `calibrated_v3` with `cutins_enabled=True` raises `NotImplementedError` rather than silently misaligning per-car lengths.
   - `current_calibrated` produced `56` collisions across 100 P1–P2 section-replay runs (mostly extreme tail drivers in the unshrunk bank), whereas every shrunk candidate (`alpha ≥ 0.25`) produced `0` collisions on both P1–P2 and Period 3.
   - `paper/phantom_jams.pdf` remains out of date (no `pdflatex` installed locally; untouched in this milestone).

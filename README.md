@@ -16,7 +16,7 @@ A US-101-calibrated traffic simulator that tests whether a small share of cloud-
 
 I'm a CS&E student at UCLA. I started this project because of stop-and-go traffic on the 405 and 101, where cars slow to a crawl and then speed up again with no crash or exit in sight. Those are phantom jams. The idea I wanted to test is simple: if a few self-driving cars can see slow traffic ahead and ease off early, maybe they can stop those waves from forming for everyone behind them.
 
-**Short answer, in simulation:** on my most realistic road, a 2-lane bottleneck whose queue grows at the same rate as real US-101, putting **10% Cloud Look-Ahead AVs** into traffic adds **`+74.5 ± 48.5 veh/h`** of throughput and halves the worst upstream slowdown, from **`32.2 → 15.2 km/h`**. The gain still holds with a **10 s cloud delay** and with **30% of updates dropped**, and there were **0 collisions** across all runs.
+**Short answer, in simulation:** on my most realistic road, a 2-lane bottleneck whose queue grows at the same rate as real US-101 (though traffic there is much lighter than real US-101, about 87 vs 31 km/h average), putting **10% Cloud Look-Ahead AVs** into traffic adds **`+74.5 ± 48.5 veh/h`** of throughput and halves the worst upstream slowdown, from **`32.2 → 15.2 km/h`**. The gain still holds with a **10 s cloud delay** and with **30% of updates dropped**, and there were **0 collisions** across all runs.
 
 > **What this does and doesn't prove**
 > - This is **simulation only**. There are no real AVs and no field test.
@@ -91,6 +91,14 @@ On clean ring roads with hand-set drivers, the AVs looked very effective.
 
 *Reproduce: `python phase5_trajectories/phase5f_phase4_30seed.py`*
 
+### Step 7: Refitting the drivers on a short open section (inconclusive)
+
+**What I tried:** I refit the driver model (`calibrated_v3`) using only US-101 Periods 1 and 2, real individual car lengths, sensible parameter bounds, and shrinkage toward the typical driver. Then I scored it once on Period 3 using a single-lane open-section replay.
+
+**What happened:** It passed **2 of 4** rules: **0 collisions**, and spacing error improved to **`6.35 m`** (`−22.2%` vs old defaults `8.17 m`; random-draw spacing error fell from `11.86 m` to **`6.45 m`**). It failed wave speed (mean `−5.32 km/h`, median run `−15.87 km/h`) and slowdown size (`43.9` vs real `31.2 km/h`). On the 2 km loop at 50 veh/km, **no real wave formed** (`drop = 6.2 km/h`, `<20 km/h = 0.06%`).
+
+**Why honestly:** For crash safety, the test road skipped about half of the cars that merge in mid-section (47–55% in Period 3) while still removing nearly all cars that left. Traffic thinned out in the middle (`51.3` vs real `30.3 km/h`), so even real jams faded — the same flaw hit old defaults and current drivers too. **So the test can't tell us whether the new drivers are good or bad.** Existing defaults stay unchanged. See [`reports/phase6_refit_report.md`](reports/phase6_refit_report.md).
+
 ---
 
 ## Summary Results
@@ -110,7 +118,7 @@ All values are mean ± 95% CI over 30 paired seeds, with 0 collisions. Throughpu
 
 ## What's Next: I-24 MOTION
 
-Access to Vanderbilt's **I-24 MOTION** multi-lane trajectory dataset has been approved. Milestone 1 of Phase 6 ([`phase6_i24/`](phase6_i24/), [`reports/i24_data_audit.md`](reports/i24_data_audit.md)) streams westbound trajectories from Tuesday **Nov 29, 2022** (06:00–10:00 `America/Chicago`) directly out of the 5.5 GB zip archive into a local Parquet cache, audits track quality and camera gaps, builds Edie space-time speed fields, and runs the unmodified `measure_waves()` function on each well-covered stretch (excluding the Pole 25 outage near mile 61.22).
+Access to Vanderbilt's **I-24 MOTION** multi-lane trajectory dataset has been approved. Milestone 1 of Phase 6 ([`phase6_i24/`](phase6_i24/), [`reports/i24_data_audit.md`](reports/i24_data_audit.md)) streams westbound trajectories from Tuesday **Nov 29, 2022** (06:00–10:00 `America/Chicago`) directly out of the 5.5 GB zip archive into a local Parquet cache, audits track quality and camera gaps, and builds Edie space-time speed fields (excluding the Pole 25 outage near mile 61.22). **The final wave speeds reported below come from the new unbiased integer-lag estimator** ([`phase6_i24/wave_estimator.py`](phase6_i24/wave_estimator.py)), which replaced `measure_waves()` after we found bias in the old method.
 
 On one real morning (**Nov 29, 2022**, 06:38–09:03 CST, 145 min), clear backward-moving waves appear across all four lanes (`results/phase6_i24/timespace_2022-11-29.png`). Using the unbiased integer-lag estimator (`phase6_i24/wave_estimator.py`, `d in [300, 1200] m`), wave speeds are **`−18.96` to `−21.22 km/h`** across all 4 lanes, both stretches, and all 3 grids (`1s/10m`, `5s/20m`, and `5s/50m` agree within `0.04–0.28 km/h`). That matches real US-101 Period 3 (**`−19.92 ± 1.35 km/h`**), while the calibrated US-101 simulator is **`−16.61 ± 0.42 km/h`** (16.65% slower). Track quality limits are also clear: **49.3%** of WB tracks are shorter than 10 s, **3.4%** of rows fall outside lanes 1–4, and **24.4%** (`142,137`) of tracks overlap another same-lane track at least once (corrected rear-bumper overlap formula). This is one morning only — not yet generalized across the other 9 days.
 
