@@ -20,6 +20,7 @@ I'm a CS&E student at UCLA. I started this project because of stop-and-go traffi
 
 > **What this does and doesn't prove**
 > - This is **simulation only**. There are no real AVs and no field test.
+> - **The 2-lane headline is mild congestion, not large sustained waves:** without AVs, mean speed is `87.4 km/h` over 3 km (`79.5 km/h` on the 560 m merge window), median time below `20 km/h` is `0.0%` (mean `1.2%` / `5.1%` vs. `18.2%` on US-101 and `19.1%` on I-24), and clean backward waves (`R² ≥ 0.5`) appear on only `1/30` seeds over 3 km (`7/30` over 560 m). The `+74.5 ± 48.5 veh/h` result shows a throughput gain in mild congestion, not proof of removing large stop-and-go waves.
 > - All calibration and validation come from **one corridor and one dataset** (NGSIM US-101).
 > - **2% and 5% AVs do not move throughput** on the realistic road. It takes at least 10%.
 > - My cut-in-defended controller, **Resilient Cloud, fails in multi-lane traffic**, because normal lane changes look like cut-ins.
