@@ -73,19 +73,16 @@ Outputs:
 
 ## I-24 MOTION access
 
-I-24 MOTION is the planned out-of-sample dataset. Its official documentation
-(`I24-MOTION/I24M_documentation`) says the data are free to download from
-https://i24motion.org and includes a data use agreement that applies "by
-acquiring and using" the data. The official tutorial
-(`I24-MOTION/data_tutorial`) says: "You will need to download the data file
-from i24motion.org/data using your account credentials." The GitHub
-organization page says to use the project website for data download.
+Access to I-24 MOTION (https://i24motion.org) has been approved for the
+repository owner. Milestone 1 of Phase 6 lives in `phase6_i24/`: it streams
+westbound I-24 MOTION v1.x trajectories directly from the per-day zip archive
+into a local Parquet cache outside the repo, audits track quality and camera
+gaps, builds Edie space-time speed fields, and runs `measure_waves()` unmodified.
+See [`docs/DATA_SOURCES.md`](../docs/DATA_SOURCES.md) for data use terms and
+the required Gloudemans et al. (2023) citation.
 
-From this environment, `https://i24motion.org/` and
-`https://i24motion.org/data` returned an HTTP 200 page titled
-"Request Rejected", so the download page itself could not be inspected.
-No anonymous trajectory download was found on the I-24 MOTION GitHub
-organization. No account was created and no agreement was accepted.
+Note: the CIRCLES 100-CAV experiment on I-24 took place November 14–18, 2022,
+before the released November 21–December 2, 2022 dataset window.
 
 ---
 
@@ -201,6 +198,8 @@ Both real highway trajectories (smoothed at `T = 1.0 s`) and simulated 10 Hz tra
 **Why the 50 veh/km numbers differed between PR #20 and PR #21:** PR #21's tables showed the space-time grid mean speed, while PR #20 showed the vehicle-weighted `SimResult` mean speed. In stop-and-go traffic cars spend more time inside the slow jams, so the vehicle average (27.65 km/h for old defaults, seeds 42–51) is much lower than the average over road cells (52.1 km/h). Hard brakes differed because they are counted over the scored window: PR #20 scored 220 s (`t` in [200, 420] s) and PR #21 scored 400 s (`t` in [200, 600] s), and calibrated drivers brake hard much more often later in the run. With the canonical window, the new scripts reproduce PR #20 exactly on seeds 42–51: old defaults 27.65 km/h and 363.7 hard brakes, calibrated 31.16 km/h and 57.2 hard brakes. (The committed PR #20 JSON lists 56.4 calibrated hard brakes; rerunning `calibrate_idm.py`'s own check on the committed fitted drivers gives 57.2.)
 
 ### Real US-101 vs Simulator wave table (space-time grid metrics; 30 paired seeds 42–71; sim: 3,600 s runs, `t` in [200, 3,600] s scored)
+
+> **Correction (Phase 6, Milestone 1B — wave-speed column *superseded*):** The `Wave speed` column below was produced by the biased `measure_waves()` estimator (9/30 within `1 km/h` on synthetic tests; max error `11.25 km/h`). The unbiased integer-lag estimator (`phase6_i24/wave_estimator.py`; 30/30 within `1 km/h`, max error `0.33 km/h`) gives: real US-101 Period 3 **`−19.92 ± 1.35 km/h`**, real US-101 all 15 lane-periods **`−20.56 ± 0.94 km/h`**, calibrated sim (50 veh/km) **`−16.61 ± 0.42 km/h`** (**16.65% slower** — the 4% match does not hold), and default sim (50 veh/km) **`−10.93 ± 0.04 km/h`** (45.15% slower). See [`docs/WAVE_SPEED_CORRECTION.md`](../docs/WAVE_SPEED_CORRECTION.md). The old values below are kept only to reproduce Phase 5.
 
 | Source | Density (veh/km) | Grid mean speed (km/h) | Speed std (km/h) | Speed drop p90−p10 (km/h) | Jam `<20 km/h` (%) | Waves detected | Wave speed (km/h, mean ± 95% CI) | Period, diagnostic (s, mean ± 95% CI) | Cycles (mean ± 95% CI) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

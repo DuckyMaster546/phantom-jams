@@ -50,11 +50,11 @@ On clean ring roads with hand-set drivers, the AVs looked very effective.
 
 *Figures: [smoothing before/after](phase5_trajectories/figures/ngsim_smoothing_before_after.png) · [IDM calibration fit](phase5_trajectories/figures/idm_calibration_fit.png) · Reproduce: `python phase5_trajectories/loader.py && python phase5_trajectories/calibrate_idm.py`*
 
-### Step 3: Wave speed matched reality, but the ring made jams about twice as big
+### Step 3: My first wave-speed check looked great, then I caught a bias in my own estimator
 
-**What I tried:** I checked whether the calibrated drivers reproduce real US-101 jams on a 2 km ring road.
+**What I tried:** I checked whether the calibrated drivers reproduce real US-101 jams on a 2 km ring road. At first, `measure_waves()` reported a match within 4% (**`−15.96 ± 0.42`** vs. **`−15.40 ± 1.47 km/h`**).
 
-**What I realized:** The speed of the backward-moving wave matched real US-101 within 4% (**`−15.96 ± 0.42`** vs. **`−15.40 ± 1.47 km/h`**). But the size of the speed drops was about **2.13×** too big. To find out why, I replayed 20 simulated followers behind real US-101 leaders on a straight open road. There, the overshoot dropped to **1.13×**. So most of the exaggeration came from the closed loop itself, not from the driver model. The same replays also showed a null result: on short open-road platoons there was no growing bottleneck wave, and the AVs did not damp anything.
+**What I realized:** When I tested `measure_waves()` on synthetic traffic with a known `−20.0 km/h` wave, fixed slow zones and noise pulled it toward grid-aligned speeds like `−12.75`, `−15.25`, and `−16.0 km/h` (**9/30** cases within `1 km/h`, max error **`11.25 km/h`**). I rebuilt the estimator in [`phase6_i24/wave_estimator.py`](phase6_i24/wave_estimator.py) (per-location demeaning, integer cell separations, zero spatial interpolation, block bootstrap CI; **30/30** within `1 km/h`, max error **`0.33 km/h`**). **With the unbiased estimator, the 4% match went away:** real US-101 Period 3 travels backward at **`−19.92 ± 1.35 km/h`**, while my calibrated ring is **`−16.61 ± 0.42 km/h`** (**16.65% slower**; default drivers are **`−10.93 ± 0.04 km/h`**, 45.15% slower). The speed drops on the ring are also about **2.13×** too big (**65.2** vs. **30.6 km/h**); replaying 20 simulated followers behind real US-101 leaders on an open road cut that overshoot to **1.13×**, and showed no AV damping on short platoons. See [`docs/WAVE_SPEED_CORRECTION.md`](docs/WAVE_SPEED_CORRECTION.md).
 
 *Figures: [real vs. simulated waves](phase5_trajectories/figures/wave_validation_spacetime.png) · [open-road replay](phase5_trajectories/figures/open_road_replay.png) · Reproduce: `python phase5_trajectories/wave_validation.py && python phase5_trajectories/open_road_replay.py`*
 
@@ -62,7 +62,7 @@ On clean ring roads with hand-set drivers, the AVs looked very effective.
 
 **What I tried:** I built a 5 km, 1-lane road with an on-ramp so there would be a real growing jam for the AVs to smooth. At 10% AV, Cloud Look-Ahead gained **`+265.5 ± 43.9 veh/h`**.
 
-**What I realized:** When I compared the all-human queue against real US-101 data near the Ventura Blvd on-ramp, the simulated queue grew much faster: **`+2.94 ± 0.43 km/h`** on the matched 560 m window and **`+10.44 ± 0.40 km/h`** over the full 3 km, versus **`+0.52` to `+1.21 km/h`** on real US-101. Forcing all that traffic into one lane with no way around is a harsh stress test. I now report the `+265.5` result only as a stress test, not as the headline. The wave speed itself did match (**`−12.43 ± 0.62`** vs. **`−12.28 ± 2.70 km/h`**).
+**What I realized:** When I compared the all-human queue against real US-101 data near the Ventura Blvd on-ramp, the simulated queue grew much faster: **`+2.94 ± 0.43 km/h`** on the matched 560 m window and **`+10.44 ± 0.40 km/h`** over the full 3 km, versus **`+0.52` to `+1.21 km/h`** on real US-101. Forcing all that traffic into one lane with no way around is a harsh stress test. I now report the `+265.5` result only as a stress test, not as the headline. Earlier, `measure_waves()` also made the 1-lane wave speed look like a match (**`−12.43 ± 0.62`** vs. **`−12.28 ± 2.70 km/h`**); with the unbiased estimator on the congested 560 m window, the 1-lane wave is **`−16.93 ± 1.76 km/h`** vs. real US-101 all-15-lane-periods **`−20.56 ± 0.94 km/h`** (still ~18% slower).
 
 *Figures: [1-lane bottleneck](phase5_trajectories/figures/open_road_bottleneck.png) · [US-101 sanity check](results/phase5/bottleneck_us101_sanity.png) · Reproduce: `python phase5_trajectories/open_road_bottleneck.py && python phase5_trajectories/bottleneck_robustness.py && python phase5_trajectories/bottleneck_us101_sanity.py`*
 
@@ -109,9 +109,13 @@ All values are mean ± 95% CI over 30 paired seeds, with 0 collisions. Throughpu
 
 ## What's Next: I-24 MOTION
 
-Next, I'm validating on I-24 MOTION (Nashville, multi-lane) to test whether the calibration holds on a second corridor and to measure real lane-change and cut-in behavior for the multi-lane cut-in problem.
+Access to Vanderbilt's **I-24 MOTION** multi-lane trajectory dataset has been approved. Milestone 1 of Phase 6 ([`phase6_i24/`](phase6_i24/), [`reports/i24_data_audit.md`](reports/i24_data_audit.md)) streams westbound trajectories from Tuesday **Nov 29, 2022** (06:00–10:00 `America/Chicago`) directly out of the 5.5 GB zip archive into a local Parquet cache, audits track quality and camera gaps, builds Edie space-time speed fields, and runs the unmodified `measure_waves()` function on each well-covered stretch (excluding the Pole 25 outage near mile 61.22).
 
-I've requested access to Vanderbilt's **I-24 MOTION** multi-lane trajectory dataset, and approval is still pending. A loader stub with the same interface as the NGSIM loader is ready in [`scripts/i24_loader.py`](scripts/i24_loader.py). If the released data includes the 2022 CIRCLES field test on I-24, I'd also like to compare my simulated AV effect with a real one.
+On one real morning (**Nov 29, 2022**, 06:38–09:03 CST, 145 min), clear backward-moving waves appear across all four lanes (`results/phase6_i24/timespace_2022-11-29.png`). Using the unbiased integer-lag estimator (`phase6_i24/wave_estimator.py`, `d in [300, 1200] m`), wave speeds are **`−18.96` to `−21.22 km/h`** across all 4 lanes, both stretches, and all 3 grids (`1s/10m`, `5s/20m`, and `5s/50m` agree within `0.04–0.28 km/h`). That matches real US-101 Period 3 (**`−19.92 ± 1.35 km/h`**), while the calibrated US-101 simulator is **`−16.61 ± 0.42 km/h`** (16.65% slower). Track quality limits are also clear: **49.3%** of WB tracks are shorter than 10 s, **3.4%** of rows fall outside lanes 1–4, and **24.4%** (`142,137`) of tracks overlap another same-lane track at least once (corrected rear-bumper overlap formula). This is one morning only — not yet generalized across the other 9 days.
+
+Note: the CIRCLES 100-CAV field test ran **Nov 14–18, 2022**, before the released Nov 21–Dec 2, 2022 window, so these released days do **not** include the CIRCLES experiment.
+
+Still unknown (later milestones): multi-day wave ranking across all 10 released days, whether enough clean leader-follower pairs survive the track overlaps for IDM recalibration, and how much stop-and-go a realistic 10% connected-AV system can remove on real I-24 mornings. See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) for terms and the required Gloudemans et al. (2023) citation.
 
 Other open work: telling a dangerous cut-in apart from a normal lane change in multi-lane traffic, for example by combining headway and closing speed with per-vehicle cooldowns.
 
