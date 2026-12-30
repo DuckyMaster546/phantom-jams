@@ -21,11 +21,11 @@
 - **4. Core New Question: Does Traffic Data Go Bad Before You Reach the Jam? (Phase 7)**
   - Pre-registered plan & causal no-future-leak rule (`docs/REPORT_AGE_PLAN.md`, 2026-12-30 addendum)
   - Four methods: `as_is`, causal `shifted` (`20 km/h` fixed), causal `usual` (past 15 min), `own_speed`; separate `shifted_oracle` upper limit
-  - Main result (`results/phase7/chart1_error_vs_age_500m.png`): I-24 Nov 29 `500 m` goes bad at `60 s`; causal shift helps at `0–60 s` (`−0.67` to `−0.92 km/h`) and `300 s` (`−1.04`), **fails** at `120 s` (`−0.60`, n.s.) and `180 s` (`−0.32`, n.s.); causal `usual` (`17.61`) beats both at `180 s` — even oracle (`17.81`) trails `usual`
-  - Commercial-style surprise (`results/phase7/i24_commercial_check.json`): all 4 lanes, `60 s`, `800 m` (matching CIRCLES Table 1) turns shift into a clear winner at `60–300 s` (`−1.83 km/h` at 3 min, `−2.73 km/h` at 5 min)
-  - Three-city comparison (`results/phase7/chart2_three_cities.png`): US-101 goes bad at `10 s`, blind I-80 at `0 s`; ages `≥ 60 s` 100% dropped on short California sections; post-blind I-80 jam speed median `−18.95 km/h`
+  - Main result after timing fix (`results/phase7/chart1_error_vs_age_500m.png`, strictly finished bins only): I-24 Nov 29 `500 m` goes bad at `60 s`; causal shift helps at `0–120 s` (`−0.68` to `−1.14 km/h`), **fails** at `180 s` (`−0.32`, n.s.) and `300 s` (`−1.02 [−2.02, +0.01]`, n.s.); causal `usual` (`17.61`) beats both at `180 s` — even oracle (`17.72`) trails `usual`
+  - Commercial-style result after timing fix (`results/phase7/i24_commercial_check.json`): all 4 lanes, `60 s`, `800 m` (matching CIRCLES Table 1) turns shift into a clear winner at **all ages `0–300 s`** (`−2.10 [−2.78, −1.35]` at 3 min, `−2.26 [−3.27, −1.17]` at 5 min; midpoint-age extra: `−2.63` at 3 min, `−2.82` at 5 min)
+  - Three-city comparison (`results/phase7/chart2_three_cities.png`): US-101 goes bad at `10 s`, I-80 (**run blind once, then rerun after a timing fix**) at `0 s`; ages `≥ 60 s` 100% dropped on short California sections; post-blind I-80 jam speed median `−18.95 km/h`
   - Visual intuition (`results/phase7/chart4_real_vs_3min.png`): real road vs 3-min-old report
-  - Extra checks (`reports/phase7_extra_checks.md`, `extra_{a,b,c,d}_*.png`): A1–A5 pass exact; C13 spatial averaging `100 → 800 m` explains why shift jumps from `−0.47` to `−2.07 km/h`; C17 frozen blend (`0.45` shifted + `0.55` usual) beats every single method on I-24 (`15.21`), US-101 (`8.99`), and blind I-80 (`7.00`); B8 entering-jam gain `−4.86 km/h` vs free-flow `+0.32` and lane 4 `+1.32`
+  - Extra checks (`reports/phase7_extra_checks.md`, `n_boot = 2000`): 5 tests survive Holm–Bonferroni at `α = 0.05` (`C13_dx_800m`, `C12_dt_120s`, `B11_impute_worst`, `A3_wrong_direction`, `B6_c_28`); C17 blend weight was picked on I-24 (in-sample, not a fair test), and its I-80 score (`n = 112`) is a hint, not a result (`7.62 [6.45, 8.85]`)
 
 - **5. Related Work (Proper Credit)**
   - Treiber & Helbing (2002), Adaptive Smoothing Method (ASM): shifting along characteristic wave speed (`~−15 to −20 km/h`)
@@ -36,10 +36,10 @@
 
 - **6. Limits & How This Could Still Be Wrong**
   - Only one I-24 morning (`Nov 29, 2022`); Nov 30 blind zip unavailable
-  - Fine-grid shifting failed when missing cells were imputed worst-case (`+9.88 km/h` worse) and flipped sign without Lane 1 (`+0.41`)
+  - Fine-grid shifting failed when missing cells were imputed worst-case (`+10.03 km/h` worse, Holm `p = 0.013`) and flipped sign without Lane 1 (`+0.39`)
   - Short California sections (`500–560 m`) cannot test ages `≥ 60 s`
   - I-24 tracks are fragmented (`49.3% < 10 s`, `24.4%` overlap), so track share ≠ distinct vehicle share
-  - Holm–Bonferroni correction across 27 extra tests leaves `0` passing at `n_boot = 300` (`min p = 0.00332 > 0.00185`)
+  - Timing-bug rerun disclosed (`docs/REPORT_AGE_PLAN.md` Addendum 2): I-80 was run blind once, then rerun after fixing report-bin completion; `C17` I-24 weight is in-sample and I-80 `n = 112` is a hint only
   - Simulation headline is mild congestion with simplified lanes/controllers; `paper/phantom_jams.pdf` needs LaTeX rebuild once user finishes editing `.tex`
 
 - **7. Conclusion**

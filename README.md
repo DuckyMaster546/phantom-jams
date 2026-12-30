@@ -130,6 +130,19 @@ Other open work: telling a dangerous cut-in apart from a normal lane change in m
 
 ---
 
+## Final Step (Phase 7): Does Traffic Data Go Bad Before You Reach the Jam?
+
+Real jams move backward at about `20 km/h`, so a traffic report that is a few minutes old points to the wrong spot on the road. I tested whether shifting delayed reports backward at a fixed `20 km/h` (using only data already finished by `t - age`, after fixing a bin-rounding bug) helps predict the speed a car will actually meet ahead.
+
+- **On a fine single-lane I-24 map** (`500 m` ahead, `5 s × 20 m`), raw reports go bad after **`60 seconds`**. The causal `20 km/h` shift helps at `0–120 s` (`−0.68` to `−1.14 km/h`), **but fails at `3 minutes`** (`19.11` vs `19.43 km/h`, CI crosses zero) **and `5 minutes`** (`20.06` vs `21.09`, CI barely crosses zero). At `3 minutes`, the past 15-minute usual speed (`17.61 km/h`) beats both.
+- **On commercial-style smoothed reports** (all 4 lanes, `60 s`, `800 m`), the exact same `20 km/h` shift clearly **wins at every age from `0` to `300 s`** (`16.23` vs `18.33 km/h` at 3 min; `17.24` vs `19.49 km/h` at 5 min). Averaging out lane-level noise is what makes the shift work.
+- **What did not work:** fine-grid shifting hurts in Lane 4 (`+1.33 km/h`), flips sign if you drop Lane 1 (`+0.39`), breaks if missing shifted cells are scored worst-case (`+10.03 km/h`), and did not beat `as_is` on MAE on the short California camera sections (US-101 and I-80 — `I-80` was run blind once, then rerun after the timing fix). Those `500–560 m` sections also cannot test reports older than about `30 s`.
+- **Altamont Pass (I-205 → I-580, Dec 7–11, 2026):** `67.0%` of 5-minute sensor data is actually measured (`WB 69.0%`, `EB 65.1%`), far more than LA/OC freeways (`0.0–43.3%`).
+
+See [`reports/phase7_report.md`](reports/phase7_report.md), [`reports/phase7_extra_checks.md`](reports/phase7_extra_checks.md), and [`docs/PAPER_OUTLINE.md`](docs/PAPER_OUTLINE.md).
+
+---
+
 ## Quickstart and Reproducibility
 
 ```bash
