@@ -265,8 +265,8 @@ We report four negative findings and five methodological limitations plainly:
 Three concrete next steps address the limitations above:
 \begin{itemize}
   \item \textbf{Multi-lane cut-in discrimination:} Replace single-threshold gap-drop detection with joint headway and closing-speed filtering plus per-vehicle cooldowns so benign lane changes do not re-arm defensive braking.
-  \item \textbf{Second-corridor validation on I-24 MOTION:} Access to Vanderbilt's multi-mile, multi-lane I-24 MOTION trajectory dataset (Nashville, TN) has been requested and is pending approval. Once available, we will test whether our US-101-calibrated driver bank generalizes to a second corridor and measure empirical lane-change and cut-in rates directly (via a standardized loader interface in \texttt{scripts/i24\_loader.py}).
-  \item \textbf{Field AV comparison:} Because I-24 hosted the CIRCLES 100-CAV field experiment~\cite{lee2024}, if released trajectories include CAV-active periods, we will compare simulated Cloud Look-Ahead damping directly against empirical field outcomes.
+  \item \textbf{Second-corridor validation on I-24 MOTION:} We now have access to Vanderbilt's I-24 MOTION trajectories and have measured backward jam speeds on one westbound morning (Nov 29, 2022; Phase 6 in the repository). Remaining work is to repeat this on more days and to test whether the US-101-calibrated driver bank generalizes to I-24.
+  \item \textbf{Field AV comparison:} The released I-24 MOTION days (Nov 21--Dec 2, 2022) do not overlap the CIRCLES 100-CAV experiment~\cite{lee2024} (Nov 14--18, 2022). If the trajectories from that experiment are released, we will compare simulated Cloud Look-Ahead damping with the field data.
 \end{itemize}
 
 \section{Reproducibility}

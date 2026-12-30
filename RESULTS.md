@@ -100,3 +100,22 @@ We promoted the US-101-matched **2-lane MOBIL bottleneck** (1,650 veh/h/lane + 4
 - **Key figures:** [2-lane realistic bottleneck robustness sweep](results/phase5f/bottleneck_2lane_robustness.png) · [Phase 4 3-lane 30-seed rerun](results/phase5f/phase4_30seed.png)
 - **Reproduce Part 1 (2-lane robustness sweep):** `python phase5_trajectories/phase5f_2lane_robustness.py`
 - **Reproduce Part 2 (Phase 4 3-lane 30-seed rerun):** `python phase5_trajectories/phase5f_phase4_30seed.py`
+
+---
+
+## 11. Phase 6 — I-24 MOTION, a Better Wave-Speed Tool, and an Inconclusive Refit
+
+We measured jam speed on real I-24 MOTION trajectories (westbound, Nov 29, 2022, one morning) and found that the old `measure_waves()` tool was biased. The replacement (`phase6_i24/wave_estimator.py`) recovered **30/30** synthetic waves within `1 km/h` (max error `0.33 km/h`), versus **9/30** for the old one (max error `11.25 km/h`). With it, real I-24 jams move backward at **18.96 to 21.22 km/h**, real US-101 Period 3 at **19.92 ± 1.35 km/h**, and our calibrated simulator at **16.61 ± 0.42 km/h** (about 17% too slow). We then refit the drivers (`calibrated_v3`) with rules written in advance. They passed **2 of 4** rules, but the replay road skipped 47–55% of mid-section merges, so the test is **inconclusive** and the default drivers did not change.
+
+- **Key figures:** [I-24 space-time map](results/phase6_i24/timespace_2022-11-29.png) · [Section replay comparison](results/phase6_i24/p3_section_replay_compare.png)
+- **Details:** [`docs/WAVE_SPEED_CORRECTION.md`](docs/WAVE_SPEED_CORRECTION.md) · [`reports/i24_data_audit.md`](reports/i24_data_audit.md) · [`reports/phase6_refit_report.md`](reports/phase6_refit_report.md)
+
+---
+
+## 12. Phase 7 — How Old Can a Traffic Report Get?
+
+We asked whether sliding a delayed report backward at a fixed `20 km/h` predicts the speed a car will meet 500 m ahead better than using the report as is. The plan was written before the first run. **Main test (single lane, `5 s × 20 m`, I-24):** the raw report stops being the clear best choice at `60 s`. Sliding helps at 0–120 s and does not clearly help at 180 s (`19.11` vs `19.43 km/h`) or 300 s. At 180 s the past 15-minute average is best (`17.61 km/h`). **Second test (all lanes, `60 s × 800 m`, built to look like a commercial feed):** sliding wins at every age from 0 to 300 s (`16.23` vs `18.33 km/h` at 180 s, difference `−2.10`, 95% CI `[−2.78, −1.35]`). On the short US-101 and I-80 recordings it gave no clear improvement, and only ages up to 30 s could be tested. A timing bug that let reports include slightly newer data was found after the first run. Everything was rerun, both sets of numbers are saved, and I-80 was therefore run twice. On the Altamont Pass (I-205 and I-580), **67.0%** of 5-minute sensor data is really measured, against 0.0–43.3% on the LA and Orange County freeways in Phase 1. This is one I-24 morning only.
+
+- **Key figures:** [Error vs. report age](results/phase7/chart1_error_vs_age_500m.png) · [Three roads](results/phase7/chart2_three_cities.png) · [Altamont coverage](results/phase7/chart3_altamont_coverage.png)
+- **Details:** [`docs/REPORT_AGE_PLAN.md`](docs/REPORT_AGE_PLAN.md) · [`reports/phase7_report.md`](reports/phase7_report.md) · [`reports/phase7_extra_checks.md`](reports/phase7_extra_checks.md)
+- **Reproduce:** `python phase7_report_age/run_main.py && python phase7_report_age/extra_checks.py`
