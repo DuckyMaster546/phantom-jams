@@ -1,5 +1,7 @@
 # Phase 5 — real trajectory data (Milestone 1: data loader)
 
+> Wave speeds from the old measure_waves() tool on this page are superseded. See ../docs/WAVE_SPEED_CORRECTION.md.
+
 This folder loads the public NGSIM US-101 vehicle trajectories so later
 milestones can calibrate the human-driver model on real car-following.
 

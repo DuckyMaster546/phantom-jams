@@ -40,7 +40,7 @@
   - Short California sections (`500–560 m`) cannot test ages `≥ 60 s`
   - I-24 tracks are fragmented (`49.3% < 10 s`, `24.4%` overlap), so track share ≠ distinct vehicle share
   - Timing-bug rerun disclosed (`docs/REPORT_AGE_PLAN.md` Addendum 2): I-80 was run blind once, then rerun after fixing report-bin completion; `C17` I-24 weight is in-sample and I-80 `n = 112` is a hint only
-  - Simulation headline is mild congestion with simplified lanes/controllers; `paper/phantom_jams.pdf` needs LaTeX rebuild once user finishes editing `.tex`
+  - Simulation headline is mild congestion with simplified lanes/controllers; `paper/phantom_jams.pdf` was rebuilt on 2026-12-30
 
 - **7. Conclusion**
   - Short, plain-English summary combining the simulation lesson, the sensor-reality check, and the report-age lesson (smooth first, then shift, and blend with recent usual speed)
