@@ -1,0 +1,546 @@
+{
+  "caveat": "I-24 tracks are fragmented into pieces (49.3% < 10 s), so a share of tracks is NOT strictly a share of distinct vehicles. Uses fast vectorized causal own-speed arrival estimate (floor 2.0 m/s).",
+  "n_draws": 30,
+  "distance_m": 500,
+  "fracs": [
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "ages_s": [
+    0,
+    30,
+    60,
+    120,
+    180,
+    300
+  ],
+  "summary": {
+    "1pct": {
+      "0s": {
+        "n_draws": 30,
+        "mean_n_queries": 212.8,
+        "as_is_mean": 10.318,
+        "as_is_std": 0.907,
+        "shifted_mean": 10.317,
+        "shifted_std": 0.954
+      },
+      "30s": {
+        "n_draws": 30,
+        "mean_n_queries": 40.2,
+        "as_is_mean": 15.605,
+        "as_is_std": 2.332,
+        "shifted_mean": 14.185,
+        "shifted_std": 2.082
+      },
+      "60s": {
+        "n_draws": 30,
+        "mean_n_queries": 38.2,
+        "as_is_mean": 15.893,
+        "as_is_std": 1.951,
+        "shifted_mean": 15.373,
+        "shifted_std": 2.112
+      },
+      "120s": {
+        "n_draws": 30,
+        "mean_n_queries": 36.3,
+        "as_is_mean": 17.907,
+        "as_is_std": 2.667,
+        "shifted_mean": 18.106,
+        "shifted_std": 2.722
+      },
+      "180s": {
+        "n_draws": 30,
+        "mean_n_queries": 33.9,
+        "as_is_mean": 18.573,
+        "as_is_std": 3.845,
+        "shifted_mean": 18.782,
+        "shifted_std": 3.564
+      },
+      "300s": {
+        "n_draws": 30,
+        "mean_n_queries": 26.0,
+        "as_is_mean": 20.613,
+        "as_is_std": 2.829,
+        "shifted_mean": 19.242,
+        "shifted_std": 3.738
+      }
+    },
+    "2pct": {
+      "0s": {
+        "n_draws": 30,
+        "mean_n_queries": 506.7,
+        "as_is_mean": 10.782,
+        "as_is_std": 0.593,
+        "shifted_mean": 10.812,
+        "shifted_std": 0.548
+      },
+      "30s": {
+        "n_draws": 30,
+        "mean_n_queries": 166.1,
+        "as_is_mean": 15.281,
+        "as_is_std": 1.199,
+        "shifted_mean": 14.159,
+        "shifted_std": 0.966
+      },
+      "60s": {
+        "n_draws": 30,
+        "mean_n_queries": 158.2,
+        "as_is_mean": 16.208,
+        "as_is_std": 1.202,
+        "shifted_mean": 15.262,
+        "shifted_std": 1.227
+      },
+      "120s": {
+        "n_draws": 30,
+        "mean_n_queries": 144.0,
+        "as_is_mean": 18.163,
+        "as_is_std": 1.387,
+        "shifted_mean": 17.318,
+        "shifted_std": 1.275
+      },
+      "180s": {
+        "n_draws": 30,
+        "mean_n_queries": 130.0,
+        "as_is_mean": 19.369,
+        "as_is_std": 1.801,
+        "shifted_mean": 19.284,
+        "shifted_std": 1.622
+      },
+      "300s": {
+        "n_draws": 30,
+        "mean_n_queries": 112.1,
+        "as_is_mean": 21.119,
+        "as_is_std": 1.866,
+        "shifted_mean": 20.092,
+        "shifted_std": 1.723
+      }
+    },
+    "5pct": {
+      "0s": {
+        "n_draws": 30,
+        "mean_n_queries": 1780.6,
+        "as_is_mean": 11.492,
+        "as_is_std": 0.339,
+        "shifted_mean": 11.376,
+        "shifted_std": 0.352
+      },
+      "30s": {
+        "n_draws": 30,
+        "mean_n_queries": 1002.8,
+        "as_is_mean": 14.931,
+        "as_is_std": 0.472,
+        "shifted_mean": 13.97,
+        "shifted_std": 0.368
+      },
+      "60s": {
+        "n_draws": 30,
+        "mean_n_queries": 963.7,
+        "as_is_mean": 16.256,
+        "as_is_std": 0.482,
+        "shifted_mean": 15.229,
+        "shifted_std": 0.472
+      },
+      "120s": {
+        "n_draws": 30,
+        "mean_n_queries": 871.9,
+        "as_is_mean": 18.209,
+        "as_is_std": 0.654,
+        "shifted_mean": 17.387,
+        "shifted_std": 0.619
+      },
+      "180s": {
+        "n_draws": 30,
+        "mean_n_queries": 791.3,
+        "as_is_mean": 19.555,
+        "as_is_std": 0.686,
+        "shifted_mean": 19.021,
+        "shifted_std": 0.847
+      },
+      "300s": {
+        "n_draws": 30,
+        "mean_n_queries": 688.6,
+        "as_is_mean": 21.415,
+        "as_is_std": 0.698,
+        "shifted_mean": 20.288,
+        "shifted_std": 0.764
+      }
+    },
+    "10pct": {
+      "0s": {
+        "n_draws": 30,
+        "mean_n_queries": 5060.9,
+        "as_is_mean": 11.921,
+        "as_is_std": 0.211,
+        "shifted_mean": 11.753,
+        "shifted_std": 0.193
+      },
+      "30s": {
+        "n_draws": 30,
+        "mean_n_queries": 3701.0,
+        "as_is_mean": 14.94,
+        "as_is_std": 0.239,
+        "shifted_mean": 13.997,
+        "shifted_std": 0.242
+      },
+      "60s": {
+        "n_draws": 30,
+        "mean_n_queries": 3564.8,
+        "as_is_mean": 16.365,
+        "as_is_std": 0.295,
+        "shifted_mean": 15.271,
+        "shifted_std": 0.218
+      },
+      "120s": {
+        "n_draws": 30,
+        "mean_n_queries": 3202.8,
+        "as_is_mean": 18.348,
+        "as_is_std": 0.325,
+        "shifted_mean": 17.479,
+        "shifted_std": 0.279
+      },
+      "180s": {
+        "n_draws": 30,
+        "mean_n_queries": 2948.4,
+        "as_is_mean": 19.708,
+        "as_is_std": 0.417,
+        "shifted_mean": 18.892,
+        "shifted_std": 0.338
+      },
+      "300s": {
+        "n_draws": 30,
+        "mean_n_queries": 2526.2,
+        "as_is_mean": 21.483,
+        "as_is_std": 0.386,
+        "shifted_mean": 20.358,
+        "shifted_std": 0.347
+      }
+    },
+    "20pct": {
+      "0s": {
+        "n_draws": 30,
+        "mean_n_queries": 14556.1,
+        "as_is_mean": 12.29,
+        "as_is_std": 0.126,
+        "shifted_mean": 12.005,
+        "shifted_std": 0.103
+      },
+      "30s": {
+        "n_draws": 30,
+        "mean_n_queries": 12409.5,
+        "as_is_mean": 14.905,
+        "as_is_std": 0.127,
+        "shifted_mean": 14.0,
+        "shifted_std": 0.113
+      },
+      "60s": {
+        "n_draws": 30,
+        "mean_n_queries": 11924.8,
+        "as_is_mean": 16.384,
+        "as_is_std": 0.132,
+        "shifted_mean": 15.309,
+        "shifted_std": 0.109
+      },
+      "120s": {
+        "n_draws": 30,
+        "mean_n_queries": 10758.0,
+        "as_is_mean": 18.395,
+        "as_is_std": 0.159,
+        "shifted_mean": 17.412,
+        "shifted_std": 0.155
+      },
+      "180s": {
+        "n_draws": 30,
+        "mean_n_queries": 9919.5,
+        "as_is_mean": 19.719,
+        "as_is_std": 0.153,
+        "shifted_mean": 18.897,
+        "shifted_std": 0.152
+      },
+      "300s": {
+        "n_draws": 30,
+        "mean_n_queries": 8492.1,
+        "as_is_mean": 21.405,
+        "as_is_std": 0.206,
+        "shifted_mean": 20.382,
+        "shifted_std": 0.156
+      }
+    }
+  },
+  "runtime_s": 326.5,
+  "before_timing_fix": {
+    "caveat": "I-24 tracks are fragmented into pieces (49.3% < 10 s), so a share of tracks is NOT strictly a share of distinct vehicles. Uses fast vectorized causal own-speed arrival estimate (floor 2.0 m/s).",
+    "n_draws": 30,
+    "distance_m": 500,
+    "fracs": [
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "ages_s": [
+      0,
+      30,
+      60,
+      120,
+      180,
+      300
+    ],
+    "summary": {
+      "1pct": {
+        "0s": {
+          "n_draws": 30,
+          "mean_n_queries": 216.3,
+          "as_is_mean": 9.907,
+          "as_is_std": 0.729,
+          "shifted_mean": 10.15,
+          "shifted_std": 0.789
+        },
+        "30s": {
+          "n_draws": 30,
+          "mean_n_queries": 41.5,
+          "as_is_mean": 14.807,
+          "as_is_std": 2.184,
+          "shifted_mean": 13.728,
+          "shifted_std": 1.705
+        },
+        "60s": {
+          "n_draws": 30,
+          "mean_n_queries": 40.0,
+          "as_is_mean": 15.704,
+          "as_is_std": 2.456,
+          "shifted_mean": 15.011,
+          "shifted_std": 2.362
+        },
+        "120s": {
+          "n_draws": 30,
+          "mean_n_queries": 36.3,
+          "as_is_mean": 17.562,
+          "as_is_std": 2.183,
+          "shifted_mean": 17.526,
+          "shifted_std": 2.213
+        },
+        "180s": {
+          "n_draws": 30,
+          "mean_n_queries": 31.7,
+          "as_is_mean": 20.578,
+          "as_is_std": 4.286,
+          "shifted_mean": 18.486,
+          "shifted_std": 3.088
+        },
+        "300s": {
+          "n_draws": 30,
+          "mean_n_queries": 27.1,
+          "as_is_mean": 20.964,
+          "as_is_std": 3.176,
+          "shifted_mean": 19.885,
+          "shifted_std": 4.058
+        }
+      },
+      "2pct": {
+        "0s": {
+          "n_draws": 30,
+          "mean_n_queries": 512.1,
+          "as_is_mean": 10.294,
+          "as_is_std": 0.426,
+          "shifted_mean": 10.511,
+          "shifted_std": 0.539
+        },
+        "30s": {
+          "n_draws": 30,
+          "mean_n_queries": 167.2,
+          "as_is_mean": 14.555,
+          "as_is_std": 1.09,
+          "shifted_mean": 13.751,
+          "shifted_std": 0.849
+        },
+        "60s": {
+          "n_draws": 30,
+          "mean_n_queries": 160.2,
+          "as_is_mean": 15.82,
+          "as_is_std": 1.133,
+          "shifted_mean": 14.848,
+          "shifted_std": 0.916
+        },
+        "120s": {
+          "n_draws": 30,
+          "mean_n_queries": 146.4,
+          "as_is_mean": 18.31,
+          "as_is_std": 1.214,
+          "shifted_mean": 17.524,
+          "shifted_std": 0.949
+        },
+        "180s": {
+          "n_draws": 30,
+          "mean_n_queries": 134.0,
+          "as_is_mean": 20.095,
+          "as_is_std": 1.868,
+          "shifted_mean": 18.991,
+          "shifted_std": 1.442
+        },
+        "300s": {
+          "n_draws": 30,
+          "mean_n_queries": 112.6,
+          "as_is_mean": 20.971,
+          "as_is_std": 1.435,
+          "shifted_mean": 20.096,
+          "shifted_std": 1.854
+        }
+      },
+      "5pct": {
+        "0s": {
+          "n_draws": 30,
+          "mean_n_queries": 1810.5,
+          "as_is_mean": 11.135,
+          "as_is_std": 0.311,
+          "shifted_mean": 11.126,
+          "shifted_std": 0.278
+        },
+        "30s": {
+          "n_draws": 30,
+          "mean_n_queries": 1005.0,
+          "as_is_mean": 14.464,
+          "as_is_std": 0.455,
+          "shifted_mean": 13.791,
+          "shifted_std": 0.426
+        },
+        "60s": {
+          "n_draws": 30,
+          "mean_n_queries": 980.0,
+          "as_is_mean": 16.096,
+          "as_is_std": 0.549,
+          "shifted_mean": 15.146,
+          "shifted_std": 0.586
+        },
+        "120s": {
+          "n_draws": 30,
+          "mean_n_queries": 870.3,
+          "as_is_mean": 18.344,
+          "as_is_std": 0.637,
+          "shifted_mean": 17.289,
+          "shifted_std": 0.62
+        },
+        "180s": {
+          "n_draws": 30,
+          "mean_n_queries": 801.4,
+          "as_is_mean": 19.771,
+          "as_is_std": 0.573,
+          "shifted_mean": 18.805,
+          "shifted_std": 0.717
+        },
+        "300s": {
+          "n_draws": 30,
+          "mean_n_queries": 686.4,
+          "as_is_mean": 21.264,
+          "as_is_std": 0.778,
+          "shifted_mean": 20.235,
+          "shifted_std": 0.623
+        }
+      },
+      "10pct": {
+        "0s": {
+          "n_draws": 30,
+          "mean_n_queries": 5113.9,
+          "as_is_mean": 11.53,
+          "as_is_std": 0.176,
+          "shifted_mean": 11.499,
+          "shifted_std": 0.188
+        },
+        "30s": {
+          "n_draws": 30,
+          "mean_n_queries": 3698.2,
+          "as_is_mean": 14.506,
+          "as_is_std": 0.247,
+          "shifted_mean": 13.84,
+          "shifted_std": 0.256
+        },
+        "60s": {
+          "n_draws": 30,
+          "mean_n_queries": 3570.4,
+          "as_is_mean": 16.148,
+          "as_is_std": 0.322,
+          "shifted_mean": 15.157,
+          "shifted_std": 0.271
+        },
+        "120s": {
+          "n_draws": 30,
+          "mean_n_queries": 3201.4,
+          "as_is_mean": 18.247,
+          "as_is_std": 0.411,
+          "shifted_mean": 17.341,
+          "shifted_std": 0.313
+        },
+        "180s": {
+          "n_draws": 30,
+          "mean_n_queries": 2971.4,
+          "as_is_mean": 19.705,
+          "as_is_std": 0.374,
+          "shifted_mean": 18.784,
+          "shifted_std": 0.342
+        },
+        "300s": {
+          "n_draws": 30,
+          "mean_n_queries": 2537.0,
+          "as_is_mean": 21.429,
+          "as_is_std": 0.472,
+          "shifted_mean": 20.24,
+          "shifted_std": 0.324
+        }
+      },
+      "20pct": {
+        "0s": {
+          "n_draws": 30,
+          "mean_n_queries": 14613.0,
+          "as_is_mean": 11.851,
+          "as_is_std": 0.079,
+          "shifted_mean": 11.802,
+          "shifted_std": 0.088
+        },
+        "30s": {
+          "n_draws": 30,
+          "mean_n_queries": 12430.2,
+          "as_is_mean": 14.574,
+          "as_is_std": 0.125,
+          "shifted_mean": 13.86,
+          "shifted_std": 0.118
+        },
+        "60s": {
+          "n_draws": 30,
+          "mean_n_queries": 11965.0,
+          "as_is_mean": 16.17,
+          "as_is_std": 0.151,
+          "shifted_mean": 15.156,
+          "shifted_std": 0.133
+        },
+        "120s": {
+          "n_draws": 30,
+          "mean_n_queries": 10792.5,
+          "as_is_mean": 18.241,
+          "as_is_std": 0.182,
+          "shifted_mean": 17.292,
+          "shifted_std": 0.119
+        },
+        "180s": {
+          "n_draws": 30,
+          "mean_n_queries": 9951.0,
+          "as_is_mean": 19.768,
+          "as_is_std": 0.186,
+          "shifted_mean": 18.856,
+          "shifted_std": 0.154
+        },
+        "300s": {
+          "n_draws": 30,
+          "mean_n_queries": 8522.7,
+          "as_is_mean": 21.445,
+          "as_is_std": 0.206,
+          "shifted_mean": 20.281,
+          "shifted_std": 0.219
+        }
+      }
+    },
+    "runtime_s": 297.4
+  }
+}

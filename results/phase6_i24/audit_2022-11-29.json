@@ -1,0 +1,1339 @@
+{
+  "dataset": "I-24 MOTION v1.x",
+  "date": "2022-11-29",
+  "timezone": "America/Chicago",
+  "source_zip": "63858a2cfb3ff533c12df166__post9.zip",
+  "source_zip_bytes": 5939778206,
+  "runtime": {
+    "elapsed_s": 281.62,
+    "peak_rss_mb": 422.2,
+    "total_parquet_bytes": 3476913477,
+    "total_parquet_mb": 3315.84,
+    "n_chunks": 16
+  },
+  "loader_audit": {
+    "total_records_streamed": 830415,
+    "direction_counts": {
+      "-1": 582609,
+      "1": 247806
+    },
+    "eastbound_dropped": 247806,
+    "other_direction_dropped": 0,
+    "wb_tracks_kept": 582609,
+    "wb_tracks_dropped_empty": 0,
+    "wb_tracks_dropped_mismatch": 0,
+    "wb_tracks_dropped_no_grid_pts": 0,
+    "wb_duplicate_oids": 0,
+    "wb_duplicate_endpoint_signatures": 0,
+    "wb_raw_points": 216656467,
+    "wb_non_finite_points_dropped": 0,
+    "wb_duplicate_timestamps_dropped": 0,
+    "wb_unsorted_tracks": 0,
+    "wb_gap_counts_by_threshold_s": {
+      "0.3": 0,
+      "0.5": 0,
+      "1.0": 0
+    },
+    "wb_segments_total": 582609,
+    "wb_tracks_split_at_gap": 0,
+    "wb_short_segments_unsmoothed": 79146,
+    "wb_tracks_with_short_segment": 79146,
+    "wb_short_segment_rows": 1623706,
+    "wb_rows_written_10hz": 86241564,
+    "wb_tracks_shorter_than_10s": 287348,
+    "wb_tracks_shorter_than_10s_pct": 49.32,
+    "wb_track_duration_s": {
+      "min": 0.28,
+      "p25": 5.28,
+      "median": 10.08,
+      "p75": 18.2,
+      "p95": 43.88,
+      "max": 2892.8
+    },
+    "wb_track_length_m": {
+      "min": 0.0,
+      "p25": 45.09,
+      "median": 116.03,
+      "p75": 253.84,
+      "p95": 605.85,
+      "max": 1248.17
+    },
+    "wb_segment_duration_s": {
+      "min": 0.1,
+      "p25": 5.2,
+      "median": 10.0,
+      "p75": 18.1,
+      "p95": 43.7,
+      "max": 2892.8
+    },
+    "wb_raw_x_range_ft": [
+      309473.47,
+      332171.14
+    ],
+    "wb_raw_x_range_mile": [
+      58.6124,
+      62.9112
+    ],
+    "wb_raw_y_range_ft": [
+      -99.91,
+      94.79
+    ],
+    "wb_time_range_local": [
+      "2022-11-29 05:59:59 CST",
+      "2022-11-29 09:59:50 CST"
+    ],
+    "wb_time_range_epoch_s": [
+      1669723199.9,
+      1669737590.8000002
+    ],
+    "wb_class_tracks": {
+      "0_sedan": 202874,
+      "1_midsize": 205849,
+      "2_van": 17935,
+      "3_pickup": 93818,
+      "4_semi": 55179,
+      "5_truck": 6954
+    },
+    "wb_class_rows": {
+      "0_sedan": 32757202,
+      "1_midsize": 32872981,
+      "2_van": 2187818,
+      "3_pickup": 12895003,
+      "4_semi": 4917797,
+      "5_truck": 610763
+    },
+    "wb_lane_rows": {
+      "0": 2893913,
+      "1": 25446464,
+      "2": 20807022,
+      "3": 17172916,
+      "4": 19921249
+    },
+    "wb_outside_lane_rows": 2893913,
+    "wb_outside_lane_pct": 3.356,
+    "kinematic_flags": {
+      "thresholds": {
+        "v_min_mps": -2.0,
+        "v_max_mps": 55.0,
+        "a_abs_impossible_mps2": 10.0,
+        "a_abs_hard_mps2": 6.0
+      },
+      "v_raw_lt_neg2_count": 0,
+      "v_raw_gt_55_count": 10846,
+      "v_raw_valid": 86241490,
+      "a_raw_abs_gt_10_count": 0,
+      "a_raw_valid": 86241490,
+      "v_smooth_lt_neg2_count": 0,
+      "v_smooth_gt_55_count": 10858,
+      "v_smooth_valid": 86241490,
+      "a_smooth_abs_gt_10_count": 0,
+      "a_smooth_abs_gt_6_count": 0,
+      "a_smooth_valid": 86241490
+    }
+  },
+  "overlap_audit": {
+    "sample_stride_frames": 10,
+    "sample_rate_hz": 1.0,
+    "observations_sampled_lanes_1_4": 8373803,
+    "lane_frames_checked": 57563,
+    "lane_frames_with_overlap": 48882,
+    "lane_frames_with_overlap_pct": 84.919,
+    "adjacent_pairs_checked": 8316240,
+    "overlapping_pairs_bumper_to_bumper": 153626,
+    "overlapping_pairs_bumper_pct": 1.847,
+    "overlapping_pairs_within_3m": 100693,
+    "overlapping_pairs_within_3m_pct": 1.211,
+    "unique_tracks_involved_in_overlap": 142137,
+    "formula": "back-to-back distance (travel_m[ahead] - travel_m[behind]) < length_m[behind] (x is vehicle rear bumper)"
+  },
+  "edie_field_stats": {
+    "1s_10m": {
+      "shape": [
+        4,
+        14460,
+        700
+      ],
+      "overall_observed_pct": 41.17,
+      "per_lane_observed_pct": [
+        50.7,
+        41.98,
+        34.49,
+        37.53
+      ],
+      "total_steps_used": 82790075,
+      "negative_dx_steps": 0,
+      "outside_lane_steps": 2859495,
+      "non_contiguous_steps_skipped": 0,
+      "cells_speed_lt_0_mps": 0,
+      "cells_speed_gt_55_mps": 5028
+    },
+    "5s_20m": {
+      "shape": [
+        4,
+        2892,
+        350
+      ],
+      "overall_observed_pct": 81.45,
+      "per_lane_observed_pct": [
+        87.42,
+        83.55,
+        77.58,
+        77.25
+      ],
+      "total_steps_used": 82790075,
+      "negative_dx_steps": 0,
+      "outside_lane_steps": 2859495,
+      "non_contiguous_steps_skipped": 0,
+      "cells_speed_lt_0_mps": 0,
+      "cells_speed_gt_55_mps": 1090
+    },
+    "5s_50m": {
+      "shape": [
+        4,
+        2892,
+        140
+      ],
+      "overall_observed_pct": 88.12,
+      "per_lane_observed_pct": [
+        90.55,
+        89.93,
+        87.15,
+        84.84
+      ],
+      "total_steps_used": 82790075,
+      "negative_dx_steps": 0,
+      "outside_lane_steps": 2859495,
+      "non_contiguous_steps_skipped": 0,
+      "cells_speed_lt_0_mps": 0,
+      "cells_speed_gt_55_mps": 400
+    }
+  },
+  "coverage_threshold_for_stretches": 0.15,
+  "well_covered_stretches": [
+    {
+      "xi_start": 9,
+      "xi_end": 136,
+      "x_start_m": 280.0,
+      "x_end_m": 2820.0,
+      "length_m": 2540.0,
+      "mile_range_west_to_east": [
+        61.248,
+        62.826
+      ],
+      "mean_cell_coverage": 0.8327,
+      "min_cell_coverage": 0.1964
+    },
+    {
+      "xi_start": 139,
+      "xi_end": 345,
+      "x_start_m": 2880.0,
+      "x_end_m": 7000.0,
+      "length_m": 4120.0,
+      "mile_range_west_to_east": [
+        58.65,
+        61.21
+      ],
+      "mean_cell_coverage": 0.8692,
+      "min_cell_coverage": 0.2253
+    }
+  ],
+  "low_coverage_100m_bins": [
+    {
+      "x_start_m": 100.0,
+      "x_end_m": 200.0,
+      "mile_west": 62.876,
+      "mile_east": 62.938,
+      "mean_coverage": 0.0002,
+      "per_lane_coverage": [
+        0.0,
+        0.0001,
+        0.0005,
+        0.0
+      ]
+    },
+    {
+      "x_start_m": 200.0,
+      "x_end_m": 300.0,
+      "mile_west": 62.814,
+      "mile_east": 62.876,
+      "mean_coverage": 0.0513,
+      "per_lane_coverage": [
+        0.0219,
+        0.0408,
+        0.083,
+        0.0593
+      ]
+    },
+    {
+      "x_start_m": 7000.0,
+      "x_end_m": 7100.0,
+      "mile_west": 58.588,
+      "mile_east": 58.65,
+      "mean_coverage": 0.0006,
+      "per_lane_coverage": [
+        0.0003,
+        0.0008,
+        0.001,
+        0.0002
+      ]
+    }
+  ],
+  "coverage_profile_100m": [
+    {
+      "x_start_m": 100.0,
+      "x_end_m": 200.0,
+      "mile_west": 62.876,
+      "mile_east": 62.938,
+      "mean_coverage": 0.0002,
+      "per_lane_coverage": [
+        0.0,
+        0.0001,
+        0.0005,
+        0.0
+      ]
+    },
+    {
+      "x_start_m": 200.0,
+      "x_end_m": 300.0,
+      "mile_west": 62.814,
+      "mile_east": 62.876,
+      "mean_coverage": 0.0513,
+      "per_lane_coverage": [
+        0.0219,
+        0.0408,
+        0.083,
+        0.0593
+      ]
+    },
+    {
+      "x_start_m": 300.0,
+      "x_end_m": 400.0,
+      "mile_west": 62.751,
+      "mile_east": 62.814,
+      "mean_coverage": 0.6717,
+      "per_lane_coverage": [
+        0.6928,
+        0.6967,
+        0.6684,
+        0.6289
+      ]
+    },
+    {
+      "x_start_m": 400.0,
+      "x_end_m": 500.0,
+      "mile_west": 62.689,
+      "mile_east": 62.751,
+      "mean_coverage": 0.8585,
+      "per_lane_coverage": [
+        0.9295,
+        0.8842,
+        0.8012,
+        0.8192
+      ]
+    },
+    {
+      "x_start_m": 500.0,
+      "x_end_m": 600.0,
+      "mile_west": 62.627,
+      "mile_east": 62.689,
+      "mean_coverage": 0.8855,
+      "per_lane_coverage": [
+        0.9346,
+        0.9022,
+        0.8622,
+        0.8431
+      ]
+    },
+    {
+      "x_start_m": 600.0,
+      "x_end_m": 700.0,
+      "mile_west": 62.565,
+      "mile_east": 62.627,
+      "mean_coverage": 0.8377,
+      "per_lane_coverage": [
+        0.9289,
+        0.8883,
+        0.8147,
+        0.719
+      ]
+    },
+    {
+      "x_start_m": 700.0,
+      "x_end_m": 800.0,
+      "mile_west": 62.503,
+      "mile_east": 62.565,
+      "mean_coverage": 0.8474,
+      "per_lane_coverage": [
+        0.901,
+        0.9064,
+        0.8443,
+        0.7378
+      ]
+    },
+    {
+      "x_start_m": 800.0,
+      "x_end_m": 900.0,
+      "mile_west": 62.441,
+      "mile_east": 62.503,
+      "mean_coverage": 0.7369,
+      "per_lane_coverage": [
+        0.839,
+        0.7874,
+        0.7124,
+        0.6087
+      ]
+    },
+    {
+      "x_start_m": 900.0,
+      "x_end_m": 1000.0,
+      "mile_west": 62.379,
+      "mile_east": 62.441,
+      "mean_coverage": 0.8184,
+      "per_lane_coverage": [
+        0.9028,
+        0.8734,
+        0.7913,
+        0.7062
+      ]
+    },
+    {
+      "x_start_m": 1000.0,
+      "x_end_m": 1100.0,
+      "mile_west": 62.316,
+      "mile_east": 62.379,
+      "mean_coverage": 0.7656,
+      "per_lane_coverage": [
+        0.8744,
+        0.827,
+        0.7064,
+        0.6546
+      ]
+    },
+    {
+      "x_start_m": 1100.0,
+      "x_end_m": 1200.0,
+      "mile_west": 62.254,
+      "mile_east": 62.316,
+      "mean_coverage": 0.8063,
+      "per_lane_coverage": [
+        0.8785,
+        0.8459,
+        0.7987,
+        0.7021
+      ]
+    },
+    {
+      "x_start_m": 1200.0,
+      "x_end_m": 1300.0,
+      "mile_west": 62.192,
+      "mile_east": 62.254,
+      "mean_coverage": 0.8311,
+      "per_lane_coverage": [
+        0.9077,
+        0.8668,
+        0.805,
+        0.7449
+      ]
+    },
+    {
+      "x_start_m": 1300.0,
+      "x_end_m": 1400.0,
+      "mile_west": 62.13,
+      "mile_east": 62.192,
+      "mean_coverage": 0.8256,
+      "per_lane_coverage": [
+        0.911,
+        0.857,
+        0.7725,
+        0.762
+      ]
+    },
+    {
+      "x_start_m": 1400.0,
+      "x_end_m": 1500.0,
+      "mile_west": 62.068,
+      "mile_east": 62.13,
+      "mean_coverage": 0.8627,
+      "per_lane_coverage": [
+        0.9093,
+        0.8876,
+        0.8293,
+        0.8245
+      ]
+    },
+    {
+      "x_start_m": 1500.0,
+      "x_end_m": 1600.0,
+      "mile_west": 62.006,
+      "mile_east": 62.068,
+      "mean_coverage": 0.854,
+      "per_lane_coverage": [
+        0.909,
+        0.8779,
+        0.8009,
+        0.8283
+      ]
+    },
+    {
+      "x_start_m": 1600.0,
+      "x_end_m": 1700.0,
+      "mile_west": 61.944,
+      "mile_east": 62.006,
+      "mean_coverage": 0.8457,
+      "per_lane_coverage": [
+        0.9251,
+        0.8773,
+        0.771,
+        0.8096
+      ]
+    },
+    {
+      "x_start_m": 1700.0,
+      "x_end_m": 1800.0,
+      "mile_west": 61.882,
+      "mile_east": 61.944,
+      "mean_coverage": 0.8452,
+      "per_lane_coverage": [
+        0.9138,
+        0.8678,
+        0.7718,
+        0.8275
+      ]
+    },
+    {
+      "x_start_m": 1800.0,
+      "x_end_m": 1900.0,
+      "mile_west": 61.819,
+      "mile_east": 61.882,
+      "mean_coverage": 0.8597,
+      "per_lane_coverage": [
+        0.9151,
+        0.8825,
+        0.7989,
+        0.8424
+      ]
+    },
+    {
+      "x_start_m": 1900.0,
+      "x_end_m": 2000.0,
+      "mile_west": 61.757,
+      "mile_east": 61.819,
+      "mean_coverage": 0.8526,
+      "per_lane_coverage": [
+        0.8982,
+        0.8606,
+        0.8056,
+        0.8459
+      ]
+    },
+    {
+      "x_start_m": 2000.0,
+      "x_end_m": 2100.0,
+      "mile_west": 61.695,
+      "mile_east": 61.757,
+      "mean_coverage": 0.8459,
+      "per_lane_coverage": [
+        0.9201,
+        0.8699,
+        0.7512,
+        0.8423
+      ]
+    },
+    {
+      "x_start_m": 2100.0,
+      "x_end_m": 2200.0,
+      "mile_west": 61.633,
+      "mile_east": 61.695,
+      "mean_coverage": 0.8677,
+      "per_lane_coverage": [
+        0.9201,
+        0.8883,
+        0.8063,
+        0.8559
+      ]
+    },
+    {
+      "x_start_m": 2200.0,
+      "x_end_m": 2300.0,
+      "mile_west": 61.571,
+      "mile_east": 61.633,
+      "mean_coverage": 0.8679,
+      "per_lane_coverage": [
+        0.9179,
+        0.8736,
+        0.8037,
+        0.8762
+      ]
+    },
+    {
+      "x_start_m": 2300.0,
+      "x_end_m": 2400.0,
+      "mile_west": 61.509,
+      "mile_east": 61.571,
+      "mean_coverage": 0.8584,
+      "per_lane_coverage": [
+        0.9147,
+        0.8645,
+        0.7873,
+        0.867
+      ]
+    },
+    {
+      "x_start_m": 2400.0,
+      "x_end_m": 2500.0,
+      "mile_west": 61.447,
+      "mile_east": 61.509,
+      "mean_coverage": 0.8758,
+      "per_lane_coverage": [
+        0.9052,
+        0.8772,
+        0.8333,
+        0.8874
+      ]
+    },
+    {
+      "x_start_m": 2500.0,
+      "x_end_m": 2600.0,
+      "mile_west": 61.384,
+      "mile_east": 61.447,
+      "mean_coverage": 0.8677,
+      "per_lane_coverage": [
+        0.9206,
+        0.8804,
+        0.7952,
+        0.8748
+      ]
+    },
+    {
+      "x_start_m": 2600.0,
+      "x_end_m": 2700.0,
+      "mile_west": 61.322,
+      "mile_east": 61.384,
+      "mean_coverage": 0.8928,
+      "per_lane_coverage": [
+        0.9322,
+        0.8941,
+        0.8563,
+        0.8885
+      ]
+    },
+    {
+      "x_start_m": 2700.0,
+      "x_end_m": 2800.0,
+      "mile_west": 61.26,
+      "mile_east": 61.322,
+      "mean_coverage": 0.8689,
+      "per_lane_coverage": [
+        0.9206,
+        0.8815,
+        0.8129,
+        0.8604
+      ]
+    },
+    {
+      "x_start_m": 2800.0,
+      "x_end_m": 2900.0,
+      "mile_west": 61.198,
+      "mile_east": 61.26,
+      "mean_coverage": 0.2498,
+      "per_lane_coverage": [
+        0.2438,
+        0.2568,
+        0.276,
+        0.2225
+      ]
+    },
+    {
+      "x_start_m": 2900.0,
+      "x_end_m": 3000.0,
+      "mile_west": 61.136,
+      "mile_east": 61.198,
+      "mean_coverage": 0.7727,
+      "per_lane_coverage": [
+        0.8297,
+        0.786,
+        0.7601,
+        0.7151
+      ]
+    },
+    {
+      "x_start_m": 3000.0,
+      "x_end_m": 3100.0,
+      "mile_west": 61.074,
+      "mile_east": 61.136,
+      "mean_coverage": 0.8567,
+      "per_lane_coverage": [
+        0.9246,
+        0.8611,
+        0.7937,
+        0.8474
+      ]
+    },
+    {
+      "x_start_m": 3100.0,
+      "x_end_m": 3200.0,
+      "mile_west": 61.012,
+      "mile_east": 61.074,
+      "mean_coverage": 0.8803,
+      "per_lane_coverage": [
+        0.9314,
+        0.8809,
+        0.8393,
+        0.8694
+      ]
+    },
+    {
+      "x_start_m": 3200.0,
+      "x_end_m": 3300.0,
+      "mile_west": 60.949,
+      "mile_east": 61.012,
+      "mean_coverage": 0.8698,
+      "per_lane_coverage": [
+        0.9232,
+        0.8912,
+        0.8012,
+        0.8635
+      ]
+    },
+    {
+      "x_start_m": 3300.0,
+      "x_end_m": 3400.0,
+      "mile_west": 60.887,
+      "mile_east": 60.949,
+      "mean_coverage": 0.8832,
+      "per_lane_coverage": [
+        0.9246,
+        0.8926,
+        0.8452,
+        0.8703
+      ]
+    },
+    {
+      "x_start_m": 3400.0,
+      "x_end_m": 3500.0,
+      "mile_west": 60.825,
+      "mile_east": 60.887,
+      "mean_coverage": 0.8698,
+      "per_lane_coverage": [
+        0.9175,
+        0.8687,
+        0.8313,
+        0.8616
+      ]
+    },
+    {
+      "x_start_m": 3500.0,
+      "x_end_m": 3600.0,
+      "mile_west": 60.763,
+      "mile_east": 60.825,
+      "mean_coverage": 0.8552,
+      "per_lane_coverage": [
+        0.9129,
+        0.8736,
+        0.7806,
+        0.8538
+      ]
+    },
+    {
+      "x_start_m": 3600.0,
+      "x_end_m": 3700.0,
+      "mile_west": 60.701,
+      "mile_east": 60.763,
+      "mean_coverage": 0.8886,
+      "per_lane_coverage": [
+        0.9444,
+        0.8997,
+        0.8352,
+        0.875
+      ]
+    },
+    {
+      "x_start_m": 3700.0,
+      "x_end_m": 3800.0,
+      "mile_west": 60.639,
+      "mile_east": 60.701,
+      "mean_coverage": 0.8832,
+      "per_lane_coverage": [
+        0.9467,
+        0.8985,
+        0.8113,
+        0.8764
+      ]
+    },
+    {
+      "x_start_m": 3800.0,
+      "x_end_m": 3900.0,
+      "mile_west": 60.577,
+      "mile_east": 60.639,
+      "mean_coverage": 0.8903,
+      "per_lane_coverage": [
+        0.9551,
+        0.9072,
+        0.8176,
+        0.8813
+      ]
+    },
+    {
+      "x_start_m": 3900.0,
+      "x_end_m": 4000.0,
+      "mile_west": 60.515,
+      "mile_east": 60.577,
+      "mean_coverage": 0.8992,
+      "per_lane_coverage": [
+        0.9484,
+        0.909,
+        0.8564,
+        0.8832
+      ]
+    },
+    {
+      "x_start_m": 4000.0,
+      "x_end_m": 4100.0,
+      "mile_west": 60.452,
+      "mile_east": 60.515,
+      "mean_coverage": 0.8724,
+      "per_lane_coverage": [
+        0.9526,
+        0.8991,
+        0.8133,
+        0.8246
+      ]
+    },
+    {
+      "x_start_m": 4100.0,
+      "x_end_m": 4200.0,
+      "mile_west": 60.39,
+      "mile_east": 60.452,
+      "mean_coverage": 0.89,
+      "per_lane_coverage": [
+        0.9457,
+        0.9253,
+        0.8615,
+        0.8274
+      ]
+    },
+    {
+      "x_start_m": 4200.0,
+      "x_end_m": 4300.0,
+      "mile_west": 60.328,
+      "mile_east": 60.39,
+      "mean_coverage": 0.8731,
+      "per_lane_coverage": [
+        0.9418,
+        0.907,
+        0.8217,
+        0.822
+      ]
+    },
+    {
+      "x_start_m": 4300.0,
+      "x_end_m": 4400.0,
+      "mile_west": 60.266,
+      "mile_east": 60.328,
+      "mean_coverage": 0.8683,
+      "per_lane_coverage": [
+        0.9545,
+        0.8938,
+        0.8005,
+        0.8244
+      ]
+    },
+    {
+      "x_start_m": 4400.0,
+      "x_end_m": 4500.0,
+      "mile_west": 60.204,
+      "mile_east": 60.266,
+      "mean_coverage": 0.8807,
+      "per_lane_coverage": [
+        0.9446,
+        0.9064,
+        0.8337,
+        0.838
+      ]
+    },
+    {
+      "x_start_m": 4500.0,
+      "x_end_m": 4600.0,
+      "mile_west": 60.142,
+      "mile_east": 60.204,
+      "mean_coverage": 0.8612,
+      "per_lane_coverage": [
+        0.9286,
+        0.891,
+        0.8064,
+        0.8189
+      ]
+    },
+    {
+      "x_start_m": 4600.0,
+      "x_end_m": 4700.0,
+      "mile_west": 60.08,
+      "mile_east": 60.142,
+      "mean_coverage": 0.8377,
+      "per_lane_coverage": [
+        0.9358,
+        0.8707,
+        0.7281,
+        0.8164
+      ]
+    },
+    {
+      "x_start_m": 4700.0,
+      "x_end_m": 4800.0,
+      "mile_west": 60.017,
+      "mile_east": 60.08,
+      "mean_coverage": 0.7914,
+      "per_lane_coverage": [
+        0.8761,
+        0.8165,
+        0.7512,
+        0.7218
+      ]
+    },
+    {
+      "x_start_m": 4800.0,
+      "x_end_m": 4900.0,
+      "mile_west": 59.955,
+      "mile_east": 60.017,
+      "mean_coverage": 0.8558,
+      "per_lane_coverage": [
+        0.9373,
+        0.87,
+        0.7828,
+        0.833
+      ]
+    },
+    {
+      "x_start_m": 4900.0,
+      "x_end_m": 5000.0,
+      "mile_west": 59.893,
+      "mile_east": 59.955,
+      "mean_coverage": 0.8905,
+      "per_lane_coverage": [
+        0.9566,
+        0.9041,
+        0.8376,
+        0.8638
+      ]
+    },
+    {
+      "x_start_m": 5000.0,
+      "x_end_m": 5100.0,
+      "mile_west": 59.831,
+      "mile_east": 59.893,
+      "mean_coverage": 0.8717,
+      "per_lane_coverage": [
+        0.9548,
+        0.8844,
+        0.7907,
+        0.8569
+      ]
+    },
+    {
+      "x_start_m": 5100.0,
+      "x_end_m": 5200.0,
+      "mile_west": 59.769,
+      "mile_east": 59.831,
+      "mean_coverage": 0.7789,
+      "per_lane_coverage": [
+        0.9609,
+        0.8686,
+        0.6964,
+        0.5896
+      ]
+    },
+    {
+      "x_start_m": 5200.0,
+      "x_end_m": 5300.0,
+      "mile_west": 59.707,
+      "mile_east": 59.769,
+      "mean_coverage": 0.8953,
+      "per_lane_coverage": [
+        0.9608,
+        0.9001,
+        0.8629,
+        0.8574
+      ]
+    },
+    {
+      "x_start_m": 5300.0,
+      "x_end_m": 5400.0,
+      "mile_west": 59.645,
+      "mile_east": 59.707,
+      "mean_coverage": 0.8896,
+      "per_lane_coverage": [
+        0.9589,
+        0.9033,
+        0.832,
+        0.864
+      ]
+    },
+    {
+      "x_start_m": 5400.0,
+      "x_end_m": 5500.0,
+      "mile_west": 59.582,
+      "mile_east": 59.645,
+      "mean_coverage": 0.8888,
+      "per_lane_coverage": [
+        0.9312,
+        0.9052,
+        0.8723,
+        0.8464
+      ]
+    },
+    {
+      "x_start_m": 5500.0,
+      "x_end_m": 5600.0,
+      "mile_west": 59.52,
+      "mile_east": 59.582,
+      "mean_coverage": 0.8777,
+      "per_lane_coverage": [
+        0.9427,
+        0.9019,
+        0.848,
+        0.818
+      ]
+    },
+    {
+      "x_start_m": 5600.0,
+      "x_end_m": 5700.0,
+      "mile_west": 59.458,
+      "mile_east": 59.52,
+      "mean_coverage": 0.8648,
+      "per_lane_coverage": [
+        0.9488,
+        0.887,
+        0.8207,
+        0.8027
+      ]
+    },
+    {
+      "x_start_m": 5700.0,
+      "x_end_m": 5800.0,
+      "mile_west": 59.396,
+      "mile_east": 59.458,
+      "mean_coverage": 0.8744,
+      "per_lane_coverage": [
+        0.9407,
+        0.903,
+        0.8814,
+        0.7727
+      ]
+    },
+    {
+      "x_start_m": 5800.0,
+      "x_end_m": 5900.0,
+      "mile_west": 59.334,
+      "mile_east": 59.396,
+      "mean_coverage": 0.8572,
+      "per_lane_coverage": [
+        0.9389,
+        0.9111,
+        0.8577,
+        0.721
+      ]
+    },
+    {
+      "x_start_m": 5900.0,
+      "x_end_m": 6000.0,
+      "mile_west": 59.272,
+      "mile_east": 59.334,
+      "mean_coverage": 0.8876,
+      "per_lane_coverage": [
+        0.9461,
+        0.9183,
+        0.8941,
+        0.792
+      ]
+    },
+    {
+      "x_start_m": 6000.0,
+      "x_end_m": 6100.0,
+      "mile_west": 59.21,
+      "mile_east": 59.272,
+      "mean_coverage": 0.9064,
+      "per_lane_coverage": [
+        0.9494,
+        0.9137,
+        0.8808,
+        0.8817
+      ]
+    },
+    {
+      "x_start_m": 6100.0,
+      "x_end_m": 6200.0,
+      "mile_west": 59.147,
+      "mile_east": 59.21,
+      "mean_coverage": 0.9081,
+      "per_lane_coverage": [
+        0.9482,
+        0.9056,
+        0.8763,
+        0.9024
+      ]
+    },
+    {
+      "x_start_m": 6200.0,
+      "x_end_m": 6300.0,
+      "mile_west": 59.085,
+      "mile_east": 59.147,
+      "mean_coverage": 0.9133,
+      "per_lane_coverage": [
+        0.9449,
+        0.9066,
+        0.9024,
+        0.8995
+      ]
+    },
+    {
+      "x_start_m": 6300.0,
+      "x_end_m": 6400.0,
+      "mile_west": 59.023,
+      "mile_east": 59.085,
+      "mean_coverage": 0.903,
+      "per_lane_coverage": [
+        0.9445,
+        0.9089,
+        0.8622,
+        0.8963
+      ]
+    },
+    {
+      "x_start_m": 6400.0,
+      "x_end_m": 6500.0,
+      "mile_west": 58.961,
+      "mile_east": 59.023,
+      "mean_coverage": 0.9195,
+      "per_lane_coverage": [
+        0.9502,
+        0.9206,
+        0.9008,
+        0.9063
+      ]
+    },
+    {
+      "x_start_m": 6500.0,
+      "x_end_m": 6600.0,
+      "mile_west": 58.899,
+      "mile_east": 58.961,
+      "mean_coverage": 0.8881,
+      "per_lane_coverage": [
+        0.9504,
+        0.8943,
+        0.8412,
+        0.8663
+      ]
+    },
+    {
+      "x_start_m": 6600.0,
+      "x_end_m": 6700.0,
+      "mile_west": 58.837,
+      "mile_east": 58.899,
+      "mean_coverage": 0.8961,
+      "per_lane_coverage": [
+        0.9471,
+        0.9115,
+        0.8951,
+        0.8308
+      ]
+    },
+    {
+      "x_start_m": 6700.0,
+      "x_end_m": 6800.0,
+      "mile_west": 58.775,
+      "mile_east": 58.837,
+      "mean_coverage": 0.8717,
+      "per_lane_coverage": [
+        0.9175,
+        0.8988,
+        0.8722,
+        0.7981
+      ]
+    },
+    {
+      "x_start_m": 6800.0,
+      "x_end_m": 6900.0,
+      "mile_west": 58.713,
+      "mile_east": 58.775,
+      "mean_coverage": 0.8849,
+      "per_lane_coverage": [
+        0.9257,
+        0.9049,
+        0.8794,
+        0.8295
+      ]
+    },
+    {
+      "x_start_m": 6900.0,
+      "x_end_m": 7000.0,
+      "mile_west": 58.65,
+      "mile_east": 58.713,
+      "mean_coverage": 0.8177,
+      "per_lane_coverage": [
+        0.9131,
+        0.8689,
+        0.8714,
+        0.6176
+      ]
+    },
+    {
+      "x_start_m": 7000.0,
+      "x_end_m": 7100.0,
+      "mile_west": 58.588,
+      "mile_east": 58.65,
+      "mean_coverage": 0.0006,
+      "per_lane_coverage": [
+        0.0003,
+        0.0008,
+        0.001,
+        0.0002
+      ]
+    }
+  ],
+  "overlap_audit_previous_buggy_half_sum": {
+    "sample_stride_frames": 10,
+    "sample_rate_hz": 1.0,
+    "observations_sampled_lanes_1_4": 8373803,
+    "lane_frames_checked": 57563,
+    "lane_frames_with_overlap": 49811,
+    "lane_frames_with_overlap_pct": 86.533,
+    "adjacent_pairs_checked": 8316240,
+    "overlapping_pairs_bumper_to_bumper": 180121,
+    "overlapping_pairs_bumper_pct": 2.166,
+    "overlapping_pairs_within_3m": 100693,
+    "overlapping_pairs_within_3m_pct": 1.211,
+    "unique_tracks_involved_in_overlap": 149108
+  },
+  "stuck_tracks_audit": {
+    "tracks_duration_gt_60s": 14095,
+    "tracks_gt_60s_net_disp_lt_20m": 12,
+    "tracks_gt_60s_spatial_span_lt_20m": 12,
+    "top_examples": [
+      {
+        "track_id": 385123,
+        "duration_s": 742.1,
+        "net_disp_m": 13.6,
+        "spatial_span_m": 13.6
+      },
+      {
+        "track_id": 290958,
+        "duration_s": 85.0,
+        "net_disp_m": 15.48,
+        "spatial_span_m": 15.48
+      },
+      {
+        "track_id": 292560,
+        "duration_s": 84.5,
+        "net_disp_m": 8.01,
+        "spatial_span_m": 8.01
+      },
+      {
+        "track_id": 300788,
+        "duration_s": 77.3,
+        "net_disp_m": 8.45,
+        "spatial_span_m": 8.45
+      },
+      {
+        "track_id": 278414,
+        "duration_s": 75.1,
+        "net_disp_m": 14.43,
+        "spatial_span_m": 14.43
+      },
+      {
+        "track_id": 298691,
+        "duration_s": 71.4,
+        "net_disp_m": 5.55,
+        "spatial_span_m": 5.55
+      },
+      {
+        "track_id": 298586,
+        "duration_s": 66.4,
+        "net_disp_m": 18.23,
+        "spatial_span_m": 18.23
+      },
+      {
+        "track_id": 270018,
+        "duration_s": 63.4,
+        "net_disp_m": 14.29,
+        "spatial_span_m": 14.29
+      },
+      {
+        "track_id": 287076,
+        "duration_s": 63.1,
+        "net_disp_m": 7.59,
+        "spatial_span_m": 7.59
+      },
+      {
+        "track_id": 544185,
+        "duration_s": 61.6,
+        "net_disp_m": 5.11,
+        "spatial_span_m": 5.11
+      }
+    ]
+  },
+  "class_share_by_rows_pct": {
+    "0_sedan": 37.983,
+    "1_midsize": 38.117,
+    "2_van": 2.537,
+    "3_pickup": 14.952,
+    "4_semi": 5.702,
+    "5_truck": 0.708
+  },
+  "missing_cells_by_nearby_speed": {
+    "1s_10m_by_parent_5s_20m_speed": {
+      "0-20_kmh": {
+        "n_cells": 4460280,
+        "n_missing": 1758473,
+        "missing_pct": 39.43
+      },
+      "20-40_kmh": {
+        "n_cells": 6994050,
+        "n_missing": 3233070,
+        "missing_pct": 46.23
+      },
+      "40-65_kmh": {
+        "n_cells": 7977050,
+        "n_missing": 3906893,
+        "missing_pct": 48.98
+      },
+      "65-90_kmh": {
+        "n_cells": 6056050,
+        "n_missing": 3149871,
+        "missing_pct": 52.01
+      },
+      "90-inf_kmh": {
+        "n_cells": 7452880,
+        "n_missing": 4229207,
+        "missing_pct": 56.75
+      }
+    },
+    "5s_20m_by_4neighbor_observed_speed": {
+      "0-20_kmh": {
+        "n_cells": 514610,
+        "n_missing": 76009,
+        "missing_pct": 14.77
+      },
+      "20-40_kmh": {
+        "n_cells": 791713,
+        "n_missing": 84083,
+        "missing_pct": 10.62
+      },
+      "40-65_kmh": {
+        "n_cells": 873320,
+        "n_missing": 75606,
+        "missing_pct": 8.66
+      },
+      "65-90_kmh": {
+        "n_cells": 665658,
+        "n_missing": 63693,
+        "missing_pct": 9.57
+      },
+      "90-inf_kmh": {
+        "n_cells": 882216,
+        "n_missing": 134650,
+        "missing_pct": 15.26
+      }
+    }
+  },
+  "pre_smoothing_note": "Zero rows exceed |a_raw| > 10 m/s^2 or |a_smooth| > 6 m/s^2 across 86.24M 10 Hz rows, indicating the I-24 v1.x trajectories are already smoothed upstream before release."
+}

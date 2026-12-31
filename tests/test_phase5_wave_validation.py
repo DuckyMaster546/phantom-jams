@@ -118,7 +118,7 @@ def test_wave_validation_artifact_schema() -> None:
     assert WAVE_CSV.exists()
     assert WAVE_FIG.exists()
     data = json.loads(WAVE_JSON.read_text())
-    assert data["i24_motion"]["status"] == "blocked_pending_owner_registration"
+    assert data["i24_motion"]["status"] == "access_approved_milestone1_complete"
     assert set(data["real_us101"]["by_period"].keys()) == {"period_1", "period_2", "period_3"}
     assert len(data["real_us101"]["lane_period_records"]) == 15
     # Congested US-101 Periods 2-3 have realistic backward waves around -15 km/h

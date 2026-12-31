@@ -2,122 +2,181 @@
 
 [![CI](https://github.com/DuckyMaster546/phantom-jams/actions/workflows/ci.yml/badge.svg)](https://github.com/DuckyMaster546/phantom-jams/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Release: v2.0.0](https://img.shields.io/badge/Release-v2.0.0-green.svg)](https://github.com/DuckyMaster546/phantom-jams/releases/tag/v2.0.0)
 
-A US-101-calibrated traffic simulator that tests whether a small share of cloud-connected self-driving cars can smooth phantom traffic jams.
+I'm Daksh, a Computer Science and Engineering student at UCLA. This project asks two questions about traffic jams that seem to come out of nowhere:
 
-[7-Page Paper (PDF)](paper/phantom_jams.pdf) · [Live Visualizer](https://duckymaster546.github.io/phantom-jams/) · [Full Results](RESULTS.md)
+1. **Can a few connected self-driving cars smooth them out?**
+2. **How old can a traffic report get before it stops helping you?**
 
----
-
-## The Question and the Short Answer
-
-**Can a small share of connected self-driving cars smooth out phantom traffic jams, and does that still hold up when you make the road and drivers realistic?**
-
-I'm a CS&E student at UCLA. I started this project because of stop-and-go traffic on the 405 and 101, where cars slow to a crawl and then speed up again with no crash or exit in sight. Those are phantom jams. The idea I wanted to test is simple: if a few self-driving cars can see slow traffic ahead and ease off early, maybe they can stop those waves from forming for everyone behind them.
-
-**Short answer, in simulation:** on my most realistic road, a 2-lane bottleneck whose queue grows at the same rate as real US-101, putting **10% Cloud Look-Ahead AVs** into traffic adds **`+74.5 ± 48.5 veh/h`** of throughput and halves the worst upstream slowdown, from **`32.2 → 15.2 km/h`**. The gain still holds with a **10 s cloud delay** and with **30% of updates dropped**, and there were **0 collisions** across all runs.
-
-> **What this does and doesn't prove**
-> - This is **simulation only**. There are no real AVs and no field test.
-> - All calibration and validation come from **one corridor and one dataset** (NGSIM US-101).
-> - **2% and 5% AVs do not move throughput** on the realistic road. It takes at least 10%.
-> - My cut-in-defended controller, **Resilient Cloud, fails in multi-lane traffic**, because normal lane changes look like cut-ins.
-> - The roads are simplified (1–2 lanes and one on-ramp), the controllers are hand-designed, and cloud communication is modeled as a delay plus dropped updates.
+[Live demo](https://duckymaster546.github.io/phantom-jams/) · [Paper (PDF), covers question 1](paper/phantom_jams.pdf) · [Report on question 2](reports/phase7_report.md) · [All results](RESULTS.md)
 
 ---
 
-## The Journey: How the Project Evolved, and What Broke Along the Way
+## What I found, in one minute
 
-### Step 1: The real freeway sensors were mostly filled-in data
+**A phantom jam** is a slowdown with no crash and no exit causing it. One driver brakes, the next brakes a little harder, and the slowdown rolls backward through traffic like a wave.
 
-**What I tried:** I started with public Caltrans PeMS data, which reports speed from loop detectors in the road every 5 minutes. I wanted to find real backward-moving jam waves on I-405 Sepulveda Pass and LA US-101.
+**On question 1 (in simulation):** when 10% of the cars were self-driving and could see slow traffic ahead, my most realistic test road carried about **75 more cars per hour** (`+74.5 ± 48.5 veh/h`), and the worst slowdown was about half as bad (`32.2 → 15.2 km/h`). At 2% or 5% of cars, I saw no clear gain. The traffic on that road was also much lighter than a real LA jam, so this does **not** prove that a few cars can erase big jams.
 
-**What I realized:** Most of that data wasn't measured. On I-405 Sepulveda Pass, **95.2%–100%** of detector readings were offline and filled in by Caltrans from historical averages, and on LA US-101 it was **90.8%–93.3%**. Those averages are smooth, so they erase short stop-and-go waves. Across 50 corridor-days on five freeways, only **1** candidate backward wave showed up. That forced me to switch to real car-by-car trajectories from **NGSIM US-101**, recorded at 10 Hz.
+**On question 2 (with real traffic from one Nashville morning):** jams roll backward at about 20 km/h. So a report that is 3 minutes old is pointing at a jam that has already moved about 1 km. I tested a very simple fix: slide the report back by that distance.
 
-*Figure: [observed-share heatmap across corridors](results/phase1_multicorridor/pct_observed_heatmap.png) · Reproduce: `python phase1_pems/analyze_multicorridor.py`*
+- **When reports are blurry averages, which is how traffic companies tend to send them, the fix helped at every age I tested, from 0 to 5 minutes.** At 3 minutes old, the average mistake dropped from 18.3 to 16.2 km/h, about 11%.
+- **When reports are sharp and cover one lane, the fix only helped up to about 2 minutes.** After that, just using the average speed from the last 15 minutes was better.
 
-### Step 2: Early ring-road demos looked great, then I calibrated to real drivers
-
-**What I tried:** I built 1-lane and 3-lane simulators where human drivers follow the Intelligent Driver Model (IDM) and change lanes with MOBIL. I added three AV controllers behind a shared safety shield that keeps cars from colliding:
-- **FollowerStopper**, which only reacts to the car directly in front.
-- **Cloud Look-Ahead**, which reads the average speed of traffic 250–550 m ahead, with a delay.
-- **Resilient Cloud**, which is Cloud Look-Ahead plus a defense against cars cutting in front of it.
-
-On clean ring roads with hand-set drivers, the AVs looked very effective.
-
-**What I realized:** Hand-set drivers aren't real drivers. So I smoothed **6,895 clean car-only US-101 pairs** (`T = 1.0 s`) and fitted zero-delay IDM parameters for each driver, giving a bank of **2,928** drivers. On held-out drivers, the fitted model cut spacing error by **−20.7%** compared with the old defaults. I'm honest about the limits: `v0`, `s0`, and `b` are weakly identified, because congested US-101 traffic rarely reaches free flow.
-
-*Figures: [smoothing before/after](phase5_trajectories/figures/ngsim_smoothing_before_after.png) · [IDM calibration fit](phase5_trajectories/figures/idm_calibration_fit.png) · Reproduce: `python phase5_trajectories/loader.py && python phase5_trajectories/calibrate_idm.py`*
-
-### Step 3: Wave speed matched reality, but the ring made jams about twice as big
-
-**What I tried:** I checked whether the calibrated drivers reproduce real US-101 jams on a 2 km ring road.
-
-**What I realized:** The speed of the backward-moving wave matched real US-101 within 4% (**`−15.96 ± 0.42`** vs. **`−15.40 ± 1.47 km/h`**). But the size of the speed drops was about **2.13×** too big. To find out why, I replayed 20 simulated followers behind real US-101 leaders on a straight open road. There, the overshoot dropped to **1.13×**. So most of the exaggeration came from the closed loop itself, not from the driver model. The same replays also showed a null result: on short open-road platoons there was no growing bottleneck wave, and the AVs did not damp anything.
-
-*Figures: [real vs. simulated waves](phase5_trajectories/figures/wave_validation_spacetime.png) · [open-road replay](phase5_trajectories/figures/open_road_replay.png) · Reproduce: `python phase5_trajectories/wave_validation.py && python phase5_trajectories/open_road_replay.py`*
-
-### Step 4: The 1-lane bottleneck stress test was about 3.5× too generous
-
-**What I tried:** I built a 5 km, 1-lane road with an on-ramp so there would be a real growing jam for the AVs to smooth. At 10% AV, Cloud Look-Ahead gained **`+265.5 ± 43.9 veh/h`**.
-
-**What I realized:** When I compared the all-human queue against real US-101 data near the Ventura Blvd on-ramp, the simulated queue grew much faster: **`+2.94 ± 0.43 km/h`** on the matched 560 m window and **`+10.44 ± 0.40 km/h`** over the full 3 km, versus **`+0.52` to `+1.21 km/h`** on real US-101. Forcing all that traffic into one lane with no way around is a harsh stress test. I now report the `+265.5` result only as a stress test, not as the headline. The wave speed itself did match (**`−12.43 ± 0.62`** vs. **`−12.28 ± 2.70 km/h`**).
-
-*Figures: [1-lane bottleneck](phase5_trajectories/figures/open_road_bottleneck.png) · [US-101 sanity check](results/phase5/bottleneck_us101_sanity.png) · Reproduce: `python phase5_trajectories/open_road_bottleneck.py && python phase5_trajectories/bottleneck_robustness.py && python phase5_trajectories/bottleneck_us101_sanity.py`*
-
-### Step 5: The realistic 2-lane US-101 bottleneck, which is the real test
-
-**What I tried:** I upgraded to a 2-lane road where drivers can change lanes (MOBIL), with 1,650 veh/h per lane and a 480 veh/h on-ramp, over 30 paired seeds.
-
-**What I realized:** This road matches real US-101 upstream queue growth (**`+0.80 ± 0.42`** vs. **`+0.52` to `+1.21 km/h`**). On it, the headline shrank:
-- **10% Cloud Look-Ahead** adds **`+74.5 ± 48.5 veh/h`** (**`+37.2 ± 24.2`** per lane) and halves the worst slowdown (**`32.2 → 15.2 km/h`**).
-- **2% and 5% AVs did nothing significant** (**`+25.8 ± 47.6`** and **`−24.8 ± 59.5 veh/h`**).
-- Past 10%, throughput flattens (**`+74.8 ± 48.9`** at 15%, **`+84.5 ± 52.6 veh/h`** at 20%), but hard braking keeps falling: **−42%** at 20% AV (181.5 → 105.6 events per run).
-- **10 s delay** (**`+91.0 ± 56.6`**) and **30% dropped updates** (**`+74.0 ± 50.1 veh/h`**) still held.
-
-![Realistic 2-lane bottleneck AV-share sweep and robustness](results/phase5f/bottleneck_2lane_robustness.png)
-
-*Reproduce: `python phase5_trajectories/phase5f_2lane_robustness.py`*
-
-### Step 6: What broke in multi-lane traffic (Resilient Cloud)
-
-**What I tried:** Resilient Cloud watches for a sudden drop in the gap in front of an AV, which can mean a cut-in. On one lane, I made it ignore normal on-ramp merges near the ramp, and it worked as long as the merge location is mapped within about **±100 m**. With a **±200 m** map error, or no merge map, flow fell from **1,724.2** to **1,473.2 veh/h**.
-
-**What I realized:** In multi-lane traffic, ordinary lane changes look just like cut-ins, so the alert keeps re-arming. On the 30-seed 3-lane ring, this caused weaving churn on **4/30 seeds** at 10% AV, and Resilient Cloud lost **`−120.9 ± 118.4 veh/h`** compared with plain Cloud Look-Ahead. On the 2-lane bottleneck it also hurt flow (**`−52.8 ± 51.9 veh/h`** at 10% AV). Plain Cloud Look-Ahead had **0/30** churn seeds and added **`+276.7 ± 10.3 veh/h`** at 10% AV on the 3-lane ring. I left Resilient Cloud unfixed on purpose and documented this as open future work.
-
-![Phase 4 3-lane ring, 30-seed rerun](results/phase5f/phase4_30seed.png)
-
-*Reproduce: `python phase5_trajectories/phase5f_phase4_30seed.py`*
+The predictions are still off by about 16 km/h on average, so this is a small, cheap improvement and not a solved problem.
 
 ---
 
-## Summary Results
+## The full story
 
-All values are mean ± 95% CI over 30 paired seeds, with 0 collisions. Throughput is in veh/h.
+I'm writing this in the order it happened, including the parts I got wrong. Being wrong is what shaped most of this project.
 
-| Setting | Baseline (All-Human) | 10% Cloud Look-Ahead | Key Takeaway |
-| --- | --- | --- | --- |
-| **1-lane on-ramp stress test** (5 km, 1 lane) | 1,458.8 ± 22.9 | 1,724.2 ± 55.3 (**+265.5 ± 43.9**) | Stress test only. The queue grows much faster than real US-101, which inflates the gain about 3.5×. |
-| **Realistic 2-lane US-101 bottleneck** (headline) | 3,612.8 ± 60.5 | 3,687.2 ± 28.7 (**+74.5 ± 48.5**) | Real gain, but needs at least 10% AVs. Worst slowdown halved (32.2 → 15.2 km/h). |
-| 2-lane bottleneck, 10 s cloud delay | 3,612.8 ± 60.5 | 3,703.8 ± 23.5 (**+91.0 ± 56.6**) | Still significant with slow cloud updates. |
-| 2-lane bottleneck, 30% dropped updates | 3,612.8 ± 60.5 | 3,686.8 ± 33.7 (**+74.0 ± 50.1**) | Still significant with dropped updates. |
-| **3-lane MOBIL ring** (30 seeds) | 7,281.0 ± 15.7 | 7,557.8 ± 19.1 (**+276.7 ± 10.3**) | Cloud Look-Ahead works here too, with 0/30 churn seeds. |
-| 3-lane ring, **Resilient Cloud** at 10% AV (not Cloud Look-Ahead) | 7,281.0 ± 15.7 | Resilient Cloud: 7,436.8 ± 120.7 (**−120.9 ± 118.4** vs. Cloud) | Fails: churn on 4/30 seeds, because normal lane changes look like cut-ins. |
+### 1. I trusted the freeway sensors, and most of them weren't measuring anything
+
+**What I was thinking:** I wanted to find phantom jams on the 405 and the 101, because that's where I kept seeing them. Caltrans has sensors in the road and shares the data for free, so I figured this would be the easy part.
+
+**What happened:** most of that data was filled in. When a sensor is broken, the system fills the gap with an estimate based on past traffic. On the 405 through the Sepulveda Pass, **95% to 100%** of the readings I checked were filled in like this. On the 101 in LA, it was about **91% to 93%**. Averages are smooth, so they erase the exact thing I was looking for.
+
+**What I took from it:** check where data comes from before you believe it. I had to find data that followed individual cars.
+
+![Share of sensor data that was actually measured](results/phase1_multicorridor/pct_observed_heatmap.png)
+
+### 2. I built a simulator, and it looked too good
+
+**What I was thinking:** I can't put self-driving cars on the 101, so I'd build a small virtual road and test them there.
+
+I made three kinds of self-driving car. All three have the same safety system that stops them from hitting anyone:
+
+- **FollowerStopper** only watches the car right in front of it. (This one comes from [earlier research](#references).)
+- **Cloud Look-Ahead** gets the average speed of traffic 250 to 550 meters ahead, a little late, the way a real network would deliver it.
+- **Resilient Cloud** does the same, but also tries to protect itself when people cut in front of it.
+
+**What happened:** on a simple loop with drivers I made up, the self-driving cars looked amazing. But I had made up the drivers too, so that didn't mean much.
+
+**What I did next:** I switched to real ones. The government's NGSIM dataset recorded cars on the 101 ten times per second. I used 6,895 pairs of cars following each other to build a set of **2,928 simulated drivers** who each drive a bit differently. On drivers the model hadn't seen, it predicted following distance about 21% better than my made-up settings.
+
+### 3. My favorite result was wrong
+
+**What I was thinking:** if my simulator is any good, its jams should roll backward at the same speed as real ones. I measured both, and they matched within 4%. It was the best-looking number in the whole project.
+
+**What happened:** the measuring tool itself was broken. When it was tested on fake traffic where the right answer was already known, it got only 9 out of 30 right, and was off by up to 11 km/h. The new version got **30 out of 30**, never off by more than 0.33 km/h.
+
+With the fixed tool, the match disappeared:
+
+| | Speed the jam rolls backward |
+|---|---:|
+| Real 101 in LA | `19.9 ± 1.4 km/h` |
+| Real I-24 in Nashville | `19.0 to 21.2 km/h` |
+| My simulator | `16.6 ± 0.4 km/h` |
+
+My simulated jams move about 17% too slowly. I corrected the claim everywhere and wrote down [exactly what went wrong](docs/WAVE_SPEED_CORRECTION.md).
+
+**What I took from it:** a result I want to be true needs more checking, not less. I now test my tools on fake data with a known answer first.
+
+### 4. My biggest number came from an unfair road
+
+**What I was thinking:** a loop has no beginning or end, so I needed a real road with an on-ramp where a jam could build up.
+
+**What happened:** on a one-lane road, 10% self-driving cars added **265 cars per hour**. That's a huge result, so I compared the jam to the real 101. Mine was growing far faster than any real one, because every car was squeezed into one lane with no way around.
+
+**What I did:** I built a two-lane road where drivers can change lanes, and where the jam grows at a realistic pace. The gain dropped to **75 cars per hour**. I kept both numbers here, but only the smaller one is my real result.
+
+![Results on the realistic two-lane road](results/phase5f/bottleneck_2lane_robustness.png)
+
+It still worked when the traffic information was 10 seconds late, and when 30% of the updates got lost.
+
+### 5. My smartest car was the worst one
+
+**What I was thinking:** people cut in front of cautious cars, so Resilient Cloud should win once drivers can change lanes.
+
+**What happened:** it lost. It couldn't tell a normal lane change from someone cutting it off, so it kept panicking. On a three-lane loop it carried about 121 fewer cars per hour than the simple version.
+
+**What I took from it:** adding more logic can make something worse. I left it unfixed and wrote it down, because it's a real result.
+
+### 6. I got real data from Nashville
+
+I got access to **I-24 MOTION**, where cameras record every car on about four miles of freeway. I used the westbound side on one morning, November 29, 2022. That is over **580,000 pieces of car paths**.
+
+This picture is my favorite thing in the project. Time goes left to right, and location goes up and down. Every red stripe is one jam rolling backward through traffic, in all four lanes.
+
+![Real phantom jams on I-24](results/phase6_i24/timespace_2022-11-29.png)
+
+I also tried to retrain my simulated drivers and grade them on a part of the data I'd saved for testing. They passed 2 of my 4 rules. Then I found out the test road was skipping about half of the cars that merged in, which made traffic too thin for any driver to do well. So **that test can't tell me if the new drivers are better or worse**, and I kept the old ones. [Full report](reports/phase6_refit_report.md).
+
+### 7. Someone had already done the big version
+
+**What happened:** the CIRCLES team had already driven **100 real cars with automated speed control** on this same freeway. I'm one student with a laptop, and I wasn't going to beat that.
+
+**What I was thinking:** I was pretty bummed out. But one detail in their paper stood out: the traffic feed they used was about **3 minutes old**, and averaged over about 800 meters of road. If jams roll backward at 20 km/h, a 3-minute-old report is about a kilometer off. Anything that uses delayed traffic data would have some version of this problem.
+
+That gave me a smaller question that I could actually answer: **how old can a report get before it stops helping, and does sliding it back fix it?**
+
+### 8. Testing old traffic reports
+
+Imagine you're driving and want to know how fast traffic will be moving **500 meters ahead**, by the time you get there. I compared four ways to guess:
+
+| Guess | How it works |
+|---|---|
+| **As is** | Trust the old report |
+| **Slide it back** | Move the old report back at 20 km/h, for the time since it was made and the time until you arrive |
+| **The usual** | Average speed at that spot over the last 15 minutes of reports you'd already have |
+| **Your own speed** | Assume traffic ahead moves like you do now |
+
+I wrote down my rules **before** running anything, so I couldn't change them to get a nicer answer. [Here's that plan](docs/REPORT_AGE_PLAN.md).
+
+**The main test: sharp, single-lane reports.** The answer was mixed. An old report stops being the best choice after about **1 minute**. Sliding it back helped up to 2 minutes. At 3 minutes, it didn't clearly help, and the usual speed won.
+
+![Average mistake as reports get older](results/phase7/chart1_error_vs_age_500m.png)
+
+**The second test: blurry reports.** I averaged all four lanes over 60 seconds and 800 meters, to look like the feed the CIRCLES team described. Here, sliding it back won every time:
+
+| Report age | As is | Slide it back | Improvement (95% range) |
+|---:|---:|---:|---:|
+| 0 min | 13.8 km/h | **12.6 km/h** | 1.2 (1.0 to 1.4) |
+| 1 min | 16.0 km/h | **13.8 km/h** | 2.2 (1.9 to 2.6) |
+| 2 min | 17.4 km/h | **15.0 km/h** | 2.4 (1.8 to 2.8) |
+| 3 min | 18.3 km/h | **16.2 km/h** | 2.1 (1.4 to 2.8) |
+| 5 min | 19.5 km/h | **17.2 km/h** | 2.3 (1.2 to 3.3) |
+
+*These are average mistakes, so lower is better.*
+
+**Why would blurry reports work better?** My best explanation is noise. One lane over 20 meters is jumpy, so sliding it back often lands you on a random fast or slow spot. Averaging a longer stretch of road keeps the shape of the jam and drops the randomness. In my follow-up tests, the fix worked best when I averaged over the longest stretch of road, 800 meters.
+
+### 9. Then I found out I was accidentally looking into the future
+
+**What happened:** after I had these results, a check of my code found a timing mistake. The program was rounding to the nearest report, so a "1-minute-old" report could include data from 20 seconds in the future. No real car could know that.
+
+**What I did:** I added a test that catches it, fixed it, and ran everything again. I was ready for the result to disappear. It didn't. For reports up to 3 minutes old, the fix now wins by more than before. At 5 minutes it wins by a little less, but still clearly. The old numbers are still saved next to the new ones, so you can compare them.
+
+### 10. Bringing it back to California
+
+I'm from Mountain House, right next to the Altamont Pass, so I wanted to end closer to home.
+
+- **LA (US-101) and the Bay Area (I-80):** sliding reports back gave no clear improvement. But those recordings only cover about 500 meters of road, so I could only test reports up to 30 seconds old. That's too short to say much. I kept I-80 untouched until the method was final. I had to run it a second time after fixing the timing mistake.
+- **The Altamont Pass:** remember how the 405 sensors were almost all filled in? On my local commute, about **67% of the data is really measured**. There are still gaps, including one stretch of about 7 miles heading west. But it's far better than the LA and Orange County freeways I checked, which were all under 45%.
+
+![How much Altamont Pass sensor data is real](results/phase7/chart3_altamont_coverage.png)
 
 ---
 
-## What's Next: I-24 MOTION
+## What this project does not prove
 
-Next, I'm validating on I-24 MOTION (Nashville, multi-lane) to test whether the calibration holds on a second corridor and to measure real lane-change and cut-in behavior for the multi-lane cut-in problem.
+- **Question 1 is only a simulation.** I never tested a real self-driving car. My realistic road averaged about 87 km/h, while the real 101 averaged about 31 km/h, so it was only lightly jammed.
+- **Question 2 is one morning on one freeway.** Another day, or a crash, or rain, could change the answer.
+- **My blurry reports are a copy.** I made them from camera data to look like a company's feed. I didn't have a real one.
+- **The fix isn't perfect in every lane.** With sharp 3-minute-old reports, it helped the left lane and hurt the right lane. It also needs a backup plan for when the spot it points to has no data.
+- **The idea of moving traffic data along with the jam isn't mine.** [Treiber and Helbing](#references) did it in 2002, and the CIRCLES team used a trained model to predict 3 minutes ahead. My part is testing the simplest version in a strict way, and showing when it works and when it doesn't.
 
-I've requested access to Vanderbilt's **I-24 MOTION** multi-lane trajectory dataset, and approval is still pending. A loader stub with the same interface as the NGSIM loader is ready in [`scripts/i24_loader.py`](scripts/i24_loader.py). If the released data includes the 2022 CIRCLES field test on I-24, I'd also like to compare my simulated AV effect with a real one.
+## What I'd do next
 
-Other open work: telling a dangerous cut-in apart from a normal lane change in multi-lane traffic, for example by combining headway and closing speed with per-vehicle cooldowns.
+1. Run the exact same test on another Nashville day that I haven't looked at.
+2. Try it with a real company's traffic feed.
+3. Mix the slid-back report with the usual speed. An early try looked good, but I picked the mix using the same data, so that isn't a fair test yet.
+4. Teach Resilient Cloud the difference between a lane change and a cut-in.
 
 ---
 
-## Quickstart and Reproducibility
+## Run it yourself
 
 ```bash
 git clone https://github.com/DuckyMaster546/phantom-jams.git
@@ -126,74 +185,51 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Full test suite (233 tests, including the paper number check)
-pytest -q
-
-# Check every number in the paper against results/
-python scripts/check_paper_numbers.py
-
-# Headline figures
-python phase5_trajectories/phase5f_2lane_robustness.py
-python phase5_trajectories/phase5f_phase4_30seed.py
-
-# Earlier steps
-python phase1_pems/analyze_multicorridor.py
-python phase5_trajectories/loader.py && python phase5_trajectories/calibrate_idm.py
-python phase5_trajectories/wave_validation.py
-python phase5_trajectories/open_road_replay.py
-python phase5_trajectories/open_road_bottleneck.py
-python phase5_trajectories/bottleneck_robustness.py
-python phase5_trajectories/phase5e_merge_ablation.py
-python phase5_trajectories/phase5e_realistic_bottleneck.py
-
-# Compile the paper (needs pdflatex)
-cd paper && pdflatex phantom_jams.tex && pdflatex phantom_jams.tex
+pytest -q                               # 267 tests
+python scripts/check_paper_numbers.py   # checks the paper's numbers against the saved results
 ```
 
-Docker: `docker pull ghcr.io/duckymaster546/phantom-jams:latest`
+The main experiments:
 
-The NGSIM US-101 and PeMS raw data are not committed. See [`phase5_trajectories/README.md`](phase5_trajectories/README.md) and [`phase1_pems/README.md`](phase1_pems/README.md) for how to get them.
-
----
-
-## Repository Map
-
-```text
-phantom-jams/
-├── .github/workflows/        # CI tests, GitHub Pages, GHCR Docker image on release
-├── CITATION.cff              # citation metadata
-├── CONTRIBUTING.md
-├── LICENSE                   # Apache License 2.0
-├── RESULTS.md                # milestone-by-milestone results
-├── demo/                     # 30-car ring-road demo
-├── paper/                    # 7-page workshop paper (LaTeX + PDF); archive/ has the old write-up
-├── scripts/                  # check_paper_numbers.py, i24_loader.py (stub)
-├── phase1_pems/              # Caltrans PeMS audit
-├── phase2_sim/               # 1-lane loop and baseline AV controllers
-├── phase3_resilient/         # forced cut-ins and Resilient Cloud
-├── phase3_adversarial/       # fake alerts and brake-checks
-├── phase4_multilane/         # 3-lane MOBIL ring
-├── phase5_trajectories/      # NGSIM US-101 calibration, validation, bottlenecks
-├── results/                  # CSVs, JSONs, and figures
-├── tests/                    # 233 tests
-└── web/                      # live visualizer
+```bash
+python phase5_trajectories/phase5f_2lane_robustness.py   # self-driving cars on the two-lane road
+python phase7_report_age/run_main.py                     # old traffic reports
+python phase7_report_age/extra_checks.py                 # 20 extra tests of the report result
 ```
 
-## AI Assistance
+Some of these need raw data that isn't stored here, because it's huge and has its own rules. [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) explains where to get it. The saved results are all in [`results/`](results/).
 
-I used AI coding assistants to help write code, run experiments, and draft documentation. I set the research questions, made the design choices, and reviewed the results myself, including rerunning benchmarks with 30 paired seeds and 95% confidence intervals and keeping every negative result in the repo and the paper.
+## Find your way around
+
+| Folder | What's inside |
+|---|---|
+| `phase1_pems/` | Checking the Caltrans freeway sensors |
+| `phase2_sim/`, `phase3_*/`, `phase4_multilane/` | The first simulators, cut-ins, fake alerts, and three lanes |
+| `phase5_trajectories/` | Real 101 drivers and the realistic roads |
+| `phase6_i24/` | Nashville data, and the fixed tool for measuring jam speed |
+| `phase7_report_age/` | How old a traffic report can get, plus the Altamont Pass |
+| `reports/`, `docs/` | Detailed reports, plans written in advance, and corrections |
+| `results/` | Every saved number and chart |
+| `web/` | The live demo |
+
+## AI help
+
+I used AI tools a lot. They wrote much of the code, ran experiments, helped draft this page, and helped check the work, including catching the mistakes in parts 3 and 9. I chose the questions, the data and the direction, decided what to keep and what to drop, and I'm responsible for what's here.
 
 ## References
 
-1. Y. Sugiyama et al., "Traffic jams without bottlenecks—experimental evidence for the physical mechanism of the formation of a jam," *New Journal of Physics* 10, 033001, 2008.
-2. M. Treiber, A. Hennecke, and D. Helbing, "Congested traffic states in empirical observations and microscopic simulations," *Physical Review E* 62(2), 1805–1824, 2000.
-3. A. Kesting, M. Treiber, and D. Helbing, "General lane-changing model MOBIL for car-following models," *Transportation Research Record* 1999(1), 86–94, 2007.
-4. C. Thiemann, M. Treiber, and A. Kesting, "Estimating acceleration and lane-changing dynamics from next generation simulation trajectory data," *Transportation Research Record* 2088(1), 90–101, 2008.
-5. FHWA, "Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data (US-101)," 2007. DOI: `10.21949/1504477`.
-6. B. K. P. Horn, "Suppressing Traffic Flow Instabilities," *16th IEEE ITSC*, 2013.
-7. R. E. Stern et al., "Dissipation of stop-and-go waves via control of autonomous vehicles: Field experiments," *Transportation Research Part C* 89, 205–221, 2018.
-8. J. W. Lee et al. (CIRCLES Consortium), "Traffic Control via Connected and Automated Vehicles: An Open-Road Field Experiment with 100 CAVs," *IEEE Control Systems*, 2024.
+1. Y. Sugiyama et al., "Traffic jams without bottlenecks," *New Journal of Physics* 10, 033001, 2008.
+2. M. Treiber, A. Hennecke and D. Helbing, "Congested traffic states in empirical observations and microscopic simulations," *Physical Review E* 62(2), 2000.
+3. M. Treiber and D. Helbing, "Reconstructing the spatio-temporal traffic dynamics from stationary detector data," *Cooper@tive Tr@nsport@tion Dyn@mics* 1, 2002. [arXiv:cond-mat/0202247](https://arxiv.org/abs/cond-mat/0202247)
+4. A. Kesting, M. Treiber and D. Helbing, "General lane-changing model MOBIL for car-following models," *Transportation Research Record* 1999, 2007.
+5. C. Thiemann, M. Treiber and A. Kesting, "Estimating acceleration and lane-changing dynamics from next generation simulation trajectory data," *Transportation Research Record* 2088, 2008.
+6. R. E. Stern et al., "Dissipation of stop-and-go waves via control of autonomous vehicles: Field experiments," *Transportation Research Part C* 89, 2018. (FollowerStopper)
+7. J. W. Lee et al., "Traffic Control via Connected and Automated Vehicles (CAVs): An Open-Road Field Experiment with 100 CAVs," *IEEE Control Systems* 45(1), 28–60, 2025. [arXiv:2402.17043](https://arxiv.org/abs/2402.17043) (CIRCLES)
+8. H. Wang et al., "Hierarchical Speed Planner for Automated Vehicles: A Framework for Lagrangian Variable Speed Limit in Mixed-Autonomy Traffic," *IEEE Control Systems* 45(1), 111–138, 2025. [arXiv:2402.16993](https://arxiv.org/abs/2402.16993) (CIRCLES)
+9. D. Gloudemans et al., "I-24 MOTION: An instrument for freeway traffic science," *Transportation Research Part C* 155, 104311, 2023. (Nashville data)
+10. U.S. Department of Transportation, FHWA, "Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data," 2016. DOI: `10.21949/1504477`. (US-101 and I-80 data)
+11. Caltrans Performance Measurement System (PeMS). (Freeway sensor data)
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). Copyright 2026 Daksh Jain.
+[Apache 2.0](LICENSE). Copyright 2026 Daksh Jain. The datasets keep their own licenses.

@@ -1,0 +1,2375 @@
+{
+  "seeds": [
+    42,
+    71,
+    30
+  ],
+  "us101_all_15_new_v2": {
+    "n": 15,
+    "mean": -20.603,
+    "std": 1.723,
+    "ci95_half": 0.954,
+    "ci95_low": -21.557,
+    "ci95_high": -19.649,
+    "median": -19.966,
+    "iqr": [
+      -21.239,
+      -19.649
+    ]
+  },
+  "us101_period3_new_v2": {
+    "n": 5,
+    "mean": -19.923,
+    "std": 1.089,
+    "ci95_half": 1.352,
+    "ci95_low": -21.275,
+    "ci95_high": -18.571,
+    "median": -19.888,
+    "iqr": [
+      -19.944,
+      -19.614
+    ]
+  },
+  "bottlenecks": {
+    "1lane_high": {
+      "full_3km": {
+        "old_interp": {
+          "n": 30,
+          "mean": -12.425,
+          "std": 1.659,
+          "ci95_half": 0.619,
+          "ci95_low": -13.044,
+          "ci95_high": -11.806,
+          "median": -12.25,
+          "iqr": [
+            -13.5,
+            -11.25
+          ]
+        },
+        "new_v2_300_1200m": {
+          "n": 30,
+          "mean": 114.587,
+          "std": 779.104,
+          "ci95_half": 290.922,
+          "ci95_low": -176.336,
+          "ci95_high": 405.509,
+          "median": -16.975,
+          "iqr": [
+            -18.474,
+            -15.585
+          ]
+        }
+      },
+      "match_560m": {
+        "old_interp": {
+          "n": 30,
+          "mean": -11.708,
+          "std": 1.77,
+          "ci95_half": 0.661,
+          "ci95_low": -12.369,
+          "ci95_high": -11.047,
+          "median": -12.0,
+          "iqr": [
+            -12.75,
+            -10.5
+          ]
+        },
+        "new_v2_100_400m": {
+          "n": 30,
+          "mean": -16.926,
+          "std": 4.707,
+          "ci95_half": 1.758,
+          "ci95_low": -18.684,
+          "ci95_high": -15.168,
+          "median": -16.926,
+          "iqr": [
+            -17.796,
+            -15.58
+          ]
+        }
+      },
+      "records": [
+        {
+          "kind": "1lane_high",
+          "seed": 42,
+          "full_3km": {
+            "old_interp_kmh": -15.0,
+            "old_interp_detected": true,
+            "new_kmh": -16.996066636588694,
+            "new_raw_kmh": -16.996066636588694,
+            "new_detected": true,
+            "new_r": 0.5939,
+            "new_r2": 0.9756,
+            "coverage": 0.3499
+          },
+          "match_560m": {
+            "old_interp_kmh": -14.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.140411316163284,
+            "new_raw_kmh": -17.140411316163284,
+            "new_detected": true,
+            "new_r": 0.773,
+            "new_r2": 0.9978,
+            "coverage": 0.5626
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 43,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.326943534419538,
+            "new_raw_kmh": -15.326943534419538,
+            "new_detected": true,
+            "new_r": 0.625,
+            "new_r2": 0.9015,
+            "coverage": 0.317
+          },
+          "match_560m": {
+            "old_interp_kmh": -11.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.78498935215088,
+            "new_raw_kmh": -14.78498935215088,
+            "new_detected": true,
+            "new_r": 0.8996,
+            "new_r2": 0.9837,
+            "coverage": 0.5542
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 44,
+          "full_3km": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -16.776999496466175,
+            "new_raw_kmh": -16.776999496466175,
+            "new_detected": true,
+            "new_r": 0.7626,
+            "new_r2": 0.9476,
+            "coverage": 0.3491
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -17.188349298825706,
+            "new_raw_kmh": -17.188349298825706,
+            "new_detected": true,
+            "new_r": 0.7971,
+            "new_r2": 0.9975,
+            "coverage": 0.6033
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 45,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.739676988407668,
+            "new_raw_kmh": -15.739676988407668,
+            "new_detected": true,
+            "new_r": 0.7204,
+            "new_r2": 0.8984,
+            "coverage": 0.319
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -15.834018188145839,
+            "new_raw_kmh": -15.834018188145839,
+            "new_detected": true,
+            "new_r": 0.8391,
+            "new_r2": 0.9925,
+            "coverage": 0.5658
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 46,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -111.59578613091888,
+            "new_raw_kmh": -111.59578613091888,
+            "new_detected": true,
+            "new_r": 0.5028,
+            "new_r2": -0.1705,
+            "coverage": 0.2899
+          },
+          "match_560m": {
+            "old_interp_kmh": -11.5,
+            "old_interp_detected": true,
+            "new_kmh": -16.002147280964003,
+            "new_raw_kmh": -16.002147280964003,
+            "new_detected": true,
+            "new_r": 0.8609,
+            "new_r2": 0.9959,
+            "coverage": 0.5341
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 47,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -19.109214999101802,
+            "new_raw_kmh": -19.109214999101802,
+            "new_detected": true,
+            "new_r": 0.5001,
+            "new_r2": -0.3993,
+            "coverage": 0.3122
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -10.528511375644731,
+            "new_raw_kmh": -10.528511375644731,
+            "new_detected": true,
+            "new_r": 0.7392,
+            "new_r2": 0.7637,
+            "coverage": 0.5886
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 48,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -14.648594790842768,
+            "new_raw_kmh": -14.648594790842768,
+            "new_detected": true,
+            "new_r": 0.6002,
+            "new_r2": 0.7603,
+            "coverage": 0.3344
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.75,
+            "old_interp_detected": true,
+            "new_kmh": -15.504958871699895,
+            "new_raw_kmh": -15.504958871699895,
+            "new_detected": true,
+            "new_r": 0.622,
+            "new_r2": 0.9847,
+            "coverage": 0.626
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 49,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.48391622636699,
+            "new_raw_kmh": -15.48391622636699,
+            "new_detected": true,
+            "new_r": 0.6045,
+            "new_r2": 0.1079,
+            "coverage": 0.3143
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -16.202848102379683,
+            "new_raw_kmh": -16.202848102379683,
+            "new_detected": true,
+            "new_r": 0.7919,
+            "new_r2": 0.9764,
+            "coverage": 0.5633
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 50,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.262316574799707,
+            "new_raw_kmh": -15.262316574799707,
+            "new_detected": true,
+            "new_r": 0.6752,
+            "new_r2": 0.8513,
+            "coverage": 0.3027
+          },
+          "match_560m": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -18.33645460184119,
+            "new_raw_kmh": -18.33645460184119,
+            "new_detected": true,
+            "new_r": 0.8945,
+            "new_r2": 0.9954,
+            "coverage": 0.5357
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 51,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -218.41015054227984,
+            "new_raw_kmh": -218.41015054227984,
+            "new_detected": true,
+            "new_r": 0.5329,
+            "new_r2": -0.148,
+            "coverage": 0.3301
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.75,
+            "old_interp_detected": true,
+            "new_kmh": -18.77122231707887,
+            "new_raw_kmh": -18.77122231707887,
+            "new_detected": true,
+            "new_r": 0.7653,
+            "new_r2": -0.0593,
+            "coverage": 0.615
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 52,
+          "full_3km": {
+            "old_interp_kmh": -15.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.618310980899786,
+            "new_raw_kmh": -17.618310980899786,
+            "new_detected": true,
+            "new_r": 0.86,
+            "new_r2": 0.9834,
+            "coverage": 0.3389
+          },
+          "match_560m": {
+            "old_interp_kmh": -14.0,
+            "old_interp_detected": true,
+            "new_kmh": -17.538788160133656,
+            "new_raw_kmh": -17.538788160133656,
+            "new_detected": true,
+            "new_r": 0.8039,
+            "new_r2": 0.994,
+            "coverage": 0.5545
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 53,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -18.3997147699908,
+            "new_raw_kmh": -18.3997147699908,
+            "new_detected": true,
+            "new_r": 0.7068,
+            "new_r2": 0.9931,
+            "coverage": 0.3291
+          },
+          "match_560m": {
+            "old_interp_kmh": -14.0,
+            "old_interp_detected": true,
+            "new_kmh": -16.892873253016024,
+            "new_raw_kmh": -16.892873253016024,
+            "new_detected": true,
+            "new_r": 0.8182,
+            "new_r2": 0.9946,
+            "coverage": 0.5991
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 54,
+          "full_3km": {
+            "old_interp_kmh": -8.75,
+            "old_interp_detected": true,
+            "new_kmh": 4234.221667442298,
+            "new_raw_kmh": 4234.221667442298,
+            "new_detected": true,
+            "new_r": 0.5259,
+            "new_r2": -0.0863,
+            "coverage": 0.2884
+          },
+          "match_560m": {
+            "old_interp_kmh": -7.0,
+            "old_interp_detected": true,
+            "new_kmh": -7.7345336084002225,
+            "new_raw_kmh": -7.7345336084002225,
+            "new_detected": true,
+            "new_r": 0.8576,
+            "new_r2": 0.845,
+            "coverage": 0.5223
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 55,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -16.781935826492504,
+            "new_raw_kmh": -16.781935826492504,
+            "new_detected": true,
+            "new_r": 0.6081,
+            "new_r2": 0.9564,
+            "coverage": 0.3341
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -18.309916577252487,
+            "new_raw_kmh": -18.309916577252487,
+            "new_detected": true,
+            "new_r": 0.7,
+            "new_r2": 0.9739,
+            "coverage": 0.5803
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 56,
+          "full_3km": {
+            "old_interp_kmh": -15.0,
+            "old_interp_detected": true,
+            "new_kmh": -18.49869165550333,
+            "new_raw_kmh": -18.49869165550333,
+            "new_detected": true,
+            "new_r": 0.7557,
+            "new_r2": 0.1866,
+            "coverage": 0.3542
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.75,
+            "old_interp_detected": true,
+            "new_kmh": -16.276572310109405,
+            "new_raw_kmh": -16.276572310109405,
+            "new_detected": true,
+            "new_r": 0.718,
+            "new_r2": 0.9967,
+            "coverage": 0.5209
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 57,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.572081742645947,
+            "new_raw_kmh": -15.572081742645947,
+            "new_detected": true,
+            "new_r": 0.5836,
+            "new_r2": 0.9317,
+            "coverage": 0.3047
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -17.88187439839086,
+            "new_raw_kmh": -17.88187439839086,
+            "new_detected": true,
+            "new_r": 0.885,
+            "new_r2": 0.99,
+            "coverage": 0.5503
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 58,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -13.524795561048151,
+            "new_raw_kmh": -13.524795561048151,
+            "new_detected": true,
+            "new_r": 0.5372,
+            "new_r2": -0.0881,
+            "coverage": 0.3092
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.186630220060387,
+            "new_raw_kmh": -15.186630220060387,
+            "new_detected": true,
+            "new_r": 0.7861,
+            "new_r2": 0.7482,
+            "coverage": 0.5901
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 59,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -20.49528097310669,
+            "new_raw_kmh": -20.49528097310669,
+            "new_detected": true,
+            "new_r": 0.6187,
+            "new_r2": -0.117,
+            "coverage": 0.3264
+          },
+          "match_560m": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -15.80538566020422,
+            "new_raw_kmh": -15.80538566020422,
+            "new_detected": true,
+            "new_r": 0.7778,
+            "new_r2": 0.9957,
+            "coverage": 0.5825
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 60,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -19.443811844363996,
+            "new_raw_kmh": -19.443811844363996,
+            "new_detected": true,
+            "new_r": 0.6247,
+            "new_r2": -0.0501,
+            "coverage": 0.3268
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -37.16784178585825,
+            "new_raw_kmh": -37.16784178585825,
+            "new_detected": true,
+            "new_r": 0.7331,
+            "new_r2": -0.1164,
+            "coverage": 0.5812
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 61,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.629805564302108,
+            "new_raw_kmh": -15.629805564302108,
+            "new_detected": true,
+            "new_r": 0.7092,
+            "new_r2": 0.9029,
+            "coverage": 0.3445
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.75,
+            "old_interp_detected": true,
+            "new_kmh": -14.819867627784571,
+            "new_raw_kmh": -14.819867627784571,
+            "new_detected": true,
+            "new_r": 0.8139,
+            "new_r2": 0.9912,
+            "coverage": 0.5892
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 62,
+          "full_3km": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -25.21791047030828,
+            "new_raw_kmh": -25.21791047030828,
+            "new_detected": true,
+            "new_r": 0.57,
+            "new_r2": -0.345,
+            "coverage": 0.284
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -11.810453580177706,
+            "new_raw_kmh": -11.810453580177706,
+            "new_detected": true,
+            "new_r": 0.8787,
+            "new_r2": 0.754,
+            "coverage": 0.5277
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 63,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -18.294059501301863,
+            "new_raw_kmh": -18.294059501301863,
+            "new_detected": true,
+            "new_r": 0.53,
+            "new_r2": 0.7747,
+            "coverage": 0.3127
+          },
+          "match_560m": {
+            "old_interp_kmh": -11.5,
+            "old_interp_detected": true,
+            "new_kmh": -18.294924928514366,
+            "new_raw_kmh": -18.294924928514366,
+            "new_detected": true,
+            "new_r": 0.75,
+            "new_r2": 0.9894,
+            "coverage": 0.5781
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 64,
+          "full_3km": {
+            "old_interp_kmh": -15.0,
+            "old_interp_detected": true,
+            "new_kmh": -16.954120121624754,
+            "new_raw_kmh": -16.954120121624754,
+            "new_detected": true,
+            "new_r": 0.6997,
+            "new_r2": 0.312,
+            "coverage": 0.3403
+          },
+          "match_560m": {
+            "old_interp_kmh": -14.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.212922774936604,
+            "new_raw_kmh": -17.212922774936604,
+            "new_detected": true,
+            "new_r": 0.8723,
+            "new_r2": 0.9967,
+            "coverage": 0.589
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 65,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.622420121089073,
+            "new_raw_kmh": -15.622420121089073,
+            "new_detected": true,
+            "new_r": 0.5631,
+            "new_r2": 0.8348,
+            "coverage": 0.3297
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.75,
+            "old_interp_detected": true,
+            "new_kmh": -16.958517416370984,
+            "new_raw_kmh": -16.958517416370984,
+            "new_detected": true,
+            "new_r": 0.7429,
+            "new_r2": 0.9981,
+            "coverage": 0.5748
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 66,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.081604638003892,
+            "new_raw_kmh": -15.081604638003892,
+            "new_detected": true,
+            "new_r": 0.6296,
+            "new_r2": 0.8001,
+            "coverage": 0.3073
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -17.90402538553478,
+            "new_raw_kmh": -17.90402538553478,
+            "new_detected": true,
+            "new_r": 0.8305,
+            "new_r2": 0.9766,
+            "coverage": 0.5523
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 67,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -21.02677669849291,
+            "new_raw_kmh": -21.02677669849291,
+            "new_detected": true,
+            "new_r": 0.4608,
+            "new_r2": -0.2822,
+            "coverage": 0.2895
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -16.258554065995128,
+            "new_raw_kmh": -16.258554065995128,
+            "new_detected": true,
+            "new_r": 0.8393,
+            "new_r2": 0.9849,
+            "coverage": 0.5248
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 68,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -17.274027665482052,
+            "new_raw_kmh": -17.274027665482052,
+            "new_detected": true,
+            "new_r": 0.7515,
+            "new_r2": 0.5282,
+            "coverage": 0.314
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -23.23824492976188,
+            "new_raw_kmh": -23.23824492976188,
+            "new_detected": true,
+            "new_r": 0.7388,
+            "new_r2": -0.1001,
+            "coverage": 0.5214
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 69,
+          "full_3km": {
+            "old_interp_kmh": -13.5,
+            "old_interp_detected": true,
+            "new_kmh": -18.096778208009745,
+            "new_raw_kmh": -18.096778208009745,
+            "new_detected": true,
+            "new_r": 0.592,
+            "new_r2": 0.0886,
+            "coverage": 0.3134
+          },
+          "match_560m": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -17.380641594871786,
+            "new_raw_kmh": -17.380641594871786,
+            "new_detected": true,
+            "new_r": 0.7869,
+            "new_r2": 0.9983,
+            "coverage": 0.5621
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 70,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.52015302096968,
+            "new_raw_kmh": -17.52015302096968,
+            "new_detected": true,
+            "new_r": 0.6501,
+            "new_r2": 0.9862,
+            "coverage": 0.2767
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -17.167905952683792,
+            "new_raw_kmh": -17.167905952683792,
+            "new_detected": true,
+            "new_r": 0.775,
+            "new_r2": 0.9878,
+            "coverage": 0.5031
+          }
+        },
+        {
+          "kind": "1lane_high",
+          "seed": 71,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -16.222332627776094,
+            "new_raw_kmh": -16.222332627776094,
+            "new_detected": true,
+            "new_r": 0.5218,
+            "new_r2": -0.28,
+            "coverage": 0.3315
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -13.638025236442747,
+            "new_raw_kmh": -13.638025236442747,
+            "new_detected": true,
+            "new_r": 0.7448,
+            "new_r2": 0.6457,
+            "coverage": 0.6398
+          }
+        }
+      ]
+    },
+    "1lane_medium": {
+      "full_3km": {
+        "old_interp": {
+          "n": 30,
+          "mean": -8.683,
+          "std": 3.754,
+          "ci95_half": 1.402,
+          "ci95_low": -10.085,
+          "ci95_high": -7.282,
+          "median": -9.75,
+          "iqr": [
+            -11.25,
+            -4.938
+          ]
+        },
+        "new_v2_300_1200m": {
+          "n": 30,
+          "mean": 356.199,
+          "std": 1993.668,
+          "ci95_half": 744.448,
+          "ci95_low": -388.249,
+          "ci95_high": 1100.647,
+          "median": -15.31,
+          "iqr": [
+            -20.258,
+            17.085
+          ]
+        }
+      },
+      "match_560m": {
+        "old_interp": {
+          "n": 30,
+          "mean": -9.033,
+          "std": 2.663,
+          "ci95_half": 0.994,
+          "ci95_low": -10.028,
+          "ci95_high": -8.039,
+          "median": -9.375,
+          "iqr": [
+            -10.5,
+            -8.0
+          ]
+        },
+        "new_v2_100_400m": {
+          "n": 30,
+          "mean": -10.2,
+          "std": 11.571,
+          "ci95_half": 4.321,
+          "ci95_low": -14.521,
+          "ci95_high": -5.88,
+          "median": -14.137,
+          "iqr": [
+            -15.74,
+            -9.874
+          ]
+        }
+      },
+      "records": [
+        {
+          "kind": "1lane_medium",
+          "seed": 42,
+          "full_3km": {
+            "old_interp_kmh": -15.0,
+            "old_interp_detected": true,
+            "new_kmh": -16.981737993639868,
+            "new_raw_kmh": -16.981737993639868,
+            "new_detected": true,
+            "new_r": 0.8336,
+            "new_r2": 0.9713,
+            "coverage": 0.3005
+          },
+          "match_560m": {
+            "old_interp_kmh": -11.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.220736269765801,
+            "new_raw_kmh": -15.220736269765801,
+            "new_detected": true,
+            "new_r": 0.8598,
+            "new_r2": 0.9949,
+            "coverage": 0.4866
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 43,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -21.979977886095124,
+            "new_raw_kmh": -21.979977886095124,
+            "new_detected": true,
+            "new_r": 0.5143,
+            "new_r2": -0.4181,
+            "coverage": 0.2607
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.124048715128438,
+            "new_raw_kmh": -14.124048715128438,
+            "new_detected": true,
+            "new_r": 0.9622,
+            "new_r2": 0.9923,
+            "coverage": 0.4175
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 44,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -18.426803852639228,
+            "new_raw_kmh": -18.426803852639228,
+            "new_detected": true,
+            "new_r": 0.5933,
+            "new_r2": 0.8924,
+            "coverage": 0.2507
+          },
+          "match_560m": {
+            "old_interp_kmh": -11.5,
+            "old_interp_detected": true,
+            "new_kmh": -15.781836324741288,
+            "new_raw_kmh": -15.781836324741288,
+            "new_detected": true,
+            "new_r": 0.9393,
+            "new_r2": 0.702,
+            "coverage": 0.4093
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 45,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -14.009760780328122,
+            "new_raw_kmh": -14.009760780328122,
+            "new_detected": true,
+            "new_r": 0.4597,
+            "new_r2": 0.5531,
+            "coverage": 0.2422
+          },
+          "match_560m": {
+            "old_interp_kmh": -7.75,
+            "old_interp_detected": true,
+            "new_kmh": -8.730547926504817,
+            "new_raw_kmh": -8.730547926504817,
+            "new_detected": true,
+            "new_r": 0.9664,
+            "new_r2": 0.9278,
+            "coverage": 0.392
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 46,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -26.973893320224317,
+            "new_raw_kmh": -26.973893320224317,
+            "new_detected": true,
+            "new_r": 0.6334,
+            "new_r2": -0.3489,
+            "coverage": 0.2492
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.617973714053488,
+            "new_raw_kmh": -17.617973714053488,
+            "new_detected": true,
+            "new_r": 0.9219,
+            "new_r2": 0.9752,
+            "coverage": 0.4108
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 47,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -82.96780142821223,
+            "new_raw_kmh": -82.96780142821223,
+            "new_detected": true,
+            "new_r": 0.5806,
+            "new_r2": -0.3352,
+            "coverage": 0.2461
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -12.730544817677753,
+            "new_raw_kmh": -12.730544817677753,
+            "new_detected": true,
+            "new_r": 0.9641,
+            "new_r2": 0.9968,
+            "coverage": 0.4022
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 48,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.131844357198116,
+            "new_raw_kmh": -15.131844357198116,
+            "new_detected": true,
+            "new_r": 0.6304,
+            "new_r2": 0.4846,
+            "coverage": 0.2682
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.340812792732079,
+            "new_raw_kmh": -14.340812792732079,
+            "new_detected": true,
+            "new_r": 0.9477,
+            "new_r2": 0.9962,
+            "coverage": 0.4622
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 49,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -21.36578477828528,
+            "new_raw_kmh": -21.36578477828528,
+            "new_detected": true,
+            "new_r": 0.673,
+            "new_r2": -0.4951,
+            "coverage": 0.2605
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.149082274116894,
+            "new_raw_kmh": -14.149082274116894,
+            "new_detected": true,
+            "new_r": 0.9636,
+            "new_r2": 0.9923,
+            "coverage": 0.4229
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 50,
+          "full_3km": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -14.523556912501544,
+            "new_raw_kmh": -14.523556912501544,
+            "new_detected": true,
+            "new_r": 0.5434,
+            "new_r2": 0.9326,
+            "coverage": 0.2392
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.0,
+            "old_interp_detected": true,
+            "new_kmh": -9.507733363658543,
+            "new_raw_kmh": -9.507733363658543,
+            "new_detected": true,
+            "new_r": 0.9646,
+            "new_r2": 0.8784,
+            "coverage": 0.3867
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 51,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -45.6729101003966,
+            "new_raw_kmh": -45.6729101003966,
+            "new_detected": true,
+            "new_r": 0.6071,
+            "new_r2": -0.3039,
+            "coverage": 0.2745
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -8.115317146991023,
+            "new_raw_kmh": -8.115317146991023,
+            "new_detected": true,
+            "new_r": 0.9233,
+            "new_r2": 0.8263,
+            "coverage": 0.4933
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 52,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -17.362916995785728,
+            "new_raw_kmh": -17.362916995785728,
+            "new_detected": true,
+            "new_r": 0.6162,
+            "new_r2": 0.9408,
+            "coverage": 0.2674
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -9.788433865290397,
+            "new_raw_kmh": -9.788433865290397,
+            "new_detected": true,
+            "new_r": 0.9321,
+            "new_r2": 0.7966,
+            "coverage": 0.461
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 53,
+          "full_3km": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -66.55533509283676,
+            "new_raw_kmh": -66.55533509283676,
+            "new_detected": true,
+            "new_r": 0.5817,
+            "new_r2": -0.4415,
+            "coverage": 0.2585
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.0,
+            "old_interp_detected": true,
+            "new_kmh": -10.552367834751175,
+            "new_raw_kmh": -10.552367834751175,
+            "new_detected": true,
+            "new_r": 0.9223,
+            "new_r2": 0.7236,
+            "coverage": 0.4317
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 54,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 38.20344888235738,
+            "new_raw_kmh": 38.20344888235738,
+            "new_detected": true,
+            "new_r": 0.5915,
+            "new_r2": 0.931,
+            "coverage": 0.2126
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.25,
+            "old_interp_detected": true,
+            "new_kmh": -16.529956392827884,
+            "new_raw_kmh": -16.529956392827884,
+            "new_detected": true,
+            "new_r": 0.9608,
+            "new_r2": 0.8478,
+            "coverage": 0.2387
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 55,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 27.205749441955845,
+            "new_raw_kmh": 27.205749441955845,
+            "new_detected": true,
+            "new_r": 0.5426,
+            "new_r2": 0.8039,
+            "coverage": 0.2243
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.25,
+            "old_interp_detected": true,
+            "new_kmh": -16.800873137821732,
+            "new_raw_kmh": -16.800873137821732,
+            "new_detected": true,
+            "new_r": 0.9614,
+            "new_r2": 0.7838,
+            "coverage": 0.2763
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 56,
+          "full_3km": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -16.87622197999113,
+            "new_raw_kmh": -16.87622197999113,
+            "new_detected": true,
+            "new_r": 0.7708,
+            "new_r2": 0.9414,
+            "coverage": 0.2802
+          },
+          "match_560m": {
+            "old_interp_kmh": -13.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.613466869325737,
+            "new_raw_kmh": -15.613466869325737,
+            "new_detected": true,
+            "new_r": 0.9215,
+            "new_r2": 0.9918,
+            "coverage": 0.4451
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 57,
+          "full_3km": {
+            "old_interp_kmh": -10.25,
+            "old_interp_detected": true,
+            "new_kmh": -14.577697521851139,
+            "new_raw_kmh": -14.577697521851139,
+            "new_detected": true,
+            "new_r": 0.5695,
+            "new_r2": 0.8172,
+            "coverage": 0.2794
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.5,
+            "old_interp_detected": true,
+            "new_kmh": -16.06740511957878,
+            "new_raw_kmh": -16.06740511957878,
+            "new_detected": true,
+            "new_r": 0.9287,
+            "new_r2": 0.9882,
+            "coverage": 0.4984
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 58,
+          "full_3km": {
+            "old_interp_kmh": -7.75,
+            "old_interp_detected": true,
+            "new_kmh": -13.276404562844156,
+            "new_raw_kmh": -13.276404562844156,
+            "new_detected": true,
+            "new_r": 0.4472,
+            "new_r2": -0.9551,
+            "coverage": 0.253
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.0,
+            "old_interp_detected": true,
+            "new_kmh": -10.129320833206156,
+            "new_raw_kmh": -10.129320833206156,
+            "new_detected": true,
+            "new_r": 0.912,
+            "new_r2": 0.842,
+            "coverage": 0.4511
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 59,
+          "full_3km": {
+            "old_interp_kmh": -4.0,
+            "old_interp_detected": true,
+            "new_kmh": 59.91246606560702,
+            "new_raw_kmh": 59.91246606560702,
+            "new_detected": true,
+            "new_r": 0.4417,
+            "new_r2": 0.5316,
+            "coverage": 0.2155
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -14.235491357415139,
+            "new_raw_kmh": -14.235491357415139,
+            "new_detected": true,
+            "new_r": 0.969,
+            "new_r2": 0.9338,
+            "coverage": 0.2543
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 60,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -19.597497752190304,
+            "new_raw_kmh": -19.597497752190304,
+            "new_detected": true,
+            "new_r": 0.6105,
+            "new_r2": -0.0199,
+            "coverage": 0.3005
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.564835427160919,
+            "new_raw_kmh": -14.564835427160919,
+            "new_detected": true,
+            "new_r": 0.8611,
+            "new_r2": 0.7326,
+            "coverage": 0.5209
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 61,
+          "full_3km": {
+            "old_interp_kmh": -12.25,
+            "old_interp_detected": true,
+            "new_kmh": -15.274882085929471,
+            "new_raw_kmh": -15.274882085929471,
+            "new_detected": true,
+            "new_r": 0.6754,
+            "new_r2": 0.9248,
+            "coverage": 0.2969
+          },
+          "match_560m": {
+            "old_interp_kmh": -12.0,
+            "old_interp_detected": true,
+            "new_kmh": -14.794066878145165,
+            "new_raw_kmh": -14.794066878145165,
+            "new_detected": true,
+            "new_r": 0.9337,
+            "new_r2": 0.9833,
+            "coverage": 0.5019
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 62,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 50.43307760844527,
+            "new_raw_kmh": 50.43307760844527,
+            "new_detected": true,
+            "new_r": 0.5791,
+            "new_r2": 0.9234,
+            "coverage": 0.2005
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 13.22973981546078,
+            "new_raw_kmh": 13.22973981546078,
+            "new_detected": true,
+            "new_r": 0.86,
+            "new_r2": 0.6784,
+            "coverage": 0.211
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 63,
+          "full_3km": {
+            "old_interp_kmh": -13.75,
+            "old_interp_detected": true,
+            "new_kmh": -17.759728054748887,
+            "new_raw_kmh": -17.759728054748887,
+            "new_detected": true,
+            "new_r": 0.8056,
+            "new_r2": 0.9803,
+            "coverage": 0.2849
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.0,
+            "old_interp_detected": true,
+            "new_kmh": -18.04307975733294,
+            "new_raw_kmh": -18.04307975733294,
+            "new_detected": true,
+            "new_r": 0.8679,
+            "new_r2": 0.9936,
+            "coverage": 0.4728
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 64,
+          "full_3km": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -28.169683399606647,
+            "new_raw_kmh": -28.169683399606647,
+            "new_detected": true,
+            "new_r": 0.5048,
+            "new_r2": -0.4756,
+            "coverage": 0.2495
+          },
+          "match_560m": {
+            "old_interp_kmh": -9.25,
+            "old_interp_detected": true,
+            "new_kmh": -10.379352187342498,
+            "new_raw_kmh": -10.379352187342498,
+            "new_detected": true,
+            "new_r": 0.9665,
+            "new_r2": 0.9716,
+            "coverage": 0.4021
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 65,
+          "full_3km": {
+            "old_interp_kmh": -12.75,
+            "old_interp_detected": true,
+            "new_kmh": -15.345171468519416,
+            "new_raw_kmh": -15.345171468519416,
+            "new_detected": true,
+            "new_r": 0.673,
+            "new_r2": 0.693,
+            "coverage": 0.2936
+          },
+          "match_560m": {
+            "old_interp_kmh": -14.75,
+            "old_interp_detected": true,
+            "new_kmh": -20.191499641791125,
+            "new_raw_kmh": -20.191499641791125,
+            "new_detected": true,
+            "new_r": 0.9155,
+            "new_r2": 0.9949,
+            "coverage": 0.5301
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 66,
+          "full_3km": {
+            "old_interp_kmh": -4.0,
+            "old_interp_detected": true,
+            "new_kmh": 10910.477514516999,
+            "new_raw_kmh": 10910.477514516999,
+            "new_detected": true,
+            "new_r": 0.366,
+            "new_r2": -0.0328,
+            "coverage": 0.2237
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -8.926930932716829,
+            "new_raw_kmh": -8.926930932716829,
+            "new_detected": true,
+            "new_r": 0.9445,
+            "new_r2": 0.9014,
+            "coverage": 0.2985
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 67,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 40.26659255971628,
+            "new_raw_kmh": 40.26659255971628,
+            "new_detected": true,
+            "new_r": 0.2761,
+            "new_r2": 0.7228,
+            "coverage": 0.2079
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.75,
+            "old_interp_detected": true,
+            "new_kmh": -12.16340222158747,
+            "new_raw_kmh": -12.16340222158747,
+            "new_detected": true,
+            "new_r": 0.873,
+            "new_r2": 0.9119,
+            "coverage": 0.2551
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 68,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 52.26919918906395,
+            "new_raw_kmh": 52.26919918906395,
+            "new_detected": true,
+            "new_r": 0.5013,
+            "new_r2": 0.9525,
+            "coverage": 0.2037
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 6.757803443278169,
+            "new_raw_kmh": 6.757803443278169,
+            "new_detected": true,
+            "new_r": 0.879,
+            "new_r2": 0.7295,
+            "coverage": 0.21
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 69,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -20.478106494677906,
+            "new_raw_kmh": -20.478106494677906,
+            "new_detected": true,
+            "new_r": 0.4677,
+            "new_r2": -5.6869,
+            "coverage": 0.23
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.75,
+            "old_interp_detected": true,
+            "new_kmh": -10.331969334526631,
+            "new_raw_kmh": -10.331969334526631,
+            "new_detected": true,
+            "new_r": 0.951,
+            "new_r2": 0.9518,
+            "coverage": 0.3739
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 70,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 44.117827515916574,
+            "new_raw_kmh": 44.117827515916574,
+            "new_detected": true,
+            "new_r": 0.3516,
+            "new_r2": 0.8549,
+            "coverage": 0.2002
+          },
+          "match_560m": {
+            "old_interp_kmh": -4.0,
+            "old_interp_detected": true,
+            "new_kmh": 39.48188369358107,
+            "new_raw_kmh": 39.48188369358107,
+            "new_detected": true,
+            "new_r": 0.8553,
+            "new_r2": 0.1824,
+            "coverage": 0.2269
+          }
+        },
+        {
+          "kind": "1lane_medium",
+          "seed": 71,
+          "full_3km": {
+            "old_interp_kmh": -11.25,
+            "old_interp_detected": true,
+            "new_kmh": -13.611031246226256,
+            "new_raw_kmh": -13.611031246226256,
+            "new_detected": true,
+            "new_r": 0.5899,
+            "new_r2": 0.5654,
+            "coverage": 0.2844
+          },
+          "match_560m": {
+            "old_interp_kmh": -10.75,
+            "old_interp_detected": true,
+            "new_kmh": -16.050051942051326,
+            "new_raw_kmh": -16.050051942051326,
+            "new_detected": true,
+            "new_r": 0.887,
+            "new_r2": 0.983,
+            "coverage": 0.5271
+          }
+        }
+      ]
+    },
+    "2lane_high": {
+      "full_3km": {
+        "old_interp": {
+          "n": 28,
+          "mean": -4.411,
+          "std": 1.972,
+          "ci95_half": 0.765,
+          "ci95_low": -5.175,
+          "ci95_high": -3.646,
+          "median": -3.0,
+          "iqr": [
+            -6.5,
+            -3.0
+          ]
+        },
+        "new_v2_300_1200m": {
+          "n": 26,
+          "mean": 33.317,
+          "std": 62.042,
+          "ci95_half": 25.059,
+          "ci95_low": 8.258,
+          "ci95_high": 58.376,
+          "median": 56.738,
+          "iqr": [
+            53.639,
+            58.209
+          ]
+        }
+      },
+      "match_560m": {
+        "old_interp": {
+          "n": 30,
+          "mean": -4.5,
+          "std": 1.903,
+          "ci95_half": 0.711,
+          "ci95_low": -5.211,
+          "ci95_high": -3.789,
+          "median": -3.0,
+          "iqr": [
+            -6.5,
+            -3.0
+          ]
+        },
+        "new_v2_100_400m": {
+          "n": 30,
+          "mean": 11.81,
+          "std": 27.875,
+          "ci95_half": 10.409,
+          "ci95_low": 1.401,
+          "ci95_high": 22.218,
+          "median": 17.543,
+          "iqr": [
+            -8.444,
+            35.349
+          ]
+        }
+      },
+      "records": [
+        {
+          "kind": "2lane_high",
+          "seed": 42,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 57.84770290576433,
+            "new_raw_kmh": 57.84770290576433,
+            "new_detected": true,
+            "new_r": 0.445,
+            "new_r2": 0.9894,
+            "coverage": 0.3348
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 32.725334942592546,
+            "new_raw_kmh": 32.725334942592546,
+            "new_detected": true,
+            "new_r": 0.3493,
+            "new_r2": 0.8603,
+            "coverage": 0.3295
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 43,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -7.87284871574988,
+            "new_raw_kmh": -7.87284871574988,
+            "new_detected": true,
+            "new_r": 0.302,
+            "new_r2": -3.9367,
+            "coverage": 0.3715
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -6.254063198577202,
+            "new_raw_kmh": -6.254063198577202,
+            "new_detected": true,
+            "new_r": 0.4798,
+            "new_r2": 0.8228,
+            "coverage": 0.5225
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 44,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 55.93709871576875,
+            "new_raw_kmh": 55.93709871576875,
+            "new_detected": true,
+            "new_r": 0.5367,
+            "new_r2": 0.967,
+            "coverage": 0.3344
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 38.49813206978301,
+            "new_raw_kmh": 38.49813206978301,
+            "new_detected": true,
+            "new_r": 0.5707,
+            "new_r2": 0.6149,
+            "coverage": 0.3394
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 45,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": NaN,
+            "new_raw_kmh": -23.514404982879896,
+            "new_detected": false,
+            "new_r": 0.3235,
+            "new_r2": 1.0,
+            "coverage": 0.3542
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -6.349498133421597,
+            "new_raw_kmh": -6.349498133421597,
+            "new_detected": true,
+            "new_r": 0.628,
+            "new_r2": 0.8745,
+            "coverage": 0.4239
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 46,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 50.73019609728197,
+            "new_raw_kmh": 50.73019609728197,
+            "new_detected": true,
+            "new_r": 0.372,
+            "new_r2": 0.9564,
+            "coverage": 0.3406
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": 31.39559379517048,
+            "new_raw_kmh": 31.39559379517048,
+            "new_detected": true,
+            "new_r": 0.7369,
+            "new_r2": 0.3682,
+            "coverage": 0.3666
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 47,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": -65.52281027600256,
+            "new_raw_kmh": -65.52281027600256,
+            "new_detected": true,
+            "new_r": 0.251,
+            "new_r2": 0.162,
+            "coverage": 0.3378
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": 10.659355280427722,
+            "new_raw_kmh": 10.659355280427722,
+            "new_detected": true,
+            "new_r": 0.5063,
+            "new_r2": 0.3899,
+            "coverage": 0.3516
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 48,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 54.26497261358685,
+            "new_raw_kmh": 54.26497261358685,
+            "new_detected": true,
+            "new_r": 0.5226,
+            "new_r2": 0.9684,
+            "coverage": 0.3378
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 24.792027872049825,
+            "new_raw_kmh": 24.792027872049825,
+            "new_detected": true,
+            "new_r": 0.7577,
+            "new_r2": 0.8299,
+            "coverage": 0.3404
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 49,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 56.105884478698535,
+            "new_raw_kmh": 56.105884478698535,
+            "new_detected": true,
+            "new_r": 0.3231,
+            "new_r2": 0.9799,
+            "coverage": 0.3374
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 52.135361188363426,
+            "new_raw_kmh": 52.135361188363426,
+            "new_detected": true,
+            "new_r": 0.3566,
+            "new_r2": 0.5321,
+            "coverage": 0.3416
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 50,
+          "full_3km": {
+            "old_interp_kmh": NaN,
+            "old_interp_detected": false,
+            "new_kmh": 58.99946159956481,
+            "new_raw_kmh": 58.99946159956481,
+            "new_detected": true,
+            "new_r": 0.4526,
+            "new_r2": 0.9939,
+            "coverage": 0.3333
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 38.696862545217165,
+            "new_raw_kmh": 38.696862545217165,
+            "new_detected": true,
+            "new_r": 0.4336,
+            "new_r2": 0.4643,
+            "coverage": 0.3331
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 51,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 56.41328871025385,
+            "new_raw_kmh": 56.41328871025385,
+            "new_detected": true,
+            "new_r": 0.4352,
+            "new_r2": 0.9856,
+            "coverage": 0.3304
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 36.23964994464799,
+            "new_raw_kmh": 36.23964994464799,
+            "new_detected": true,
+            "new_r": 0.4989,
+            "new_r2": 0.664,
+            "coverage": 0.3318
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 52,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 57.972606329914115,
+            "new_raw_kmh": 57.972606329914115,
+            "new_detected": true,
+            "new_r": 0.532,
+            "new_r2": 0.9897,
+            "coverage": 0.3373
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": -33.13561126717686,
+            "new_raw_kmh": -33.13561126717686,
+            "new_detected": true,
+            "new_r": 0.517,
+            "new_r2": 0.5097,
+            "coverage": 0.3395
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 53,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 59.398577838683146,
+            "new_raw_kmh": 59.398577838683146,
+            "new_detected": true,
+            "new_r": 0.566,
+            "new_r2": 0.9937,
+            "coverage": 0.3352
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 36.974329904637194,
+            "new_raw_kmh": 36.974329904637194,
+            "new_detected": true,
+            "new_r": 0.5163,
+            "new_r2": 0.7762,
+            "coverage": 0.3336
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 54,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": NaN,
+            "new_raw_kmh": NaN,
+            "new_detected": false,
+            "new_r": 0.0561,
+            "new_r2": null,
+            "coverage": 0.3455
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 12.652985694391376,
+            "new_raw_kmh": 12.652985694391376,
+            "new_detected": true,
+            "new_r": 0.3693,
+            "new_r2": 0.3311,
+            "coverage": 0.3928
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 55,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 59.012856362558864,
+            "new_raw_kmh": 59.012856362558864,
+            "new_detected": true,
+            "new_r": 0.4051,
+            "new_r2": 0.9915,
+            "coverage": 0.335
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 34.437922591317474,
+            "new_raw_kmh": 34.437922591317474,
+            "new_detected": true,
+            "new_r": 0.3339,
+            "new_r2": 0.6469,
+            "coverage": 0.3459
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 56,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 57.595036217019555,
+            "new_raw_kmh": 57.595036217019555,
+            "new_detected": true,
+            "new_r": 0.3621,
+            "new_r2": 0.9815,
+            "coverage": 0.3349
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 13.179706830002074,
+            "new_raw_kmh": 13.179706830002074,
+            "new_detected": true,
+            "new_r": 0.2638,
+            "new_r2": 0.6072,
+            "coverage": 0.3419
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 57,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 59.14752785890138,
+            "new_raw_kmh": 59.14752785890138,
+            "new_detected": true,
+            "new_r": 0.5269,
+            "new_r2": 0.9954,
+            "coverage": 0.3339
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 21.907222854076263,
+            "new_raw_kmh": 21.907222854076263,
+            "new_detected": true,
+            "new_r": 0.4296,
+            "new_r2": 0.751,
+            "coverage": 0.3346
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 58,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 58.992133578074856,
+            "new_raw_kmh": 58.992133578074856,
+            "new_detected": true,
+            "new_r": 0.443,
+            "new_r2": 0.9932,
+            "coverage": 0.3307
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 11.37176626910848,
+            "new_raw_kmh": 11.37176626910848,
+            "new_detected": true,
+            "new_r": 0.3535,
+            "new_r2": 0.7074,
+            "coverage": 0.3413
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 59,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": NaN,
+            "new_raw_kmh": 53.91612231801214,
+            "new_detected": false,
+            "new_r": 0.2639,
+            "new_r2": -21.0468,
+            "coverage": 0.3417
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -68.30413676816227,
+            "new_raw_kmh": -68.30413676816227,
+            "new_detected": true,
+            "new_r": 0.6538,
+            "new_r2": -0.0594,
+            "coverage": 0.3687
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 60,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": 58.81645954063756,
+            "new_raw_kmh": 58.81645954063756,
+            "new_detected": true,
+            "new_r": 0.2555,
+            "new_r2": 0.9936,
+            "coverage": 0.355
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -9.640490984732711,
+            "new_raw_kmh": -9.640490984732711,
+            "new_detected": true,
+            "new_r": 0.5584,
+            "new_r2": 0.3899,
+            "coverage": 0.4458
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 61,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 58.22681253216506,
+            "new_raw_kmh": 58.22681253216506,
+            "new_detected": true,
+            "new_r": 0.3832,
+            "new_r2": 0.9893,
+            "coverage": 0.3341
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 35.653093858348505,
+            "new_raw_kmh": 35.653093858348505,
+            "new_detected": true,
+            "new_r": 0.5434,
+            "new_r2": 0.8498,
+            "coverage": 0.3371
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 62,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": NaN,
+            "new_raw_kmh": 60.730452294460555,
+            "new_detected": false,
+            "new_r": 0.3028,
+            "new_r2": 1.0,
+            "coverage": 0.3477
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -34.38542414504453,
+            "new_raw_kmh": -34.38542414504453,
+            "new_detected": true,
+            "new_r": 0.5902,
+            "new_r2": -0.1482,
+            "coverage": 0.387
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 63,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 56.60828068623707,
+            "new_raw_kmh": 56.60828068623707,
+            "new_detected": true,
+            "new_r": 0.3752,
+            "new_r2": 0.9754,
+            "coverage": 0.3362
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 39.850273307261844,
+            "new_raw_kmh": 39.850273307261844,
+            "new_detected": true,
+            "new_r": 0.2959,
+            "new_r2": 0.7454,
+            "coverage": 0.3415
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 64,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -16.940108213059812,
+            "new_raw_kmh": -16.940108213059812,
+            "new_detected": true,
+            "new_r": 0.3328,
+            "new_r2": -0.3576,
+            "coverage": 0.3615
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -8.031861187197268,
+            "new_raw_kmh": -8.031861187197268,
+            "new_detected": true,
+            "new_r": 0.7123,
+            "new_r2": 0.8852,
+            "coverage": 0.4283
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 65,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 57.572529084037185,
+            "new_raw_kmh": 57.572529084037185,
+            "new_detected": true,
+            "new_r": 0.5339,
+            "new_r2": 0.9805,
+            "coverage": 0.3311
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 36.3003890472561,
+            "new_raw_kmh": 36.3003890472561,
+            "new_detected": true,
+            "new_r": 0.4816,
+            "new_r2": 0.8312,
+            "coverage": 0.3383
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 66,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": 53.430078351023596,
+            "new_raw_kmh": 53.430078351023596,
+            "new_detected": true,
+            "new_r": 0.3097,
+            "new_r2": 0.1765,
+            "coverage": 0.352
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -8.581344341134631,
+            "new_raw_kmh": -8.581344341134631,
+            "new_detected": true,
+            "new_r": 0.6081,
+            "new_r2": -0.2623,
+            "coverage": 0.4214
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 67,
+          "full_3km": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 58.1570472734425,
+            "new_raw_kmh": 58.1570472734425,
+            "new_detected": true,
+            "new_r": 0.3309,
+            "new_r2": 0.9941,
+            "coverage": 0.332
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 22.284408981274073,
+            "new_raw_kmh": 22.284408981274073,
+            "new_detected": true,
+            "new_r": 0.3235,
+            "new_r2": 0.7928,
+            "coverage": 0.3432
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 68,
+          "full_3km": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": 55.75504524964732,
+            "new_raw_kmh": 55.75504524964732,
+            "new_detected": true,
+            "new_r": 0.2778,
+            "new_r2": 0.9776,
+            "coverage": 0.3421
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -14.212547384316597,
+            "new_raw_kmh": -14.212547384316597,
+            "new_detected": true,
+            "new_r": 0.6263,
+            "new_r2": 0.6801,
+            "coverage": 0.3762
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 69,
+          "full_3km": {
+            "old_interp_kmh": NaN,
+            "old_interp_detected": false,
+            "new_kmh": 56.867617006148286,
+            "new_raw_kmh": 56.867617006148286,
+            "new_detected": true,
+            "new_r": 0.36,
+            "new_r2": 0.9826,
+            "coverage": 0.3332
+          },
+          "match_560m": {
+            "old_interp_kmh": -3.0,
+            "old_interp_detected": true,
+            "new_kmh": 33.12318889877279,
+            "new_raw_kmh": 33.12318889877279,
+            "new_detected": true,
+            "new_r": 0.441,
+            "new_r2": 0.636,
+            "coverage": 0.3318
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 70,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -13.579057378744563,
+            "new_raw_kmh": -13.579057378744563,
+            "new_detected": true,
+            "new_r": 0.4149,
+            "new_r2": 0.9975,
+            "coverage": 0.3566
+          },
+          "match_560m": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -10.876015207563317,
+            "new_raw_kmh": -10.876015207563317,
+            "new_detected": true,
+            "new_r": 0.6721,
+            "new_r2": 0.9497,
+            "coverage": 0.4403
+          }
+        },
+        {
+          "kind": "2lane_high",
+          "seed": 71,
+          "full_3km": {
+            "old_interp_kmh": -8.0,
+            "old_interp_detected": true,
+            "new_kmh": -227.69149874917954,
+            "new_raw_kmh": -227.69149874917954,
+            "new_detected": true,
+            "new_r": 0.3415,
+            "new_r2": -0.2208,
+            "coverage": 0.3785
+          },
+          "match_560m": {
+            "old_interp_kmh": -6.5,
+            "old_interp_detected": true,
+            "new_kmh": -8.820396274753149,
+            "new_raw_kmh": -8.820396274753149,
+            "new_detected": true,
+            "new_r": 0.5217,
+            "new_r2": 0.9038,
+            "coverage": 0.5183
+          }
+        }
+      ]
+    }
+  }
+}
